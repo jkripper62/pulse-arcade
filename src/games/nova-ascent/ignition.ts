@@ -1,71 +1,100 @@
 import * as T from 'three';
 
-// Concentric facets of the tourmaline, the gold retaining lip, and its four
-// raised compass points. The DOM button above this assembly owns input.
-export function makeIgnition(deck: T.Texture) {
-  const pos: number[] = [],
-    uv: number[] = [],
-    idx: number[] = [];
-  const profile = [
-    [0, 0.11],
-    [0.39, 0.12],
-    [0.58, 0.086],
-    [0.674, 0.043],
-    [0.69, 0.064],
-    [0.72, 0.128],
-    [0.748, 0.086],
-    [0.8, 0.12],
-    [0.85, 0.074],
-    [0.91, 0.045],
-    [0.971, 0.01],
-    [1, 0],
-  ];
-  for (let ring = 0; ring < profile.length; ring++)
-    for (let i = 0; i <= 80; i++) {
-      const [r, level] = profile[ring],
-        t = (Math.PI * i) / 40,
-        x = r * Math.cos(t),
-        y = r * Math.sin(t);
-      const relief = r < 0.68 ? 0.012 * Math.sin(i * Math.PI * 0.125) : 0.065 * Math.pow(Math.cos(2 * t), 50);
-      pos.push(x, y, level + r * relief);
-      uv.push((627 + x * 297) / 1254, 1 - (300 - y * 297) / 1254);
-      const k = ring * 81 + i;
-      if (i && ring) idx.push(k - 82, k - 1, k, k - 82, k, k - 81);
-    }
-  const geometry = new T.BufferGeometry();
-  geometry.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
-  geometry.setIndex(idx);
-  geometry.computeVertexNormals();
-  const material = new T.MeshStandardMaterial({
-    map: deck,
-    alphaTest: 0.42,
-    emissiveMap: deck,
-    emissive: 0xffffff,
-    emissiveIntensity: 0.51,
-    metalness: 0.42,
-    roughness: 0.27,
-  });
-  const mesh = new T.Mesh(geometry, material);
-  let angle = 0,
-    speed = 0,
-    pressed = 0;
-  function update(t: number, dt: number, cab: number, busy: boolean, down: boolean, still: boolean) {
-    const radius = Math.min(cab * 0.144, 0.795);
-    speed = T.MathUtils.damp(speed, busy && !still ? 4 : 0, 7, dt);
-    pressed = T.MathUtils.damp(pressed, down && !still ? 1 : 0, 25, dt);
-    angle -= dt * speed;
-    mesh.rotation.set(0.17 + 0.05 * Math.sin(t * 1.6), 0.085 * Math.sin(t * 1.91), angle, 'YXZ');
-    mesh.scale.setScalar(radius * (1 - 0.038 * pressed));
-    mesh.position.set(0, -3.746, -0.113 * pressed);
-    material.emissiveIntensity = 0.46 + 0.095 * Math.sin(t * 2.7) + speed * 0.035;
+// The raised emerald throttle faces the player. Match the DOM hit area and
+// sides of the console to the same camera projection as the reels.
+export function makeIgnition(atlas: T.Texture) {
+  const mesh = new T.Group();
+  const deck = new T.Mesh(
+    new T.PlaneGeometry(1, 1),
+    new T.ShaderMaterial({
+      vertexShader: `varying vec2 v;
+      void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader: `varying vec2 v;
+      float strip(float d,float w){return 1.-smoothstep(w,w+.004,abs(d));}
+      void main(){
+        vec2 p=vec2(abs(v.x-.5),v.y);
+        float f=p.x-.12*p.y;
+        vec3 ink=vec3(.001,.004,.038),blue=vec3(.004,.065,.55);
+        vec3 col=mix(blue,ink,.69+.26*cos(p.y*11.));
+        float seam=p.y-.19+.84*max(0.,p.x-.3);
+        col+=vec3(.02,.17,.47)*strip(seam,.008);
+        col+=vec3(.04,.31,.81)*strip(seam-.32,.004);
+        float rim=p.x-.39-.24*abs(p.y-.4);
+        col=mix(col,blue*(.48+.45*p.y),smoothstep(.0,.009,rim));
+        col+=vec3(.05,.34,.68)*strip(rim,.004);
+        float slot=abs(p.y-.042);
+        float ramp=p.x-.37-.41*(p.y-.04);
+        float slats=strip(ramp,.012)+strip(ramp-.036,.012)+strip(ramp-.072,.012);
+        col=mix(col,vec3(1.,.54+.37*p.y,.009),slats*strip(slot,.028));
+        col=mix(col,ink,.76*smoothstep(.68,.87,v.y));
+        float rail=abs(p.y-.982);
+        col+=vec3(.0,.34,.94)*strip(rail,.009);
+        gl_FragColor=vec4(col,1.);
+        #include <colorspace_fragment>
+      }`,
+    }),
+  );
+  deck.position.set(0, -3.994, -0.06);
+  mesh.add(deck);
+
+  const cap = new T.PlaneGeometry(1, 1, 28, 18);
+  const pos = cap.attributes.position,
+    uv = cap.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i),
+      y = pos.getY(i);
+    const lip = Math.max(Math.pow(2 * x, 6), Math.pow(2 * y, 6));
+    pos.setZ(i, 0.045 * (1 - lip));
+    uv.setXY(i, (58 + (x + 0.5) * 578) / 1254, 1 - (876 + (0.5 - y) * 346) / 1254);
   }
+  const coat = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      atlas: { value: atlas },
+      time: { value: 0 },
+      busy: { value: 0 },
+      down: { value: 0 },
+    },
+    vertexShader: `varying vec2 local, tex;
+      void main(){
+        local=position.xy; tex=uv;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `varying vec2 local, tex;
+      uniform sampler2D atlas;
+      uniform float time, busy, down;
+      void main(){
+        vec4 tone=texture2D(atlas,tex);
+        float sweep=fract(time*.32)*3.6-1.1;
+        float flare=exp(-abs(local.x-.3*local.y-sweep)*16.);
+        tone.rgb=mix(tone.rgb,vec3(.96,.09,.014)*(.25+tone.g*.86),busy*step(tone.r,tone.g));
+        tone.rgb=tone.rgb*(1.04-.25*down)+vec3(.6,.84,1.)*flare;
+        gl_FragColor=tone;
+        #include <colorspace_fragment>
+      }`,
+  });
+  const key = new T.Mesh(cap, coat);
+  mesh.add(key);
+  let pressed = 0;
   return {
     mesh,
-    update,
+    update(time: number, dt: number, cab: number, busy: boolean, down: boolean, still: boolean) {
+      pressed = still ? 0 : T.MathUtils.damp(pressed, down ? 1 : 0, 32, dt);
+      deck.scale.set(cab * 1.004, 2.146, 1);
+      coat.uniforms.time.value = time;
+      coat.uniforms.down.value = pressed;
+      coat.uniforms.busy.value = busy ? 1 : 0;
+      const rebound = 1 - 0.045 * pressed + 0.009 * Math.sin(time * 3.35);
+      key.scale.set(cab * 0.33 * rebound, 0.958 * rebound, 1);
+      key.position.set(0, -4.406 - 0.024 * pressed, 0);
+      key.rotation.x = 0.026 * Math.sin(time * 3.35) - pressed * 0.06;
+    },
     dispose() {
-      geometry.dispose();
-      material.dispose();
+      cap.dispose();
+      coat.dispose();
+      deck.material.dispose();
+      deck.geometry.dispose();
     },
   };
 }

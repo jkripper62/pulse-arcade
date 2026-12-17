@@ -1,7 +1,7 @@
 import * as T from 'three';
 
-// The plate provides distant islands only. Waves, the eclipse, the terminator,
-// refracted flash at the sea surface and the travelling impact front are live.
+// The horizon travels down through the climb. Sun glints, comet trails,
+// the slipstream and the eclipse are evaluated in camera space.
 export function makeSky(plate: T.Texture) {
   const uniforms = {
     plate: { value: plate },
@@ -37,22 +37,32 @@ export function makeSky(plate: T.Texture) {
  vec2 s=xy-eclipse;
  float r=length(s);
  float shock=1.-smoothstep(.0,.035,abs(length(xy-vec2(0.,.21))-.78*impact));
- vec2 uv=coord;
- float portrait=1.-smoothstep(.58,1.32,aspect);
- uv.x=.50+(uv.x-.5)*mix(clamp(aspect/1.78,.79,1.),.72,portrait)+.02*glance;
- uv.y=uv.y*.94+.045+rise*.24-portrait*.165*sin(uv.y*3.14159);
- uv.y=1.-abs(1.-uv.y);
- float a=sin(uv.x*49.+time*.94+sin(uv.y*34.-time*.83));
- float b=sin(uv.y*70.-time*1.26+sin(uv.x*41.+time)*1.9);
- float sea=smoothstep(.73,.90,uv.y);
- float breaker=coord.y-phase-.104*abs(xy.x)+.018*a*b;
- float tide=exp(-abs(breaker)*21.)*step(.001,phase);
- uv+=vec2(a,b)*(.0015*sea+.025*tide);
- uv+=xy*shock*.029;
+ float wide=smoothstep(.58,1.55,aspect);
+ vec2 uv=vec2(.5+(coord.x-.5)*mix(.626,.985,wide),1.-(1.-coord.y)*mix(1.69,1.065,wide));
+ uv+=vec2(.025*glance,.004*sin(time*.72)+.44*rise)+xy*shock*.016;
+ uv.x=clamp(uv.x,.001,.999);
+ float thaw=smoothstep(.0,.26,uv.y);
  vec3 col=texture2D(plate,uv).rgb;
- col*=.86+.14*sea*(a+b);
- col+=vec3(.055,.45,.50)*pow(max(0.,(a+b)*.5),6.)*sea;
- col*=1.-.53*smoothstep(.35,1.2,abs(xy.x));
+ col=mix(vec3(.002,.005,.041),col,.28+.72*thaw);
+ // The illustration crops the planet's upper limb. Complete the curve
+ // against the stratosphere as the camera climbs past the top of the plate.
+ float altitude=max(0.,uv.y-1.);
+ float arc=length((uv-vec2(.49,.796))*vec2(5.39,4.21));
+ float limb=1.-smoothstep(.986,1.004,arc);
+ vec3 sky=mix(vec3(.002,.047,.50),vec3(.002,.004,.055),smoothstep(.0,.4,altitude));
+ vec3 cap=mix(vec3(1.,.103,.005),vec3(1.,.72,.075),smoothstep(.398,.593,uv.x));
+ cap=mix(cap,vec3(1.,.95,.59),smoothstep(.91,.994,arc)*.8);
+ vec3 upper=mix(sky,cap,limb)+vec3(1.,.96,.8)*exp(-abs(arc-.995)*85.);
+ col=mix(col,upper,smoothstep(.979,1.009,uv.y));
+ vec2 sun=(uv-vec2(.273,.719))*vec2(1.5,1.);
+ float flare=exp(-abs(sun.y)*430.-abs(sun.x)*14.)+exp(-length(sun)*24.);
+ col+=vec3(1.,.69,.22)*flare*(.43+.25*sin(time*2.1));
+ // Shooting stars stay in the sky and fade before they cross the planets.
+ float trail=fract(time*.144);
+ vec2 meteor=(uv-vec2(.036+trail*.289,.66+.57*trail))*vec2(1.5,1.);
+ float glint=exp(-abs(meteor.x-.76*meteor.y)*555.-abs(meteor.y)*30.);
+ col+=vec3(.77,.94,1.)*glint*step(meteor.y,.002)*sin(trail*3.14159);
+ col*=1.-.58*smoothstep(.31,1.16,abs(xy.x));
  float horizon=smoothstep(.25,.61,coord.y);
  vec3 space=mix(vec3(.009,.035,.117),vec3(.0015,.004,.03),horizon);
  space+=col*mix(.12,.012,horizon);
@@ -60,7 +70,17 @@ export function makeSky(plate: T.Texture) {
  float k=hash(floor(u));
  float v=(1.-smoothstep(0.,.24,length(fract(u)-.5)))*step(.971,k)*(.65+.35*sin(k*430.+time*2.));
  space+=vec3(.66,.8,1.)*v;
- col=mix(col,space,night);
+ col=mix(col,space,max(night,smoothstep(.05,.49,altitude)));
+ vec2 delta=xy-vec2(0.,.15);
+ float azimuth=atan(delta.y,delta.x);
+ float lane=floor(azimuth*34.);
+ float raySeed=hash(vec2(lane,11.));
+ float lengthR=length(delta);
+ float trailTip=fract(raySeed+time*(1.8+raySeed));
+ float dash=(1.-smoothstep(.0,.07,abs(fract(azimuth*34.)-.5)))*
+        smoothstep(.12,.35,lengthR)*smoothstep(.7,.93,raySeed)*
+        (1.-smoothstep(.0,.29,abs(lengthR*1.4-trailTip)));
+ col+=mix(vec3(.12,.62,1.),vec3(1.,.58,.11),raySeed)*dash*rise*1.55;
  float radius=mix(.11,.178,solar);
  float d=r-radius;
  float corona=exp(-abs(d)*135.)+.28*exp(-abs(d)*26.);
@@ -72,7 +92,8 @@ export function makeSky(plate: T.Texture) {
  orb+=vec3(1.,.79,.38)*exp(-point*61.)*4.;
  orb+=vec3(1.,.62,.26)*exp(-abs(s.y-radius*.707)*700.)*exp(-point*16.);
  col=mix(col, mix(vec3(.002,.004,.021),col,smoothstep(-.002,.002,d))+orb,solar);
- col+=vec3(.15,.6,.96)*tide*(.38+pow(abs(.5*(a+b)),2.)*1.7);
+ float pulse=1.-smoothstep(.0,.09,abs(coord.y-phase-.22*abs(xy.x)));
+ col+=vec3(.58,.82,1.)*pulse*rise;
  col+=vec3(.22,.13,.04)*shock;
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>

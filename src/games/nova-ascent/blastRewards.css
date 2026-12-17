@@ -1,0 +1,368 @@
+/* Keep the cockpit's slanted lettering legible over the 3D sky and jet wash. */
+.na-page .na-flight-title {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  font-family: var(--na-display);
+  letter-spacing: normal;
+  -webkit-text-stroke: 0;
+}
+.na-page .na-title-flash {
+  opacity: 0;
+  animation: na-foil-flare 3.2s 0.28s linear infinite;
+}
+@keyframes na-foil-flare {
+  0% {
+    opacity: 0;
+    transform: translateX(-100px);
+  }
+  4%,
+  16% {
+    opacity: 0.84;
+  }
+  20%,
+  100% {
+    opacity: 0;
+    transform: translateX(880px);
+  }
+}
+.na-page .na-win .na-win-name,
+.na-page .na-wheel h2,
+.na-page .na-flight strong {
+  background: none;
+  color: #ffea2e;
+  font-family: var(--na-display);
+  filter: drop-shadow(0 0.7cqw 0.35cqw #040c36);
+}
+.na-page .na-flight strong {
+  font-style: italic;
+  letter-spacing: -0.025em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.1em #071438;
+  text-shadow:
+    0 0.07em #e25c0c,
+    0 0.12em #061739;
+}
+.na-page .na-flight span,
+.na-page .na-wheel small,
+.na-page .na-win small {
+  color: #fff;
+  font: 800 clamp(13px, 3.6cqw, 22px)/1.15 var(--na-display);
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 2px #090a2b,
+    0 3px 7px #040c36;
+  -webkit-text-stroke: 0.17em #091649;
+  paint-order: stroke fill;
+}
+.na-page .na-wheel header {
+  top: 2.7%;
+  height: 11.8%;
+  gap: 1.1dvh;
+}
+.na-page .na-wheel h2 {
+  width: 94%;
+  transform: rotate(-3deg);
+  animation: na-wheel-banner 0.55s cubic-bezier(0.17, 0.89, 0.25, 1.14) both;
+}
+.na-page .na-wheel h2::after,
+.na-page .na-win:not(.na-grand) .na-win-name::after {
+  content: '';
+  position: absolute;
+  left: 4%;
+  bottom: -1.6cqw;
+  width: 92%;
+  height: 4.6cqw;
+  clip-path: polygon(0 84%, 92% 0, 100% 43%, 63% 67%, 44% 100%, 51% 65%, 3% 100%);
+  background: linear-gradient(177deg, #ff8d00 17%, #fff254 40%, #ff9316 42%, #ff3106 60%, #b00803 77%);
+}
+@keyframes na-wheel-banner {
+  from {
+    opacity: 0.25;
+    transform: rotate(-9deg) scale(0.65) translateX(-22%);
+  }
+  to {
+    transform: rotate(-3deg);
+  }
+}
+.na-page .na-wheel footer {
+  bottom: 6.6%;
+  height: 17.8%;
+  gap: 0.6dvh;
+}
+.na-page .na-wheel footer strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  color: #fff;
+  font: italic 900 min(5.4cqw, 3.25dvh)/1.1 var(--na-display);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.18em #071341;
+  text-shadow: 0 0.16em #071341;
+}
+.na-page .na-wheel[data-result='true'] footer strong {
+  animation: na-landing 0.38s cubic-bezier(0.19, 0.86, 0.38, 1.24) both;
+}
+.na-page .na-wheel footer strong b {
+  color: #ffed22;
+  text-shadow:
+    0 0.08em #c64700,
+    0 0.16em #071341;
+  font-size: min(8.25cqw, 4.7dvh);
+}
+.na-page .na-wheel footer .na-plaque {
+  width: 65%;
+  height: min(20cqw, 9.9dvh);
+  font: italic 900 min(5.8cqw, 3.38dvh)/1 var(--na-display);
+}
+.na-page .na-win .na-win-body {
+  top: 39.3%;
+  gap: 1.2dvh;
+  animation: na-landing 0.54s cubic-bezier(0.18, 0.94, 0.32, 1.18) both;
+}
+.na-page .na-win.na-grand .na-win-body {
+  top: 35.2%;
+  gap: 0.28dvh;
+}
+.na-page .na-win .na-win-name {
+  position: relative;
+  display: block;
+  width: 90%;
+  transform: rotate(-4deg);
+  z-index: 1;
+}
+.na-page .na-win.na-grand .na-win-name {
+  width: min(96%, 52dvh);
+}
+/* Stagger the glints so the foil swipe reaches the far corner first. */
+.na-page .na-wheel h2::before,
+.na-page .na-win-name::before,
+.na-page .na-win.na-grand .na-win-name::after {
+  content: '';
+  position: absolute;
+  top: -15%;
+  right: 5%;
+  width: 9%;
+  aspect-ratio: 0.76;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  background: radial-gradient(ellipse, #fff 28%, #fff7a8 36%, #ffac00 62%);
+  animation: na-star-snap 3.2s 0.72s ease-out infinite;
+}
+.na-page .na-win.na-grand .na-win-name::after {
+  top: 66%;
+  right: auto;
+  left: 8%;
+  width: 7%;
+  animation-delay: 0.27s;
+}
+@keyframes na-star-snap {
+  0% {
+    opacity: 0;
+    transform: rotate(-40deg) scale(0.18);
+  }
+  6% {
+    opacity: 1;
+    transform: rotate(5deg) scale(1.2);
+  }
+  12% {
+    opacity: 1;
+    transform: rotate(12deg) scale(0.72);
+  }
+  24%,
+  100% {
+    opacity: 0;
+    transform: rotate(45deg) scale(0);
+  }
+}
+.na-page .na-win-body small {
+  bottom: 108%;
+}
+.na-page .na-win.na-grand .na-win-body > b {
+  margin: 0.45dvh 0 0;
+  font: italic 900 min(7cqw, 3.4dvh)/1 var(--na-display);
+  color: #fff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.25em #960222;
+  letter-spacing: 0.25em;
+  text-indent: 0.25em;
+  text-shadow:
+    0 0.1em #bd1529,
+    0 0.2em #071341;
+  transform: rotate(-4deg);
+}
+.na-page .na-win .na-number {
+  position: relative;
+  min-width: 76%;
+  background: none;
+  color: #fff9cc;
+  margin-top: 1dvh;
+  padding: 0 4cqw;
+  font: italic 900 16cqw/1.02 var(--na-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.015em;
+  -webkit-text-stroke: 0.12em #061038;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0.046em #ffcf00,
+    0 0.094em #e85700,
+    0 0.17em #071341;
+  filter: drop-shadow(0 0.6cqw 0.35cqw #030d33);
+}
+.na-page .na-win .na-number::before {
+  content: '';
+  position: absolute;
+  inset: -18% -11% -31%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #062da1 7%, rgba(10, 29, 102, 0.56) 38%, transparent 72%);
+}
+.na-page .na-win.is-settled .na-number {
+  color: #fff56b;
+}
+.na-page .na-win-footer {
+  top: 74%;
+  gap: 1dvh;
+}
+.na-page .na-win.na-grand .na-win-footer {
+  top: 89.8%;
+  gap: 0.5dvh;
+}
+.na-page .na-win-footer strong {
+  font: italic 900 min(6cqw, 3.6dvh)/1.05 var(--na-display);
+  color: #ffeb32;
+  text-shadow: 0 0.09em #502700;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.18em #071341;
+}
+.na-page .na-win.is-settled .na-win-footer small {
+  animation: na-landing 0.3s ease-out;
+}
+@keyframes na-landing {
+  from {
+    transform: translateY(2.6dvh) scale(0.74);
+    opacity: 0.2;
+  }
+  63% {
+    transform: translateY(-0.75dvh) scale(1.035);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Flight computer. A single faceted shell frames each dialog. */
+.na-page .na-modal {
+  --shell-pad: clamp(16px, 4.8vw, 24px);
+  background:
+    radial-gradient(ellipse at 50% 0, #0748ad, transparent 59%) padding-box,
+    linear-gradient(170deg, #022574, #030f39 48%, #061a56) padding-box,
+    linear-gradient(145deg, #fff89b, #ffab09 15%, #ffffbd 33%, #ffbf00 46%, #e56d05 66%, #ffffb7 77%, #ff9800)
+      border-box;
+  border: 4px solid transparent;
+  border-radius: 22px;
+  outline: 2px solid #53b1ff;
+  outline-offset: -8px;
+  color: #f8fbff;
+  padding: 0 var(--shell-pad) var(--shell-pad);
+  font-family: var(--na-display);
+  scrollbar-color: #ffce24 #071341;
+  scrollbar-width: thin;
+}
+.na-page .na-modal::backdrop {
+  background: rgba(2, 9, 39, 0.68);
+}
+.na-page .na-modal header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 4px calc(5px - var(--shell-pad)) 16px;
+  min-height: 64px;
+  padding: 8px 48px;
+  background: linear-gradient(#1662d4, #063389 44%, #002068 45%, #001c58);
+  border-radius: 16px 16px 0 0;
+}
+.na-page .na-modal header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 4%;
+  right: 4%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #ffa600 10%, #fff77b 46%, #ffb800 87%, transparent);
+}
+.na-page .na-modal header button {
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  color: white;
+  font: 800 32px/1 var(--na-display);
+  text-shadow: 0 2px 1px #071341;
+}
+.na-page .na-modal h2 {
+  font: italic 900 clamp(22px, 6.2vw, 30px)/1.13 var(--na-display);
+  color: #ffef33;
+  text-shadow:
+    0 2px #c54a06,
+    0 4px #071341;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.14em #061239;
+}
+.na-page .na-modal p {
+  font:
+    500 15px/1.42 system-ui,
+    sans-serif;
+  margin: 10px 0 14px;
+  text-wrap: pretty;
+}
+.na-page .na-modal .na-plaque {
+  height: clamp(47px, 6.55dvh, 64px);
+  font: italic 900 clamp(16px, 4.55vw, 21px)/1 var(--na-display);
+}
+.na-page .na-buy section b,
+.na-page .na-rules h3 {
+  color: #ffe248;
+  font: italic 900 18px/1.3 var(--na-display);
+}
+.na-page .na-rules table {
+  background: #041443;
+  color: #fff;
+  font: 800 15px/1.4 var(--na-display);
+}
+.na-page .na-rules th {
+  background: #0a47a3;
+  color: #ffef54;
+}
+.na-page .na-rules :is(td, th) {
+  padding: 7px 2.4%;
+}
+.na-page .na-rules .na-prize-tile {
+  display: inline-block;
+  margin-right: 7px;
+  width: clamp(24px, 7vw, 32px);
+  aspect-ratio: 1;
+  vertical-align: middle;
+  background: url('/assets/nova-ascent/atlas.webp?v=blast') no-repeat;
+  background-size: 531% 320%;
+  border-radius: 6px;
+}
+.na-page .na-rules tbody tr:nth-child(2n) {
+  background: #07215b;
+}
+.na-page .na-rules .na-key {
+  font: italic 900 clamp(10px, 3.12vw, 14px)/1.4 var(--na-display);
+  white-space: nowrap;
+}
+@media (max-height: 720px) {
+  .na-page .na-modal .na-plaque {
+    margin: 4px auto;
+  }
+  .na-page .na-modal header {
+    min-height: 50px;
+    margin-bottom: 8px;
+  }
+}

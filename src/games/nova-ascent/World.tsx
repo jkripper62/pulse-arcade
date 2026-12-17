@@ -10,13 +10,13 @@ import { makeWheel } from './eclipse';
 import { exhaust, makeShower, makeSparks } from './particles';
 import { makeIgnition } from './ignition';
 import { makeSky } from './sky';
-import { art, initialGrid, now, smooth, type Director } from './director';
+import { art, initialGrid, now, reelLayout, smooth, type Director } from './director';
 
 type Props = { dir: Director; onReady: () => void; onError: () => void };
 const mix = T.MathUtils.lerp;
 // Start independent downloads together as soon as this lazy route is requested.
-const fleetURL = '/assets/nova-ascent/ships/fleet.glb';
-const surfaceURLs = ['atlas', 'grand', 'sky', 'deck'].map(art);
+const fleetURL = '/assets/nova-ascent/ships/fleet.glb?v=blast';
+const surfaceURLs = ['atlas', 'grand', 'sky', 'deck', 'cockpit', 'pops'].map(art);
 useLoader.preload(GLTFLoader, fleetURL);
 useLoader.preload(T.TextureLoader, surfaceURLs);
 
@@ -27,7 +27,7 @@ function assemble(
   fleet: T.Group,
   maps: T.Texture[],
 ) {
-  const [atlas, grand, background, deck] = maps;
+  const [atlas, grand, background, deck, cockpit, pops] = maps;
   for (const m of maps) m.colorSpace = T.SRGBColorSpace;
   const env = new RoomEnvironment();
   const generator = new T.PMREMGenerator(renderer);
@@ -50,8 +50,8 @@ function assemble(
   const board = new NovaReels(initialGrid, atlas, grand);
   const sky = makeSky(background);
   const wheel = makeWheel(deck, grand);
-  const ignition = makeIgnition(deck);
-  const sparks = makeSparks(),
+  const ignition = makeIgnition(cockpit);
+  const sparks = makeSparks(pops),
     rain = makeShower(grand);
   group.add(sky.mesh, ignition.mesh, board.group, wheel.group, sparks.mesh, rain.mesh);
   scene.add(group);
@@ -67,8 +67,8 @@ function assemble(
     const aspect = width / height,
       full = 10 * aspect,
       cab = Math.min(full, 6.35);
-    const baseY = 1.106,
-      padSize = Math.min(0.406 * cab, 2.51);
+    const baseY = 0.908,
+      padSize = Math.min(0.393 * cab, 2.46);
     const { flight, award, wheel: disc } = dir;
     const peak = award === 'grand';
     const finale = !!award;
@@ -106,8 +106,8 @@ function assemble(
     ignition.mesh.visible = !transit && !finale && !disc;
     ignition.update(time, dt, cab, dir.spinning, dir.pressed, still);
     board.group.visible = !transit && !disc && (!finale || peak);
-    board.group.scale.set(cab * 0.189 * (peak ? 0.8 : 1), peak ? 0.68 : 1.045, 1);
-    board.group.position.set(0, peak ? -2.88 : -0.97, 0);
+    board.group.scale.set(cab * (peak ? 0.1512 : reelLayout.pitch), peak ? 0.68 : reelLayout.row, 1);
+    board.group.position.set(0, peak ? -2.88 : reelLayout.y, 0);
     const wheelRoot = wheel.group;
     wheelRoot.visible = !!disc;
     if (disc) {
@@ -139,27 +139,27 @@ function assemble(
       const shudder = still ? 0 : hot * (Math.sin(phase * 6.3) + 0.55 * Math.sin(phase * 8.91));
       const bounce = hit * Math.sin(20 * passed);
       // Reserve space between the jackpot header and the pad for the full jet.
-      const h = Math.min((i === 1 ? 0.451 : 0.4) * cab, i === 1 ? 1.91 : 1.81) * (0.98 + 0.01 * (form - 1));
+      const h = T.MathUtils.clamp((i === 1 ? 0.301 : 0.288) * cab, 1.23, i === 1 ? 1.435 : 1.37);
       const maneuver = transit && selected >= 0;
       const rel =
         selected < 0 ? 0 : flight!.ids.length === 3 ? off : (selected - (flight!.ids.length - 1) / 2) * 1.42;
       const lead = flight?.ids.length === 3 ? i === 1 : selected === 0;
       const lateral = Math.min(full * (0.306 - 0.044 * arc), 3.8);
       const shipSize = lead ? Math.min(full * 0.467, 4.48) : Math.min(full * 0.296, 2.62);
-      const dockX = off * cab * 0.318;
+      const dockX = off * cab * 0.324;
       const hover = still ? 0 : Math.sin(time * 1.85 + i * 1.8) * 0.021;
       const gap = Math.min(
-        0.655,
-        0.072 + 0.545 * thrust + 0.04 * surge + 0.009 * shudder + hover + 0.078 * bounce,
+        0.782,
+        0.094 + 0.62 * thrust + 0.042 * surge + 0.008 * shudder + hover + 0.109 * bounce,
       );
       const dockY = baseY + h * 0.5 + gap;
       let x = dockX,
         y = dockY,
         z = 0,
         scale = h;
-      let pitch = 0.035 * Math.cos(time + i),
-        yaw = off * -0.09 + Math.sin(time * 0.85 + i) * 0.1,
-        roll = off * -0.024 + Math.sin(time * 1.32 + i) * 0.015 + 0.008 * shudder * (1 - takeoff);
+      let pitch = 0.07 + 0.032 * Math.cos(time + i),
+        yaw = off * -0.09 + Math.sin(time * 0.85 + i) * 0.085,
+        roll = off * 0.057 + Math.sin(time * 1.32 + i) * 0.026 + 0.01 * shudder * (1 - takeoff);
       if (maneuver) {
         x = mix(dockX, rel * lateral, takeoff) + Math.min(0.36, full * 0.018) * Math.sin(p * 6.28) * cruise;
         y =
@@ -177,7 +177,7 @@ function assemble(
         y = (peak ? 2.84 : 2.66) - Math.abs(off) * 0.32;
         z = 0.1;
         roll = -off * 0.46;
-        scale = cab * (i === 1 ? 0.347 : 0.286) * (0.94 + 0.06 * grand);
+        scale = cab * (i === 1 ? 0.269 : 0.219) * (0.94 + 0.06 * grand);
         pitch = 0.18;
       } else if (transit) {
         y -= 3.2 * smooth(0.07, 0.24, p);
@@ -189,17 +189,19 @@ function assemble(
       body.visible = !disc && (maneuver || !transit || p < 0.29);
       body.position.set(x, y, z);
       body.rotation.set(pitch, yaw, roll, 'ZXY');
-      body.scale.setScalar(scale * (1 + bounce * 0.037));
-      // Give the opened wing tips breathing room on narrow screens.
-      const span = T.MathUtils.clamp(cab / 5.28 - 1, -0.1 * thrust, 0.16);
-      if (!finale) body.scale.x *= 1 + (1 - takeoff) * span;
+      body.scale.setScalar(scale * (1 + bounce * 0.079));
+      // Each dock has room for one fully opened wing pair. Let the spring
+      // stretch vertically while compressing sideways on crystal impact.
+      const span = (i === 1 ? 0.267 : 0.26) + 0.026 * (1 - thrust);
+      if (!finale) body.scale.x = scale * mix((cab * span) / h, 1, takeoff) * (1 - bounce * 0.044);
       pad.position.set(dockX, baseY - 3.2 * smooth(0.07, 0.24, p), 0);
-      pad.rotation.x = 0.234;
+      pad.rotation.x = 0.165;
       pad.scale.setScalar(padSize);
       pad.visible = !disc && !finale && p < 0.274;
       ships[i].update(time, form, hit, maneuver ? takeoff : grand, thrust, surge);
       const tail = Math.max(0.025, (gap - 0.024 * padSize) / body.scale.y - 0.0185 * bounce);
-      engines[i].update(time, maneuver ? takeoff : finale ? 0.48 : 0, hit, thrust, surge, tail);
+      const lift = maneuver ? Math.max(takeoff, 0.085 * smooth(0.02, 0.13, p)) : 0;
+      engines[i].update(time, finale ? 0.48 : lift, hit, thrust, surge, tail);
       engines[i].outwash(
         dockX,
         baseY + 0.045 * padSize,
@@ -249,11 +251,19 @@ function assemble(
   };
 }
 
-function Orbit({ dir, onReady }: Props) {
+function Orbit({ dir, onReady, onError }: Props) {
   const { scene, gl } = useThree();
   const group = useLoader(GLTFLoader, fleetURL).scene;
   const maps = useLoader(T.TextureLoader, surfaceURLs);
   const live = useRef<ReturnType<typeof assemble> | null>(null);
+  useLayoutEffect(() => {
+    const canvas = gl.domElement;
+    const lost = () => {
+      if (canvas.isConnected) onError();
+    };
+    canvas.addEventListener('webglcontextlost', lost, { once: true });
+    return () => canvas.removeEventListener('webglcontextlost', lost);
+  }, [gl, onError]);
   useLayoutEffect(() => {
     const world = assemble(dir, scene, gl, group, maps);
     live.current = world;
@@ -294,9 +304,6 @@ export function World(props: Props) {
             flat
             dpr={[1, 1.7]}
             camera={{ position: [0, 0, 15], fov: 36.869898, near: 0.1, far: 85 }}
-            onCreated={({ gl }) => {
-              gl.domElement.addEventListener('webglcontextlost', props.onError, { once: true });
-            }}
           >
             <hemisphereLight args={[0xfffcf3, 0x9ec5ff, 1.15]} />
             <directionalLight position={[-5, 7, 4]} intensity={2} color={0xfff1e4} />

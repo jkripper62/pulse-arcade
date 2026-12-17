@@ -36,7 +36,7 @@ class Relief {
   }
 }
 
-// Inset ink only. Curved lapis panels, railings and the hub are 3D.
+// Ink for the convex enamel panels, including a bevel and dark keyline.
 function inscriptions() {
   const canvas = document.createElement('canvas');
   canvas.width = 1280;
@@ -46,30 +46,50 @@ function inscriptions() {
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
   function engrave(label: string, y: number, size: number, w: number, gold: boolean) {
-    ctx.font = '900 ' + size + 'px Georgia, "Times New Roman", serif';
+    ctx.font = 'italic 900 ' + size + 'px "Nova Kanit", "Arial Black", system-ui, sans-serif';
     const fill = ctx.createLinearGradient(0, y - size * 0.45, 0, y + size * 0.45);
-    fill.addColorStop(0, '#fff7dd');
-    fill.addColorStop(0.35, gold ? '#ffdb7c' : '#fff');
-    fill.addColorStop(0.58, gold ? '#ffbf41' : '#d6f4ff');
-    fill.addColorStop(0.86, '#fffbe9');
-    fill.addColorStop(1, gold ? '#ef9e32' : '#bde1ff');
-    ctx.strokeStyle = '#0b090f';
-    ctx.lineWidth = 6;
-    ctx.strokeText(label, 128, y + 1, w);
+    fill.addColorStop(0, '#fff');
+    fill.addColorStop(0.49, gold ? '#fffc54' : '#fff');
+    fill.addColorStop(0.5, gold ? '#ffb400' : '#b4eaff');
+    fill.addColorStop(1, gold ? '#fff018' : '#fff');
+    ctx.strokeStyle = '#030934';
+    ctx.lineWidth = 11;
+    ctx.strokeText(label, 128, y + 4, w);
+    ctx.strokeText(label, 128, y, w);
+    ctx.fillStyle = gold ? '#e25201' : '#1784f1';
+    ctx.fillText(label, 128, y + 4, w);
     ctx.fillStyle = fill;
     ctx.fillText(label, 128, y, w);
   }
-  prizes.forEach((p, i) => {
-    ctx.save();
-    ctx.translate((i % 5) * 256, Math.floor(i / 5) * 256);
-    const tier = p.tier ?? (p.kind === 'upgrade_all' ? 'BOOST' : 'BET');
-    engrave(tier, 77, 54, 168, p.kind !== 'cash');
-    engrave(p.mult + '×', 137, 61, 129, false);
-    ctx.restore();
-  });
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
+  function paint() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    prizes.forEach((p, i) => {
+      ctx.save();
+      ctx.translate((i % 5) * 256, Math.floor(i / 5) * 256);
+      const tier = p.tier ?? (p.kind === 'upgrade_all' ? 'BOOST' : 'BET');
+      engrave(tier, 73, 60, 174, p.kind !== 'cash');
+      engrave(p.mult + '×', 137, 67, 135, p.kind === 'cash');
+      ctx.restore();
+    });
+    map.needsUpdate = true;
+  }
+  paint();
+  const typeface = 'italic 900 60px "Nova Kanit"';
+  if (!document.fonts.check(typeface)) {
+    let active = true;
+    map.addEventListener('dispose', () => {
+      active = false;
+    });
+    void document.fonts.load(typeface).then(
+      () => {
+        if (active) paint();
+      },
+      () => {},
+    );
+  }
   return map;
 }
 
@@ -78,7 +98,19 @@ function makeFaces() {
   const tint: number[] = [];
   const sectors: number[] = [];
   prizes.forEach((wedge, i) => {
-    const color = new T.Color(wedge.kind === 'cash' ? '#1768a9' : wedge.color);
+    const color = new T.Color(
+      wedge.tier
+        ? {
+            MINI: '#00bd59',
+            MINOR: '#9143ff',
+            MAJOR: '#fa2472',
+            SUPER: '#ff7900',
+            GRAND: '#f10b27',
+          }[wedge.tier]
+        : wedge.kind === 'cash'
+          ? '#0751df'
+          : '#04c4bc',
+    );
     panels.draw(12, 4, (u, v) => {
       const a = (u - 0.5) * step;
       const radius = 0.218 + 0.62 * v;
@@ -119,28 +151,29 @@ function makeFaces() {
        float bright=1.-step(.25,abs(winner-enamel.w));
        float selected=step(-.5,winner);
        float inc=phase+a+arc*enamel.w;
-       float sheen=pow(.5+.5*cos(inc*3.+r*2.),8.);
+       float sheen=pow(.5+.5*cos(inc*3.+r*2.),10.);
        float border=min(min(st.x,1.-st.x),min(st.y,1.-st.y));
        float cut=1.-smoothstep(.0,.045,border);
-       float line=1.-smoothstep(.002,.008,abs(border-.058));
-       vec3 base=mix(enamel.rgb,vec3(.015,.035,.08),.12);
-       vec3 col=base*(.26+.5*st.y+.16*sheen)*smoothstep(.0,.19,st.y);
-       col+=.04*sheen*(1.-cut);
-       vec2 opal=vec2(st.x,st.y*1.78);
-       vec2 lattice=fract(opal*vec2(4.,6.));
-       float crystal=abs(lattice.x-.5)+abs(lattice.y-.5);
-       col+=base*(.07*step(.5,crystal)+.15*pow(max(0.,1.-crystal),8.))*(1.-cut);
-       col+=vec3(.052,.061,.09)*pow(max(0.,1.-abs(a)*3.5),8.);
-       col=mix(col,vec3(.015,.009,.003),cut);
-       col+=.22*line*(base+.17);
-       col+=bright*vec3(1.,.44,.035)*(.15+.74*line+.51*cut+.17*sheen);
+       float line=1.-smoothstep(.003,.013,abs(border-.05));
+       vec3 base=enamel.rgb;
+       float radial=smoothstep(.01,.56,st.y);
+       vec3 col=base*(.25+.61*radial+.18*sheen);
+       // Hard upper glint and a pair of racing stripes pointing to the prize.
+       float reflection=smoothstep(.71,.74,st.y+.26*a);
+       col+=.14*reflection*vec3(.89,.94,1.)+.08*sheen;
+       float chevron=st.y-abs(st.x-.5)*.27;
+       col+=.27*(1.-smoothstep(.008,.026,abs(chevron-.106)));
+       col+=.13*(1.-smoothstep(.004,.02,abs(chevron-.05)));
+       col=mix(col,vec3(.003,.01,.088),cut);
+       col+=.47*line*(base+.13);
+       col+=bright*vec3(1.,.54,.015)*(.15+1.24*line+.76*cut+.2*sheen);
        // Cartesian coordinates in the sector preserve the lettering's aspect.
        vec2 local=(vec2(r*sin(a),r*cos(a)-.598)/.52)+.5;
        float slot=floor(enamel.w+.5);
        vec2 cell=vec2(mod(slot,5.),1.-floor(slot/5.));
        vec4 ink=texture2D(labels,(cell+clamp(local,.01,.99))/vec2(5.,2.));
        col=mix(col,ink.rgb*1.16,ink.a);
-       col*=1.-.63*selected*(1.-bright);
+       col*=1.-.65*selected*(1.-bright);
        gl_FragColor=vec4(col,1.);
        #include <colorspace_fragment>
      }`,
@@ -157,28 +190,122 @@ function gilt(dial: Relief, profile: number[][]) {
   });
 }
 
-// Raised sapphire keystones, cut through the bevels of the studio artwork.
-function sapphire(dial: Relief, a: number, r: number, size: number, z: number) {
-  const corners = [
-    [0, 1],
-    [1, 0],
-    [0, -1],
-    [-1, 0],
-    [0, 1],
-  ];
-  dial.draw(4, 4, (u, v) => {
-    const [x, y] = corners[Math.round(u * 4)];
-    const b = [1, 0.88, 0.7, 0.33, 0.002][Math.round(v * 4)];
-    const dx = x * b * size * 0.73,
-      dy = y * b * size + r;
-    return [
-      dx * c(a) + dy * s(a),
-      dy * c(a) - dx * s(a),
-      z + size * v * 0.56,
-      (948 + 100 * x * b) / 1254,
-      1 - (1029 - 153 * y * b) / 1254,
-    ];
+// The five tips and valleys rise into a softly inflated centre on the rim.
+function star(dial: Relief, a: number, r: number, size: number, z: number) {
+  dial.draw(40, 5, (u, v) => {
+    const edge = Math.pow((1 + c(5 * tau * u)) * 0.5, 2);
+    const b = (0.56 + 0.44 * edge) * (1 - v * 0.996);
+    const dx = s(tau * u) * b * size,
+      dy = c(tau * u) * b * size + r;
+    return [dx * c(a) + dy * s(a), dy * c(a) - dx * s(a), z + size * (1 - b * b) * 0.38, v, -1];
   });
+}
+
+// The artwork supplies the wing cap and polished edge reflections. Push
+// those reflections into broad yellow bands and chase the actual bulbs.
+function raceTrim(deck: T.Texture) {
+  return new T.ShaderMaterial({
+    side: T.DoubleSide,
+    uniforms: {
+      paint: { value: deck },
+      clock: { value: 0 },
+      winner: { value: -1 },
+      spacing: { value: step },
+    },
+    vertexShader: `
+      varying vec3 point, tilt;
+      varying vec2 st;
+      void main(){
+        point=position; st=uv; tilt=normalMatrix*normal;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      varying vec3 point, tilt;
+      varying vec2 st;
+      uniform sampler2D paint;
+      uniform float clock,winner,spacing;
+      void main(){
+        vec3 navy=vec3(.003,.012,.082);
+        vec3 yellow=vec3(1.,.75,.006);
+        vec3 orange=vec3(.99,.15,.001);
+        float radius=length(point.xy);
+        vec3 n=normalize(tilt);
+        float d=dot(vec3(-.35,.62,.71), n*sign(n.z));
+        float a=atan(point.x,point.y);
+        float shine=pow(max(0.,cos(3.*a+clock*2.)),16.);
+        vec3 col;
+        if(st.y<-.5){
+          float face=st.x;
+          if(st.y< -2.5){
+            // Red and gold pointer, outlined to stay visible over any prize.
+            col=mix(navy,yellow,smoothstep(.01,.11,st.x));
+            col=mix(col,vec3(.96,.007,.025),smoothstep(.20,.28,st.x));
+            col+=.35*smoothstep(.82,1.,st.x);
+          } else if(st.y< -1.5){
+            float lamp=.5+.5*cos(st.x*3.-clock*8.);
+            col=mix(vec3(.05,.4,.99),vec3(1.,1.,.8),lamp);
+            col+=vec3(1.,.4,.05)*step(-.5,winner)*step(.95,cos(st.x-spacing*winner));
+          } else {
+            col=mix(orange,yellow,smoothstep(.04,.47,face));
+            col+=vec3(.1,.35,.64)*smoothstep(.76,.91,d);
+            col=mix(navy,col,smoothstep(.05,.17,face));
+          }
+        } else {
+          vec4 tex=texture2D(paint,st);
+          if(tex.a<.35)discard;
+          float bright=dot(tex.rgb,vec3(.5,.4,.1));
+          float tone=clamp(.65*bright+.55*d+.4*shine,0.,1.);
+          col=mix(orange,yellow,smoothstep(.1,.58,tone));
+          col+=vec3(.1,.3,.86)*smoothstep(.66,.94,tone);
+          if(radius>.88 && radius<.932 && point.z<.068){
+            col=mix(navy,vec3(.016,.085,.65),.29+shine*.6);
+          }
+          if(tex.b>tex.r)col=vec3(.005,.05,.63)+tex.rgb*1.9;
+        }
+        gl_FragColor=vec4(col,1.);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
+// A burst of cel-shaded speed lines sits just behind the moving wheel.
+// The arc at rest is electric blue. It expands once in gold on settlement.
+function speedLines() {
+  const material = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    uniforms: { clock: { value: 0 }, age: { value: -1 } },
+    vertexShader: `
+      varying vec2 pos;
+      void main(){
+        pos=position.xy;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      varying vec2 pos;
+      uniform float clock, age;
+      void main(){
+        float r=length(pos);
+        if(r<.95||r>1.75)discard;
+        float a=atan(pos.y,pos.x)+.064*clock;
+        float arrived=step(0.,age);
+        float wave=arrived*max(0.,1.-age*1.75);
+        float rays=abs(sin(a*22.));
+        float focus=.5+.24*cos(a*11.)+.22*sin(a*7.);
+        float fade=1.-smoothstep(1.,1.64+.09*wave,r);
+        float tips=smoothstep(.71,.77,rays*focus+.85*fade-.42);
+        float dash=pow(max(0.,cos(a*34.)),18.)*focus;
+        float pulse=.1*cos(4.*clock)+.86;
+        vec3 dye=mix(vec3(.19,.55,1.),vec3(1.,.44,.032),arrived);
+        float light=fade*(.28*tips+.36*dash+.04)*pulse+.57*pow(fade,7.);
+        light+=wave*(1.-smoothstep(.0,.03,abs(r-1.-age*1.05)));
+        gl_FragColor=vec4(dye,light);
+      }`,
+  });
+  const rays = new T.Mesh(new T.PlaneGeometry(3.5, 3.5), material);
+  rays.position.z = -0.09;
+  return rays;
 }
 
 export function makeWheel(deck: T.Texture, grand: T.Texture) {
@@ -213,7 +340,7 @@ export function makeWheel(deck: T.Texture, grand: T.Texture) {
   ]);
   prizes.forEach((_, i) => {
     const a = (i - 0.5) * step;
-    // Tapered spokes pierce the rim. Each has a faceted jewel above the flipper track.
+    // Tapered spokes and the chase lights share the same rotating relief.
     bezel.draw(4, 2, (u, v) => {
       const w = (u - 0.5) * (0.014 + v * 0.018);
       const y = 0.225 + v * 0.62;
@@ -225,35 +352,18 @@ export function makeWheel(deck: T.Texture, grand: T.Texture) {
         1 - (259 + 104 * v) / 1254,
       ];
     });
-    sapphire(bezel, a, 0.912, 0.084, 0.07);
-    sapphire(bezel, i * step, 0.372, 0.073, 0.048);
+    star(bezel, a, 0.912, 0.092, 0.087);
     for (const offset of [-0.2, 0, 0.2]) {
       const angle = a + step * (0.5 + offset);
       bezel.draw(10, 3, (u, v) => {
-        const radius = 0.0165 * (1 - v * 0.98);
+        const radius = 0.021 * (1 - v * 0.98);
         const x = s(tau * u) * radius,
           y = c(tau * u) * radius;
-        return [
-          0.911 * s(angle) + x,
-          0.911 * c(angle) + y,
-          0.069 + 0.018 * v,
-          (859 + x * 1290) / 1254,
-          1 - (290 - y * 1290) / 1254,
-        ];
+        return [0.911 * s(angle) + x, 0.911 * c(angle) + y, 0.069 + 0.018 * v, angle, -2];
       });
     }
   });
-  const gold = new T.MeshStandardMaterial({
-    map: deck,
-    emissiveMap: deck,
-    emissive: 0xffffff,
-    emissiveIntensity: 0.48,
-    metalness: 0.5,
-    roughness: 0.27,
-    side: T.DoubleSide,
-    alphaTest: 0.35,
-    toneMapped: false,
-  });
+  const gold = raceTrim(deck);
   disc.add(new T.Mesh(bezel.geometry(), gold), enamel.mesh);
   const hub = new Relief();
   hub.draw(64, 6, (u, v) => {
@@ -262,19 +372,18 @@ export function makeWheel(deck: T.Texture, grand: T.Texture) {
     return [0.199 * x, 0.199 * y, 0.139 - 0.049 * v * v, (225 + 54 * x) / 1024, 1 - (1052 - 54 * y) / 1536];
   });
   const seal = new T.MeshBasicMaterial({ map: grand, side: T.DoubleSide, toneMapped: false });
+  seal.color.setRGB(0.008, 0.38, 1.28);
   const medallion = new T.Mesh(hub.geometry(), seal);
+  const boss = new Relief();
+  star(boss, 0, 0, 0.174, 0.146);
+  const emblem = new T.Mesh(boss.geometry(), gold);
+  medallion.add(emblem);
 
   const hand = new Relief();
-  sapphire(hand, 0, -0.03, 0.124, 0.179);
+  star(hand, 0, -0.006, 0.132, 0.217);
   hand.draw(6, 2, (u, v) => {
-    const width = 0.004 + v * 0.127;
-    return [
-      (u - 0.5) * width,
-      -0.21 + 0.193 * v,
-      0.17 + 0.022 * s(u * Math.PI),
-      (834 + 51 * u) / 1254,
-      1 - (234 + 120 * v) / 1254,
-    ];
+    const width = 0.006 + v * 0.186;
+    return [(u - 0.5) * width, -0.21 + 0.193 * v, 0.198 + 0.011 * s(u * Math.PI), s(u * Math.PI), -3];
   });
   // Keep the top bearing and its sculpted wings still as the lever deflects.
   const mount = new Relief();
@@ -288,14 +397,24 @@ export function makeWheel(deck: T.Texture, grand: T.Texture) {
   const cap = new T.Mesh(mount.geometry(), gold);
   latch.position.y = 1.008;
   latch.add(new T.Mesh(hand.geometry(), gold));
-  group.add(disc, medallion, latch, cap);
+  const burst = speedLines();
+  group.add(disc, medallion, latch, cap, burst);
+  let wonAt = -1;
   function update(time: number, angle: number, deflection: number, wonIndex: number) {
     const spin = (angle * Math.PI) / 180;
     disc.rotation.z = -spin;
     latch.rotation.z = deflection * 0.44;
+    gold.uniforms.clock.value = time;
+    gold.uniforms.winner.value = wonIndex;
     enamel.mesh.material.uniforms.phase.value = spin + time * 0.46;
     enamel.mesh.material.uniforms.winner.value = wonIndex;
-    seal.color.setScalar(1 + (wonIndex >= 0 ? 0.23 : 0.08) * s(time * 6));
+    if (wonIndex < 0) wonAt = -1;
+    else if (wonAt < 0) wonAt = time;
+    const age = wonAt < 0 ? -1 : time === 0 ? 1 : time - wonAt;
+    burst.material.uniforms.clock.value = time;
+    burst.material.uniforms.age.value = age;
+    emblem.rotation.z = 0.1 * s(time * 3);
+    emblem.scale.setScalar(age < 0 ? 1 + 0.06 * deflection : 1 + 0.28 * Math.exp(-5 * age) * s(age * 19));
   }
   function dispose() {
     group.traverse((obj) => {
@@ -303,6 +422,7 @@ export function makeWheel(deck: T.Texture, grand: T.Texture) {
     });
     gold.dispose();
     seal.dispose();
+    burst.material.dispose();
     enamel.mesh.material.dispose();
     enamel.labels.dispose();
   }

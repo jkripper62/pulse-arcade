@@ -13,6 +13,8 @@ import { wheelAngle, bonusBeat } from '../triple-rocket/presentation';
 import { reduceMotion, now, wheelState, fmt, type Director } from './director';
 import type { NovaSound } from './sound';
 import { NOVA_CRYSTAL_CHANCE, type NovaSession } from './session';
+import { FlightTitle } from './WinShow';
+import './blastRewards.css';
 
 const chance = (100 * NOVA_CRYSTAL_CHANCE).toFixed(2) + '%';
 
@@ -196,8 +198,25 @@ const captions: Record<string, [string, string]> = {
   FROG: ['Compass', 'เข็มทิศ'],
   ENVELOPE: ['Ruby', 'ทับทิม'],
 };
+// Coordinates use the centres of the pay faces in the same atlas as the reels.
+const symbolPositions: Record<string, string> = {
+  A: '1% 2%',
+  DRUM: '26% 2%',
+  ENVELOPE: '50% 2%',
+  K: '74.5% 2%',
+  FAN: '99% 2%',
+  FROG: '26% 50%',
+  WILD: '50% 50%',
+  Q: '1% 98%',
+  J: '50% 98%',
+};
 function SymbolName({ id, th }: { id: string; th: boolean }) {
-  return <b>{captions[id]?.[th ? 1 : 0] ?? id}</b>;
+  return (
+    <b>
+      <i className="na-prize-tile" style={{ backgroundPosition: symbolPositions[id] }} aria-hidden />
+      {captions[id]?.[th ? 1 : 0] ?? id}
+    </b>
+  );
 }
 
 export function Wheel({
@@ -293,22 +312,33 @@ export function Wheel({
     else void spin().catch(onError);
   }
   return (
-    <section className="na-wheel" role="dialog" aria-label="Eclipse Wheel">
+    <section className="na-wheel" role="dialog" aria-label="Eclipse Wheel" data-result={!!won}>
       <header>
         <small>
           {session.demo ? 'DEMO · ' : ''}
           {th ? 'เหลือ ' + count + ' ครั้ง' : count + (count === 1 ? ' SPIN LEFT' : ' SPINS LEFT')}
         </small>
-        <h2>ECLIPSE WHEEL</h2>
+        <h2>
+          <FlightTitle text="ECLIPSE WHEEL" />
+        </h2>
       </header>
       <button type="button" aria-label={label} className="na-wheel-hit" onClick={action} tabIndex={-1} />
       <footer>
         <strong role="status">
-          {won
-            ? (won.wedge.kind === 'upgrade_all' ? '×2 BOOST' : won.wedge.labelEn) +
-              ' · +' +
-              fmt(won.addedMult * won.state.bet)
-            : ''}
+          {won && (
+            <>
+              <span>
+                {won.wedge.kind === 'upgrade_all'
+                  ? th
+                    ? 'บูสต์ ×2'
+                    : '×2 BOOST'
+                  : th
+                    ? won.wedge.labelTh
+                    : won.wedge.labelEn}
+              </span>
+              <b>+{fmt(won.addedMult * won.state.bet)}</b>
+            </>
+          )}
         </strong>
         <Plaque accent onClick={action}>
           {label}

@@ -434,7 +434,7 @@ export default function NovaAscent({
     <div className={'na-page' + (hold ? ' na-bonus' : '') + (busy ? ' na-turn' : '')}>
       <World dir={dir} onReady={startWorld} onError={failWorld} />
       <div className={'na-console' + (hide ? ' na-hidden' : '')} inert={hide}>
-        <header className="na-header">
+        <header className="na-header" data-throttle={engines[1]}>
           <button disabled={busy} onClick={onExitToHub} aria-label="Lobby">
             <svg viewBox="0 0 24 24">
               <path d="M2 11 13 1v6h9v10h-9v6z" />
@@ -443,10 +443,8 @@ export default function NovaAscent({
           <button onClick={() => onLocaleChange?.(th ? 'en' : 'th')} aria-label="Language">
             {th ? 'EN' : 'TH'}
           </button>
-          <h1 aria-label="Nova Ascent">
-            <span>N</span>
-            <i />
-            <span>VA ASCENT</span>
+          <h1>
+            <img src="/assets/nova-ascent/blast-logo.webp" alt="NOVA ASCENT" draggable={false} />
           </h1>
           <button
             aria-label="History"
@@ -484,8 +482,7 @@ export default function NovaAscent({
         </header>
         <section className="na-prizes">
           {jp.map((id) => (
-            <div key={id}>
-              <i className="na-bezel" />
+            <div key={id} data-prize={id} data-digits={String(jackpots[id]).length}>
               <span>{id}</span>
               <b>{fmt(jackpots[id])}</b>
             </div>
@@ -493,13 +490,11 @@ export default function NovaAscent({
         </section>
         <div className="na-hangar">
           {ROCKET_IDS.map((id, i) => (
-            <div key={id} data-inactive={!!selected && !selected.includes(id)}>
-              <b>
-                {names[i]}{' '}
-                <em key={engines[i]} data-max={engines[i] === 10}>
-                  {engines[i] === 10 ? '10 MAX' : 'LV ' + engines[i]}
-                </em>
-              </b>
+            <div key={id} data-inactive={!!selected && !selected.includes(id)} data-engine={id}>
+              <b>{names[i]}</b>
+              <em key={engines[i]} data-max={engines[i] === 10}>
+                {engines[i] === 10 ? '10 MAX' : 'LV ' + engines[i]}
+              </em>
               <span>
                 {['×2 / ×3', th ? 'เก็บ + วงล้อ' : 'COLLECT + WHEEL', th ? '4 รีสปิน' : '4 RESPINS'][i]}
               </span>
@@ -512,7 +507,7 @@ export default function NovaAscent({
             if (busy) stop();
           }}
         >
-          <i className="na-wings" />
+          <i className="na-frame-glint" />
         </div>
         {headline && (
           <div className="pulse-tease-banner na-tease" role="status">
@@ -578,15 +573,13 @@ export default function NovaAscent({
               }}
               onClick={() => void play()}
             >
-              <svg viewBox="0 0 64 64">
-                <path
-                  d={
-                    busy
-                      ? 'M16 14h32q2 0 2 2v32q0 2-2 2H16q-2 0-2-2V16q0-2 2-2'
-                      : 'M59 25H38l7-7A19 19 0 0 0 13 32H3A29 29 0 0 1 52 11l7-7ZM5 39h21l-7 7a19 19 0 0 0 32-14h10a29 29 0 0 1-49 21l-7 7Z'
-                  }
-                />
-              </svg>
+              {busy ? (
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M10 6h28l4 4v28l-4 4H10l-4-4V10Z" />
+                </svg>
+              ) : (
+                <span>SPIN</span>
+              )}
             </button>
             <Plaque
               label="Raise bet"

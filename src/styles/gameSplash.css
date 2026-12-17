@@ -111,6 +111,16 @@
 }
 
 /* Octagonal precision silhouette (8 vertices) for racing / celestial / sci-fi titles */
+.gsl-overlay.is-nova .gsl-emblem-wrap {
+  width: min(72vw, 380px);
+  height: min(36vw, 190px);
+  border: none;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.gsl-overlay.is-nova .gsl-emblem-img { object-fit: contain; }
+.gsl-overlay.is-nova .gsl-title { display: none; }
 .gsl-overlay.is-drift .gsl-emblem-wrap,
 .gsl-overlay.is-cosmic .gsl-emblem-wrap,
 .gsl-overlay.is-solaris .gsl-emblem-wrap {

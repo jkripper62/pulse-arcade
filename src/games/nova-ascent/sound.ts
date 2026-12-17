@@ -32,6 +32,12 @@ const samples = [
 type Sample = (typeof samples)[number];
 type Voice = 'drop' | 'wheel' | 'grand' | 'major';
 
+// The score is in D minor. Use its relative major for the bright, springy
+// responses, tuning the D4 rune and D5 coin recordings to the same notes.
+const pitch = (semitones: number) => 2 ** (semitones / 12);
+const chargeNotes = [62, 65, 67, 69, 72, 74, 77, 79, 81, 84];
+const victory = [65, 69, 72, 77];
+
 class AscentBank extends StudioAudioBank<Sample> {
   constructor() {
     super(
@@ -75,6 +81,7 @@ export class NovaSound {
   private tension?: GainNode;
   private fanfare?: GainNode;
   private roll?: GainNode;
+  private chime?: GainNode;
   private riser?: SuspenseRiserHandle;
   private unbind?: () => void;
   private trackRevision = 0;
@@ -123,7 +130,10 @@ export class NovaSound {
 
   toggle() {
     this.muted = !this.muted;
-    if (this.muted) this.stopVoice();
+    if (this.muted) {
+      this.stopVoice();
+      this.stopChime();
+    }
     ramp(this.master, this.muted ? 0 : 0.86, 0.01);
     return this.muted;
   }
@@ -186,30 +196,74 @@ export class NovaSound {
     });
   }
 
+  private stopChime() {
+    ramp(this.chime, 0, 0.004);
+    this.chime = undefined;
+  }
+
+  // One oscillator per phrase. A separate gate fades the previous phrase
+  // even when the next crystal lands before all of its notes have sounded.
+  private sparkle(notes: readonly number[], volume: number, bus = this.effects) {
+    const c = this.ctx;
+    if (!c || !bus || this.muted) return;
+    this.stopChime();
+    const gate = (this.chime = route(c, bus));
+    const envelope = route(c, gate, 0);
+    const tone = c.createOscillator();
+    tone.connect(envelope);
+    const start = c.currentTime;
+    const interval = 60 / (this.inBonus ? 144 : 96) / 8;
+    const end = start + (notes.length - 1) * interval + 0.19;
+    notes.forEach((note, i) => {
+      const at = start + i * interval;
+      const hz = 440 * pitch(note - 69);
+      const release = i === notes.length - 1 ? end : at + interval;
+      tone.frequency.setValueAtTime(hz * (i ? 0.94 : 0.62), at);
+      tone.frequency.exponentialRampToValueAtTime(hz * (i ? 1 : 1.08), at + 0.017);
+      tone.frequency.exponentialRampToValueAtTime(hz, at + 0.043);
+      envelope.gain.setValueAtTime(0, at);
+      envelope.gain.linearRampToValueAtTime(volume * Math.min(1, 900 / hz), at + 0.006);
+      envelope.gain.exponentialRampToValueAtTime(0.007, release - 0.007);
+      envelope.gain.linearRampToValueAtTime(0, release);
+    });
+    tone.onended = () => {
+      if (this.chime === gate) this.chime = undefined;
+      tone.disconnect();
+      envelope.disconnect();
+      gate.disconnect();
+    };
+    tone.start(start);
+    tone.stop(end);
+  }
+
   spin() {
-    this.fx('spin', 0.39, this.inBonus ? 0.88 : 1);
+    this.fx('spin', 0.32, this.inBonus ? 1.19 : 1.06);
+    this.sparkle([57, 62], 0.072);
   }
 
   stopReel(column: number) {
-    this.fx('latch', 0.42 + column * 0.017, 0.79 + column * 0.042, this.effects, (column - 2) * 0.24);
+    this.fx('latch', 0.35 + column * 0.017, 0.96 + column * 0.055, this.effects, (column - 2) * 0.24);
   }
 
   charge(index: number, thrust = 0, ignition = false) {
     const pan = (index - 1) * 0.39;
-    this.fx('rune', 0.43, [1, 0.75, 1.125][index] ?? 1, this.effects, pan);
+    const note = chargeNotes[Math.round(thrust * 9)] ?? 62;
+    this.sparkle(ignition ? [74, 77, 81, 86] : [note], 0.113);
+    this.fx('rune', 0.32, ignition ? 2 : pitch(note > 74 ? note - 74 : note - 62), this.effects, pan);
     if (ignition) {
-      this.fx('burst', 0.48, 0.72, this.effects, pan, 0.034);
-      this.fx('spin', 0.23, 0.84, this.effects, pan, 0.095);
+      this.fx('burst', 0.37, 1.09, this.effects, pan, 0.034);
+      this.fx('spin', 0.18, 1.24, this.effects, pan, 0.095);
     } else if (thrust > 0)
-      this.fx('burst', 0.045 + 0.2 * thrust, 1.24 - 0.48 * thrust, this.effects, pan, 0.058);
+      this.fx('burst', 0.04 + 0.13 * thrust, 1.1 + 0.24 * thrust, this.effects, pan, 0.058);
   }
 
   line(step: number, finish: boolean) {
-    const note = [0.75, 0.9375, 1.125, 1.5][step] ?? 1.5;
+    const note = victory[step] ?? 77;
     const pan = [0, -0.3, 0.3, 0][step] ?? 0;
-    this.fx('coin', 0.32 + step * 0.034, note, this.effects, pan);
-    this.fx('rune', 0.16, note * 0.75, this.effects, -pan, 0.042);
-    if (finish) this.fx('burst', 0.26, 0.82, this.effects, 0, 0.068);
+    // Keep the crystal ping one octave over the rounder synth response.
+    this.fx('coin', 0.26 + step * 0.021, pitch(note + 12 - 74), this.effects, pan);
+    this.sparkle(finish ? [note, 81, 84] : [note], 0.106);
+    if (finish) this.fx('burst', 0.21, 1.17, this.effects, 0, 0.068);
   }
 
   lock(count: number) {
@@ -217,13 +271,14 @@ export class NovaSound {
   }
 
   payout() {
-    this.fx('award', 0.57);
+    this.fx('award', 0.45);
+    this.sparkle([69, 74, 81], 0.1);
   }
   boom() {
-    this.fx('burst', 0.62);
+    this.fx('burst', 0.51, 1.12);
   }
   wheelLaunch() {
-    this.fx('spin', 0.53, 0.76);
+    this.fx('spin', 0.45, 1.06);
     this.fx('burst', 0.36, 1.09);
   }
 
@@ -232,12 +287,13 @@ export class NovaSound {
   }
 
   wheelResult(tier: string | undefined, delta: number) {
-    this.fx('latch', 0.52, 0.77);
+    this.fx('latch', 0.43, 0.96);
     if (delta <= 0) return;
+    this.sparkle(victory, 0.11);
     if (tier === 'GRAND' || tier === 'MAJOR' || tier === 'SUPER') {
       this.fx('halo', 0.58);
       this.voice(tier === 'GRAND' ? 'grand' : 'major');
-    } else this.fx('award', 0.62, tier ? 0.75 : 1);
+    } else this.fx('award', 0.51, tier ? 1.19 : 1);
   }
 
   suspense(duration: number) {
@@ -309,6 +365,7 @@ export class NovaSound {
     if (!this.flight) {
       this.resolve();
       this.stopVoice();
+      this.stopChime();
       const bus = (this.flight = route(c, this.effects, 0.72));
       ramp(this.backingGain, this.bedLevel(), 0.041);
       this.called = false;
@@ -341,7 +398,8 @@ export class NovaSound {
     }
     this.fanfare = route(c, this.effects);
     ramp(this.backingGain, this.bedLevel(), 0.06);
-    this.fx(grand ? 'corona' : 'halo', major ? 0.71 : 0.46, 1, this.fanfare);
+    this.fx(grand ? 'corona' : 'halo', major ? 0.61 : 0.42, 1, this.fanfare);
+    this.sparkle(grand ? [70, 74, 77, 82] : victory, 0.111, this.fanfare);
     if (major) {
       this.voice(grand ? 'grand' : 'major');
       this.roll = route(c, this.fanfare);
@@ -353,12 +411,14 @@ export class NovaSound {
     if (!this.fanfare) return;
     ramp(this.roll, 0);
     this.roll = undefined;
-    this.fx('award', 0.54, 1, this.fanfare);
-    if (major) this.fx('burst', 0.53, 1, this.fanfare);
+    this.fx('award', 0.46, 1, this.fanfare);
+    this.sparkle(major ? [69, 74, 81, 86] : [69, 74], 0.11, this.fanfare);
+    if (major) this.fx('burst', 0.42, 1.1, this.fanfare);
   }
 
   dismiss() {
     this.stopVoice();
+    this.stopChime();
     ramp(this.fanfare, 0);
     this.roll = undefined;
     this.fanfare = undefined;

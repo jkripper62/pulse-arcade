@@ -23,6 +23,13 @@ colors:
   ink-secondary: "#A6B8DD"
   ink-muted: "#8E9FC4"
 typography:
+  nova-display:
+    fontFamily: "'Nova Kanit', 'Arial Black', system-ui, sans-serif"
+    fontSize: "min(4.96cqw, 2.72dvh)"
+    fontWeight: 900
+    fontStyle: italic
+    lineHeight: 0.92
+    letterSpacing: "-0.018em"
   display:
     fontFamily: "'Unbounded', 'Noto Sans Thai', system-ui, sans-serif"
     fontSize: "clamp(2.15rem, 3.2vw, 3.15rem)"
@@ -199,6 +206,8 @@ A blackened cool-slate stage architecture illuminated by three strictly segregat
 **The Contrast-Lifted Rose Rule.** Saturated Drop Magenta (`#FF2A7A`) is restricted to borders, fills, and light beams; whenever magenta text sits on dark stage bays, switch to Contrast-Lifted Drop Rose (`#FF6CA4`) to hold WCAG AA legibility (`>= 4.5:1`).
 
 ## Typography
+
+NOVA ASCENT uses local Thai and Latin subsets of Kanit under the family name `Nova Kanit`. Galaxy Blast pairs 900 italic display lettering with upright 800 labels. These faces are confined to the game and its reward panels.
 
 **Display Font:** `Unbounded` (with `Noto Sans Thai`, `system-ui`, `sans-serif` fallback)
 **Body Font:** `Sora` (with `Noto Sans Thai`, `system-ui`, `sans-serif` fallback)

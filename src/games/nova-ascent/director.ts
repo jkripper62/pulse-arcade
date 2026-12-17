@@ -8,10 +8,13 @@ import {
 import type { Award } from '../triple-rocket/presentation';
 import type { NovaReels } from './reels';
 
-export const art = (file: string) => '/assets/nova-ascent/' + file + '.webp';
+export const art = (file: string) =>
+  '/assets/nova-ascent/' + file + '.webp' + (file === 'atlas' || file === 'sky' ? '?v=blast' : '');
 export const flightSeconds = [0, 1.9, 2.6, 4] as const;
 export const colors = [0xc363ff, 0xff4341, 0x19ffb4];
 export const names = ['PRISM', 'VORTEX', 'ECHO'];
+// Shared by the 3D well and crystal trails. The camera shows 10 units vertically.
+export const reelLayout = { pitch: 0.1915, row: 1.035, y: -1.31 };
 export const initialGrid: RocketGrid = [
   ['A', 'ROCKET_GREEN', 'Q'],
   ['DRUM', 'FROG', 'FAN'],

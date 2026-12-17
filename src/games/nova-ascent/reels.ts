@@ -8,7 +8,7 @@ import {
   type HoldCellState,
   type HoldRespinStepResult,
 } from '../triple-rocket/math';
-import { CoinLabels, prepareGems, reelWell } from './reelArt';
+import { CoinLabels, prepareGems, ReelGlints, reelWell } from './reelArt';
 
 interface SpinOptions {
   turbo?: boolean;
@@ -70,6 +70,7 @@ export class NovaReels {
   readonly group = new Group();
   private readonly labels = new CoinLabels();
   private readonly well = reelWell();
+  private readonly glints = new ReelGlints();
   private readonly lights: Vector4[] = this.well.material.uniforms.light.value;
   private readonly auras: Vector4[] = this.well.material.uniforms.aura.value;
   private readonly trace: Vector4 = this.well.material.uniforms.trace.value;
@@ -98,7 +99,7 @@ export class NovaReels {
     this.gems = prepareGems(atlas, grand, this.labels.map);
     this.batches = Object.values(this.gems);
     this.group.name = 'Nova · five reels';
-    this.group.add(this.well, ...this.batches);
+    this.group.add(this.well, ...this.batches, this.glints);
     this.update(now());
   }
 
@@ -324,16 +325,17 @@ export class NovaReels {
         const paid = mark === 4;
         const focus = paid && (still || this.spotlight[i]) ? this.trace.y * sweep : 0;
         const hit = focus * wave;
+        if (reveal && focus) this.glints.burst(c - 2, 1 - row, age / 2.2, i);
         let pulse = 0;
         if (paid) pulse = 0.25 + 0.57 * focus;
         else if (mark) pulse = still ? 0.8 : 0.65 + 0.35 * Math.cos(phase * 7 - c * 0.42);
         const flash = row < 0 || still ? 0 : clamp(1 - (time - this.impact[i]) / 0.3);
-        const dim = tease && c < 4 ? 0.29 : this.marking && !mark ? 0.38 : 1;
+        const dim = tease && c < 4 ? 0.23 : this.marking && !mark ? 0.38 : 1;
         const y = 1 - row - frac - 0.118 * kick;
         const curl = blur * y;
         const turn = mark ? 0.1 * Math.sin(phase * 5) - 0.28 * hit : 0.025 * Math.sin(time * 1.65 + i);
-        // The WILD nameplate nearly fills its slot even at rest.
-        const zoom = 1 + Math.min(id === 'WILD' ? 0.03 : 0.11, 0.055 * pulse + 0.087 * hit - 0.09 * kick);
+        // Broad enamel icons stop just short of the next reel even on a hit.
+        const zoom = 1 + Math.min(0.055, 0.034 * pulse + 0.06 * hit - 0.08 * kick);
         this.gems[id].place(
           c - 2,
           y,
@@ -343,8 +345,10 @@ export class NovaReels {
           zoom,
           dim * (1 + 0.25 * pulse),
           blur,
-          -1,
+          id === 'WHEEL' ? -2 : -1,
           flash + 0.54 * hit,
+          kick,
+          0.088 * hit * (i % 2 === 0 ? -1 : 1),
         );
         if (row >= 0) {
           const wild = id === 'WILD' && (!track || track.landed);
@@ -412,6 +416,7 @@ export class NovaReels {
         const boost = cell.boosted;
         const tint = cell.kind === 'collector' ? 2 : boost ? 1 : 0;
         const flash = age < 0 ? 0 : clamp(1 - age / 0.41);
+        if (!skip && flash) this.glints.burst(x, y, age / 0.41, i);
         const dim = slow ? 0.5 : 1;
         this.lights[i].set(0.16 + 0.74 * flash, tint, flash, dim);
         this.gems.WHEEL.place(
@@ -460,9 +465,13 @@ export class NovaReels {
   update(time: number, skip = false) {
     if (this.dead) return;
     for (const mesh of this.batches) mesh.count = 0;
+    this.glints.count = 0;
     if (this.hold) this.drawHold(time, skip);
     else this.drawBase(time, skip);
+    this.glints.visible = this.glints.count > 0;
+    if (this.glints.visible) this.glints.instanceMatrix.needsUpdate = true;
     const clock = this.reduce.matches ? 0 : time;
+    this.well.material.uniforms.hold.value = !!this.hold;
     this.well.material.uniforms.time.value = clock;
     for (const mesh of this.batches) mesh.commit(clock);
   }
@@ -471,7 +480,7 @@ export class NovaReels {
     if (this.dead) return;
     this.dead = true;
     this.finish();
-    for (const mesh of this.batches) {
+    for (const mesh of [...this.batches, this.glints]) {
       mesh.geometry.dispose();
       mesh.material.dispose();
       mesh.dispose();

@@ -169,13 +169,14 @@ export const GAME_SPLASH_THEMES: Readonly<Record<string, GameSplashTheme>> = {
   },
   'nova-ascent': {
     id: 'nova-ascent',
-    bg: '/assets/thumbnails/nova-ascent.jpg',
-    accent: '#F5C27D',
-    secondary: '#52E9E2',
+    bg: '/assets/nova-ascent/sky.webp?v=blast',
+    emblem: '/assets/nova-ascent/blast-logo.webp',
+    accent: '#FFCD28',
+    secondary: '#53BFFF',
     themeClass: 'is-nova',
     titleTh: 'โนวา แอสเซนต์',
     monogram: 'NA',
-    preloadUrls: ['/assets/thumbnails/nova-ascent.jpg', ...['sky', 'atlas', 'grand', 'deck'].map(key => '/assets/nova-ascent/' + key + '.webp')],
+    preloadUrls: ['sky.webp?v=blast', 'atlas.webp?v=blast', 'grand.webp', 'deck.webp', 'blast-logo.webp', 'cockpit.webp', 'pops.webp'].map(key => '/assets/nova-ascent/' + key),
   },
   'siam-bass': {
     id: 'siam-bass',

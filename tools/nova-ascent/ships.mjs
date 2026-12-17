@@ -1,11 +1,10 @@
 /**
- * NOVA ASCENT • studio fleet. Rebuild with Node 22.15+ from the checkout:
+ * NOVA ASCENT • Galaxy Blast. Rebuild with Node 22.15+ from the checkout:
  * node tools/nova-ascent/ships.mjs
  *
- * All profiles and material studies are original, based on the three Nova
- * Ascent concept plates. Authoring in metres, local +Y up and +Z forward.
- * Each moving assembly is baked to a single PBR draw. No runtime modelling,
- * raster dependencies, external textures, mesh decoders or network calls.
+ * Original single-seat racers, profiled against the approved B concept.
+ * Local +Y up, +Z forward, one metre from the jet exit to the nose tip.
+ * Each moving assembly is a single draw. All paint maps travel in the GLB.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
@@ -22,39 +21,43 @@ import {
 } from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
-const { sin, cos, PI, pow, sqrt, abs, max, min, exp } = Math,
+const { sin, cos, PI, sqrt, abs, max, min, exp } = Math,
   tau = PI * 2;
 const point = (x, y, z) => new Vector3(x, y, z);
 const polar = (r, a, h) => point(r * sin(a), h, r * cos(a));
 const mix = (a, b, t) => a + (b - a) * t;
 const saturate = (x) => max(0, min(1, x));
-const gaussian = (x, center, sigma) => exp(-(((x - center) / sigma) ** 2));
+const gaussian = (x) => exp(-x * x);
 const scene = new Scene();
 const material = new MeshStandardMaterial({
-  name: 'CrownEnamel',
+  name: 'NovaRacing',
   side: DoubleSide,
   metalness: 1,
   roughness: 1,
 });
-const ships = ['purple', 'red', 'green'];
 
-// Per-channel livery atlas, with generous gutters for minification on phones.
-// Finish, darkest shade, midtone, caustic highlight, roughness, metalness, radiance.
+// Finish, shadow, sunlit, roughness, metalness, radiance. The 4×4 tile
+// index also identifies specialised finishes in the stage's lighting shader.
 const paint = {
-  gold: ['metal', '422113', 'e69638', 'fff4cc', 0.18, 0.79, 0.04],
-  edge: ['metal', '8a4f1f', 'f7bc4c', 'fffbee', 0.14, 0.82, 0.08],
-  brass: ['metal', '492509', 'a26430', 'eea041', 0.24, 0.72, 0.03],
-  pearl: ['alloy', '4c577f', 'dee0fa', 'fffbec', 0.185, 0.51, 0.06],
-  ink: ['glass', '05081b', '061431', '5288ac', 0.1, 0.41, 0.04],
-  titanium: ['alloy', '121729', '364361', '7993b4', 0.23, 0.78, 0.05],
-  purple: ['jewel', '250249', '7011d4', 'e1b5ff', 0.19, 0.44, 0.21],
-  red: ['jewel', '2f0111', 'ca0324', 'ff5339', 0.17, 0.48, 0.14],
-  green: ['jewel', '002529', '009f70', '5bfce7', 0.185, 0.44, 0.17],
-  purpleFire: ['light', '8524ea', 'c966ff', 'ffdcff', 0.15, 0.2, 1.25],
-  redFire: ['light', 'd70006', 'ff3020', 'ffdf88', 0.15, 0.2, 1.25],
-  greenFire: ['light', '039a64', '03fcc3', 'deffdb', 0.15, 0.2, 1.25],
-  sun: ['light', 'f6831e', 'ffdc74', 'fff9ec', 0.19, 0.4, 1.2],
-  ice: ['light', '198fec', '8aeafe', 'e2ffff', 0.15, 0.2, 1.35],
+  purple: ['lacquer', '7600bb', 'f10cfd', 0.19, 0.25, 0.08],
+  red: ['lacquer', 'b30017', 'ff1610', 0.19, 0.24, 0.08],
+  green: ['lacquer', '008321', '01da28', 0.18, 0.25, 0.08],
+  pearl: ['lacquer', 'b8c4db', 'fffdf5', 0.18, 0.24, 0.05],
+
+  gold: ['gold', 'd47b00', 'ffe839', 0.23, 0.81, 0.12],
+  edge: ['gold', 'e99f07', 'fff396', 0.16, 0.77, 0.16],
+  rotor: ['blade', 'ffa611', 'ffec42', 0.26, 0.62, 0.07],
+  hub: ['hub', 'ffa400', 'ffff7b', 0.2, 0.69, 0.12],
+
+  ink: ['alloy', '050823', '0a1131', 0.25, 0.48, 0.02],
+  steel: ['alloy', '122255', '6075a8', 0.21, 0.6, 0.03],
+  canopy: ['glass', '040c38', '018dff', 0.08, 0.39, 0.23],
+  rim: ['alloy', '0e1530', '52546c', 0.22, 0.42, 0.02],
+
+  pad: ['alloy', '102564', '2d5ec1', 0.25, 0.44, 0.05],
+  apron: ['alloy', '2e3b73', '667ac4', 0.25, 0.36, 0.04],
+  beacon: ['lamp', 'ff9712', 'fff56f', 0.18, 0.25, 0.58],
+  strut: ['alloy', '490f0b', '982c01', 0.29, 0.66, 0.04],
 };
 const rgb = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
 const tile = 128,
@@ -62,51 +65,30 @@ const tile = 128,
   pad = 12;
 const maps = Array.from({ length: 3 }, () => Buffer.alloc(3 * size * size));
 const layout = Object.keys(paint);
-function glaze([kind, base, body, light, r, m, e], slot) {
-  const [a, b, c] = [base, body, light].map(rgb);
+function glaze([kind, base, body, r, m, e], slot) {
+  const [a, b] = [base, body].map(rgb);
   for (let y = 0; y < tile; y++)
     for (let x = 0; x < tile; x++) {
       const u = saturate((x - pad) / (tile - 2 * pad)),
         v = saturate((y - pad) / (tile - 2 * pad));
-      const s = u + 0.036 * sin(v * 5),
-        f = sin(v * 8 - u * 9);
-      let g;
-      if (kind === 'metal')
+      let g = 0.3 + 0.7 * v;
+      if (kind === 'gold')
+        g = 0.25 + 0.56 * gaussian((u - 0.51) / 0.085) + 0.5 * gaussian((u - 0.74) / 0.062) + 0.26 * v;
+      if (kind === 'blade') g = 0.1 + 0.85 * u;
+      if (kind === 'hub' || kind === 'lamp') g = 0.85;
+      if (kind === 'glass') {
+        const line = 0.73 - 0.57 * ((u - 0.55) * 2) ** 2;
         g =
-          0.04 +
-          0.78 * gaussian(s, 0.18, 0.12) +
-          0.91 * gaussian(s, 0.56, 0.055) +
-          0.91 * gaussian(s, 0.89, 0.14) +
-          0.06 * f;
-      if (kind === 'alloy')
-        g = 0.29 + 0.65 * gaussian(s, 0.32, 0.41) + 0.32 * gaussian(s, 0.94, 0.21) + 0.05 * f;
-      if (kind === 'glass')
-        g = 0.09 + 0.63 * gaussian(s, 0.18, 0.13) + 0.8 * gaussian(s, 0.83, 0.04) + 0.16 * f;
-      if (kind === 'light') g = 0.2 + 0.83 * gaussian(u, 0.5, 0.4);
-      if (kind === 'jewel') {
-        // Brilliant-cut facets. The diagonal seams alternate on each row.
-        const cx = 4 * s,
-          cy = v * 7 + u * 1.9;
-        const ix = Math.floor(cx),
-          iy = Math.floor(cy);
-        const facet = cx - ix + cy - iy > 1 ? 1 : 0;
-        g =
-          0.26 +
-          0.19 * f +
-          0.11 * sin(cy * 2) +
-          0.28 * sin(79 * ix + 39 * iy + facet * 30) +
-          0.44 * gaussian(s - 0.7 * v, -0.26, 0.023) +
-          0.34 * gaussian(s + 0.8 * v, 1.29, 0.035) +
-          0.3 * gaussian(s, 0.16, 0.09) +
-          0.29 * gaussian(s, 0.67, 0.18) +
-          0.28 * gaussian(s, 0.94, 0.04);
+          0.035 +
+          0.86 * gaussian((u - 0.83) / 0.22) * v +
+          0.32 * gaussian((u - 0.21) / 0.16) * v +
+          0.9 * gaussian((v - line) / 0.025);
       }
       const idx = 3 * ((y + tile * (slot >> 2)) * size + x + tile * (slot % 4));
-      g = saturate(g);
       for (let ch = 0; ch < 3; ch++) {
-        const val = g < 0.5 ? mix(a[ch], b[ch], 2 * g) : mix(b[ch], c[ch], 2 * g - 1);
+        const val = mix(a[ch], b[ch], saturate(g));
         maps[0][idx + ch] = Math.round(val);
-        maps[2][idx + ch] = Math.round(min(255, val * sqrt(e) * (0.66 + 0.34 * g)));
+        maps[2][idx + ch] = Math.round(val * sqrt(e));
       }
       maps[1][idx] = 255;
       maps[1][idx + 1] = Math.round(255 * r);
@@ -115,61 +97,41 @@ function glaze([kind, base, body, light, r, m, e], slot) {
 }
 Object.values(paint).forEach(glaze);
 
-// A mould is a set of sampled parametric surfaces, baked into one indexed mesh.
+// Sample multiple parametric patches into one indexed mesh per pivot.
 class Mould {
   positions = [];
   uv = [];
   indices = [];
-  surface(finish, columns, rows, sample, facets = false) {
+  surface(finish, columns, rows, sample, uv) {
     const slot = layout.indexOf(finish);
     if (slot < 0) throw Error('Unknown livery ' + finish);
-    const offset = this.positions.length / 3;
-    const stride = columns + 1;
-    const vert = (i, j) => {
-      const u = i / columns,
-        v = j / rows;
-      const p = sample(u, v);
-      this.positions.push(p.x, p.y, p.z);
-      this.uv.push(
-        (tile * (slot % 4) + pad + u * (tile - 2 * pad)) / size,
-        (tile * (slot >> 2) + pad + v * (tile - 2 * pad)) / size,
-      );
-    };
-    if (!facets) for (let j = 0; j <= rows; j++) for (let i = 0; i <= columns; i++) vert(i, j);
-    for (let j = 0; j < rows; j++)
-      for (let i = 0; i < columns; i++) {
-        const n = offset + j * stride + i;
-        if (!facets) this.indices.push(n, n + 1, n + stride, n + stride, n + 1, n + stride + 1);
-        else {
-          const m = this.positions.length / 3;
-          if ((i + j) % 2 === 0) {
-            vert(i, j);
-            vert(i + 1, j);
-            vert(i, j + 1);
-            vert(i, j + 1);
-            vert(i + 1, j);
-            vert(i + 1, j + 1);
-          } else {
-            vert(i, j);
-            vert(i + 1, j);
-            vert(i + 1, j + 1);
-            vert(i, j);
-            vert(i + 1, j + 1);
-            vert(i, j + 1);
-          }
-          this.indices.push(m, m + 1, m + 2, m + 3, m + 4, m + 5);
+    const offset = this.positions.length / 3,
+      stride = columns + 1;
+    for (let j = 0; j <= rows; j++)
+      for (let i = 0; i <= columns; i++) {
+        const u = i / columns,
+          v = j / rows;
+        const p = sample(u, v);
+        const [s, t] = uv ? uv(p, u, v) : [u, v];
+        this.positions.push(p.x, p.y, p.z);
+        this.uv.push(
+          (tile * (slot % 4) + pad + saturate(s) * (tile - 2 * pad)) / size,
+          (tile * (slot >> 2) + pad + saturate(t) * (tile - 2 * pad)) / size,
+        );
+        if (i && j) {
+          const n = offset + (j - 1) * stride + i - 1;
+          this.indices.push(n, n + 1, n + stride, n + stride, n + 1, n + stride + 1);
         }
       }
   }
-  // Precision-turned bezel profile. Pairs are radius and height, bottom first.
-  turn(finish, profile, sections = 40) {
+  turn(finish, profile, sections = 40, transform = (p) => p) {
     this.surface(finish, sections, profile.length - 1, (u, v) => {
       const [r, h] = profile[Math.round(v * (profile.length - 1))];
-      return polar(r, u * tau, h);
+      return transform(polar(r, (u - 0.5) * tau, h));
     });
   }
-  // Sweep a rounded metal inlay along a curve, orthogonal to its tangent.
-  wire(finish, path, radius, steps = 15, sides = 5) {
+  // A rounded section follows the glazing gasket and the wing's leading edge.
+  wire(finish, path, radius, steps = 22, sides = 8) {
     const pts = Array.from({ length: steps + 1 }, (_, i) => path(i / steps));
     const frames = [];
     let ref = point(0, 0, 1);
@@ -185,42 +147,13 @@ class Mould {
     }
     this.surface(finish, sides, steps, (u, v) => {
       const i = Math.round(v * steps);
-      const [right, up] = frames[i];
-      const r = typeof radius === 'number' ? radius : radius(v);
+      const [right, up] = frames[i],
+        r = typeof radius === 'number' ? radius : radius(v);
       return pts[i]
         .clone()
         .addScaledVector(right, r * cos(tau * u))
         .addScaledVector(up, r * sin(tau * u));
     });
-  }
-  // The emitter and the jewel buckles are set in polished two-stage bezels.
-  stone(id, pos, rx, ry, rz) {
-    const rim = (u, v) =>
-      point(
-        rx * (1 - 0.98 * v) * sin(tau * u),
-        ry * (1 - 0.98 * v) * cos(tau * u),
-        rz * (0.1 + v * 0.55),
-      ).add(pos);
-    this.surface('gold', 4, 1, rim);
-    this.wire('edge', (u) => rim(u, 0.06), 0.0055, 4, 6);
-    this.surface(
-      id,
-      4,
-      3,
-      (u, v) => {
-        const angle = tau * u + v * 0.12;
-        const r = 0.91 - 0.76 * v;
-        return point(rx * sin(angle) * r, ry * cos(angle) * r, rz * (0.18 + 1.18 * v)).add(pos);
-      },
-      true,
-    );
-    this.surface(id + 'Fire', 4, 1, (u, v) =>
-      point(
-        rx * sin(tau * u + 0.12) * 0.16 * (1 - v * 0.99),
-        ry * cos(tau * u + 0.12) * 0.16 * (1 - v * 0.99),
-        1.36 * rz,
-      ).add(pos),
-    );
   }
   bake(name, parent = scene) {
     const g = new BufferGeometry();
@@ -241,21 +174,28 @@ class Mould {
     return mesh;
   }
 }
+function bezier(a, b, c, d, t) {
+  const m = 1 - t;
+  return a * m * m * m + 3 * b * t * m * m + 3 * c * m * t * t + d * t * t * t;
+}
 
-// Piecewise cubic interpolation in (height, radius, tangent) stations.
+// Cubic Hermite stations (height, radius, slope). An almost circular
+// plump midsection tapers to a swept tip and a tucked nozzle shoulder.
 const stations = [
-  [-0.403, 0.057, 0.35],
-  [-0.325, 0.082, 0.21],
-  [-0.13, 0.11, 0.07],
-  [0.055, 0.112, -0.036],
-  [0.247, 0.093, -0.14],
-  [0.382, 0.05, -0.42],
-  [0.5, 0.0006, -0.38],
+  [-0.435, 0.075, 1.65],
+  [-0.352, 0.2, 1.06],
+  [-0.18, 0.297, 0.26],
+  [-0.032, 0.315, 0],
+  [0.144, 0.285, -0.36],
+  [0.3, 0.205, -0.68],
+  [0.43, 0.094, -1.05],
+  [0.492, 0.018, -1.47],
+  [0.5, 0.0002, -2.3],
 ];
 function radius(y) {
   const index = stations.findIndex((s) => s[0] >= y);
   if (index === 0) return stations[0][1];
-  if (index < 0) return stations[stations.length - 1][1];
+  if (index < 0) return stations.at(-1)[1];
   const [y0, r0, m0] = stations[index - 1],
     [y1, r1, m1] = stations[index];
   const h = y1 - y0,
@@ -264,399 +204,315 @@ function radius(y) {
 }
 function hull(id, parent) {
   const m = new Mould();
-  const heavy = id === 'red';
-  const width = heavy ? 1.19 : 1;
-  const shell = (angle, y, offset = 0) => polar(radius(y) * width + offset, angle, y);
-  m.surface('pearl', 32, 25, (u, v) => shell((u - 0.5) * tau, mix(-0.402, 0.5, v)));
-  const cap = (u) => 0.328 + 0.042 * cos(4 * PI * u);
-  m.surface(id, 40, 8, (u, v) => shell(u * tau, mix(cap(u), 0.5, v), 0.0014 * (1 - v)));
-  m.wire('edge', (u) => shell(u * tau, cap(u), 0.0015), 0.004, 40);
-  for (const sign of [-1, 1]) {
-    const sweep = (u, v) => {
-      const breadth = 0.021 + pow(sin(PI * v), 1.1);
-      const angle =
-        sign * (1.36 + 0.28 * cos(v * PI * 1.25) - 0.01 * sin(v * PI) + (u - 0.5) * breadth * 0.97);
-      return shell(angle, mix(-0.387, 0.35, v), 0.003 + 0.006 * sin(u * PI) * breadth);
-    };
-    m.surface(id, 8, 19, sweep);
-    for (const u of [0, 1]) m.wire('gold', (v) => sweep(u, v), 0.005);
-    m.wire('edge', (v) => shell(sign * (0.28 + 1.15 * v), mix(0.494, 0.286, v), 0.002), 0.0025, 8, 4);
-  }
-  // Raised breastplate, cut around a twin champagne-gold meridian.
-  for (const offset of [0, PI]) {
-    const keel = (u, v) => {
-      const w = 0.009 + pow(abs(sin(v * PI)), 1.4) * 0.66;
-      return shell(offset + w * (u - 0.5) * 1.3, mix(-0.383, 0.176, v), 0.003 + 0.012 * sin(u * PI) * w);
-    };
-    m.surface(offset === 0 ? 'gold' : 'pearl', 8, 16, keel);
-    for (const u of [0, 1]) m.wire('edge', (v) => keel(u, v), 0.006);
-    if (offset === 0) m.stone(id, point(0, -0.064, 0.122 * width), 0.054, 0.096, 0.041);
-    m.wire('edge', (v) => shell(offset, mix(-0.356, -0.165, v), 0.014), 0.0032, 8, 4);
-  }
-  // Sapphire canopy rising from an oval bezel. Radial half-elliptic sections
-  // follow the changing body radius, tapering into the nose.
-  const dome = (u, v) => {
-    const t = PI * (v - 0.5);
-    const y = 0.235 + 0.124 * sin(t);
-    const a = (u - 0.5) * 1.19 * max(0.002, cos(t)) * (1 - 0.125 * sin(t));
-    return shell(a, y, 0.005 + 0.038 * sin(u * PI) * cos(t));
-  };
-  m.surface('ink', 16, 16, dome);
-  for (const side of [0, 1]) {
-    m.wire('brass', (v) => dome(side, v), 0.013, 18, 6);
-    m.wire('edge', (v) => dome(side, v).add(point(0, 0, 0.008)), 0.007, 18, 6);
+  const shell = (a, y, d = 0) => polar(radius(y) + d, a, y);
+  m.surface(id, 56, 36, (u, v) => shell((u - 0.5) * tau, mix(-0.435, 0.5, v)));
+  for (const side of [-1, 1]) {
+    // Parallel race stripes moulded to the full fuselage.
+    for (const offset of [0, PI]) {
+      m.surface('pearl', 6, 25, (u, v) =>
+        shell(offset + side * (0.05 + 0.307 * u), mix(-0.36, 0.17, v), 0.0024),
+      );
+    }
+    m.wire('ink', (v) => shell(side * (0.9 + 0.42 * v), mix(-0.35, 0.18, v), 0.0005), 0.0024, 18, 4);
     m.wire(
       'gold',
-      (v) =>
-        shell(
-          (side === 0 ? -1 : 1) * (0.44 + v * 0.61 - 0.12 * sin(PI * v)),
-          mix(0.188, -0.018, v),
-          0.002,
-        ),
-      0.0039,
-      10,
+      (v) => shell(side * (1.39 - 0.56 * v), mix(0.045, 0.495, v), 0.0004),
+      (v) => 0.002 + 0.006 * sin(PI * v),
+      18,
+      6,
     );
   }
-  // Fine reflected skylight inside the curved glass.
-  m.wire(
-    'ice',
-    (v) => dome(0.135 + 0.02 * sin(v * PI), 0.34 + 0.45 * v),
-    (v) => 0.0014 * (0.1 + sin(v * PI)),
-    12,
-    4,
-  );
-  m.stone(id, point(0, -0.302, 0.09 * width), 0.026, 0.049, 0.02);
-  m.turn(
-    'gold',
-    [
-      [0.066, -0.414],
-      [0.068, -0.395],
-      [0.082, -0.381],
-      [0.079, -0.372],
-      [0.071, -0.37],
-    ],
-    32,
-  );
-  m.turn(
-    'ink',
-    [
-      [0.072, -0.49],
-      [0.071, -0.472],
-      [0.056, -0.435],
-      [0.058, -0.418],
-      [0.069, -0.407],
-      [0.069, -0.399],
-    ],
-    28,
-  );
-  m.turn(
-    'gold',
-    [
-      [0.02, -0.5],
-      [0.074, -0.5],
-      [0.077, -0.494],
-      [0.076, -0.483],
-      [0.071, -0.48],
-    ],
-    30,
-  );
-  m.turn(
-    'brass',
-    [
-      [0.068, -0.478],
-      [0.073, -0.477],
-      [0.074, -0.47],
-      [0.07, -0.466],
-    ],
-    28,
-  );
-  m.turn(
-    'sun',
-    [
-      [0.0004, -0.501],
-      [0.056, -0.501],
-      [0.062, -0.5],
-    ],
-    24,
-  );
-  m.turn(
-    id + 'Fire',
-    [
-      [0.057, -0.437],
-      [0.059, -0.431],
-      [0.056, -0.427],
-    ],
-    24,
-  );
-  for (let i = 0; i < 16; i++) {
-    m.wire(
-      'edge',
-      (v) => polar(0.056 + 0.016 * v ** 1.6, (tau * i) / 16, -0.437 - 0.046 * v),
-      0.0028,
-      3,
-      4,
-    );
+  m.wire('ink', (u) => shell(u * tau, -0.328, 0.001), 0.0028, 52, 4);
+
+  // A tapered, double-curved visor. Map the sky reflected in the glass
+  // in physical coordinates to avoid squeezing highlights near the apex.
+  const dome = (u, v) => {
+    const k = 2 * u - 1;
+    const x = k * bezier(0.206, 0.212, 0.124, 0.0001, v);
+    const y = bezier(0.061, 0.256, 0.411, 0.411, v) + 0.036 * (1 - k * k) * (1 - v);
+    return point(x, y, sqrt(max(0, radius(y) ** 2 - x * x)) + 0.018 + 0.056 * (1 - k * k) * (1 - v * v));
+  };
+  m.surface('canopy', 26, 20, dome, (p) => [0.5 + p.x / 0.415, (p.y - 0.058) / 0.355]);
+  const arch = (t) => dome(t < 0.5 ? 0 : 1, 1 - abs(2 * t - 1));
+  for (const path of [arch, (u) => dome(u, 0)]) {
+    const steps = path === arch ? 46 : 23;
+    m.wire('ink', path, 0.027, steps, 8);
+    m.wire('gold', (t) => path(t).add(point(0, 0, 0.013)), 0.022, steps, 10);
   }
+  // The bell's interior remains unlit while the engine is cold.
+  m.turn('ink', [
+    [0.001, -0.5],
+    [0.136, -0.5],
+    [0.149, -0.492],
+    [0.141, -0.46],
+    [0.13, -0.426],
+    [0.129, -0.397],
+  ]);
+  m.turn('rim', [
+    [0.139, -0.501],
+    [0.151, -0.497],
+    [0.15, -0.487],
+    [0.146, -0.482],
+    [0.141, -0.48],
+  ]);
+  m.turn('gold', [
+    [0.138, -0.46],
+    [0.159, -0.449],
+    [0.168, -0.426],
+    [0.163, -0.404],
+    [0.138, -0.397],
+    [0.132, -0.385],
+  ]);
+  m.turn('edge', [
+    [0.147, -0.459],
+    [0.163, -0.451],
+    [0.165, -0.443],
+    [0.159, -0.44],
+  ]);
+  intake(id, parent, m);
   m.bake(id + 'Hull', parent);
 }
 
-function bezier(a, b, c, d, t) {
-  const m = 1 - t;
-  return a * m * m * m + 3 * b * t * m * m + 3 * c * m * t * t + d * t * t * t;
+// The tilted intake casts its own shadow onto the nose. All twelve
+// twisted fan blades rotate together in the local plane behind the lip.
+function intake(id, parent, hull) {
+  const pitch = 0.48,
+    centre = point(0, -0.245, 0.325);
+  const mount = (p) =>
+    point(p.x, -p.z * cos(pitch) - p.y * sin(pitch), -p.z * sin(pitch) + p.y * cos(pitch)).add(centre);
+  hull.turn(
+    'ink',
+    [
+      [0.115, -0.19],
+      [0.185, -0.09],
+      [0.21, -0.058],
+      [0.204, -0.02],
+      [0.197, 0.003],
+      [0.157, 0.008],
+      [0.146, -0.015],
+      [0.146, -0.055],
+      [0.0001, -0.055],
+    ],
+    48,
+    mount,
+  );
+  hull.turn(
+    'gold',
+    [
+      [0.198, -0.079],
+      [0.21, -0.048],
+      [0.207, -0.033],
+      [0.199, 0.006],
+      [0.184, 0.016],
+      [0.16, 0.015],
+      [0.153, 0.008],
+      [0.151, -0.034],
+    ],
+    48,
+    mount,
+  );
+  hull.turn(
+    'edge',
+    [
+      [0.197, 0.003],
+      [0.197, 0.009],
+      [0.186, 0.017],
+      [0.18, 0.017],
+    ],
+    48,
+    mount,
+  );
+  hull.turn(
+    'strut',
+    [
+      [0.158, 0.013],
+      [0.155, 0.01],
+      [0.149, -0.006],
+      [0.148, -0.036],
+    ],
+    48,
+    mount,
+  );
+  const fan = new Mould();
+  for (let blade = 0; blade < 12; blade++) {
+    fan.surface('rotor', 3, 4, (u, v) => {
+      const angle = (tau / 12) * (blade + 0.91 * u + v * v * 0.18);
+      const r = mix(0.018, 0.153, v);
+      return point(r * cos(angle), r * sin(angle), -0.025 + 0.012 * sin(PI * u) + 0.01 * u - 0.007 * v);
+    });
+  }
+  fan.turn(
+    'hub',
+    [
+      [0.043, -0.03],
+      [0.044, -0.006],
+      [0.04, 0.006],
+      [0.033, 0.014],
+      [0.015, 0.019],
+      [0.0002, 0.021],
+    ],
+    24,
+    (p) => point(p.x, -p.z, p.y),
+  );
+  const rotor = fan.bake(id + 'Fan', parent);
+  rotor.position.copy(centre);
+  rotor.rotation.x = pitch;
 }
-// Each blade is a closed, twisted double foil. Separate facets express the
-// split amethyst and emerald crystals. An ivory spine creeps into each root.
-function plumes(id, parent) {
+
+function wings(id, parent) {
   const m = new Mould();
-  const data =
-    id === 'red'
-      ? [
-          [[0.104, 0.189, 0.282, 0.288], [0.064, 0.0, -0.218, -0.462], 0.122, 0.058, -0.095],
-          [[0.1, 0.14, 0.22, 0.236], [-0.098, -0.207, -0.29, -0.382], 0.073, 0.035, 0.06],
-        ]
-      : id === 'purple'
-        ? [
-            [[0.084, 0.16, 0.316, 0.375], [0.086, -0.051, -0.132, -0.353], 0.161, 0.052, -0.048],
-            [[0.083, 0.152, 0.227, 0.265], [0.045, -0.072, -0.228, -0.48], 0.11, 0.045, 0.016],
-            [[0.089, 0.122, 0.15, 0.175], [-0.103, -0.18, -0.29, -0.385], 0.055, 0.021, 0.069],
-          ]
-        : [
-            [[0.09, 0.169, 0.283, 0.356], [0.079, -0.026, -0.107, -0.274], 0.139, 0.052, -0.017],
-            [[0.09, 0.124, 0.212, 0.251], [0.053, -0.04, -0.196, -0.429], 0.11, 0.052, 0.033],
-            [[0.092, 0.141, 0.154, 0.161], [-0.128, -0.189, -0.259, -0.334], 0.05, 0.022, 0.074],
-          ];
-  data.forEach(([xs, ys, breadth, depth, slant], index) => {
-    const leaf = (u, v, front = 1) => {
-      const x = bezier(...xs, v),
-        y = bezier(...ys, v);
-      const width = 0.022 + pow(sin(PI * v), 1.12) + 0.14 * (1 - v);
-      const spread = (u - 0.5) * breadth * width;
-      return point(
-        x + spread,
-        y + 0.55 * spread * (1 - v),
-        slant * (0.7 + 0.4 * v) + width * depth * (front * sin(u * PI) + 0.47 * (u - 0.5)),
-      );
-    };
-    for (const direction of [1, -1]) {
-      const color = index === 2 ? 'pearl' : id;
-      m.surface(color, 5, 10, (u, v) => leaf(u, v, direction), id !== 'red' && index !== 2);
-    }
-    for (const u of [0, 1]) {
-      m.wire(
-        'gold',
-        (v) => leaf(u, v),
-        (v) => 0.002 + 0.004 * (1 - v),
-        18,
-        5,
-      );
-    }
-    const leading = index === 0 ? 0.75 : 0.42;
-    m.wire(
-      'edge',
-      (v) => leaf(leading + 0.07 * sin(PI * v), v),
-      (v) => 0.0015 + 0.0043 * (1 - v) ** 2,
-      16,
-      5,
-    );
-    if (index < 2) {
-      m.wire(
-        id + 'Fire',
-        (v) => leaf(0.34, 0.13 + v * 0.74),
-        (v) => 0.0007 + 0.0016 * sin(PI * v),
-        12,
-        4,
-      );
-      m.surface('pearl', 5, 8, (u, v) => {
-        const h = leaf(0.32 + 0.65 * u * (1 - 0.995 * v), v * 0.42);
-        h.z += 0.003;
-        return h;
-      });
-    }
-  });
-  const mesh = m.bake(id + 'Starboard', parent);
-  // Root the shoulder at the hinge, mirror the opposite sweep.
-  mesh.geometry.translate(-0.085, -0.06, 0);
-  mesh.position.set(0.085, 0.06, 0);
-  const port = mesh.clone();
-  port.position.x = -0.085;
+  // Elliptic sections taper spanwise to a swept, radiused tip.
+  const wing = (u, v) => {
+    const relief = 0.03 + 0.97 * cos(v * PI * 0.5);
+    const half = 0.199 * relief ** 0.61;
+    const x = bezier(0.162, 0.442, 0.625, 0.553, v);
+    const y = bezier(-0.069, -0.09, -0.227, -0.344, v);
+    const a = (u - 0.5) * tau;
+    const tip = 0.013 * v;
+    return point(x + tip * sin(a), y + half * sin(a), 0.139 * relief ** 0.67 * cos(a) - 0.066 * v);
+  };
+  // Ivory speed flash and an ochre return wrap under the trailing edge.
+  for (const [color, lo, hi, n] of [
+    [id, 0, 0.321, 7],
+    ['gold', 0.321, 0.359, 3],
+    ['edge', 0.359, 0.368, 1],
+    [id === 'green' ? 'gold' : 'pearl', 0.368, 0.44, 4],
+    ['ink', 0.44, 0.446, 1],
+    [id, 0.446, 1, 14],
+  ]) {
+    m.surface(color, n, 16, (u, v) => wing(mix(lo, hi, u), v * 0.9375));
+  }
+  m.wire(
+    'edge',
+    (v) => wing(0.735, v),
+    (v) => 0.0055 * (0.48 + 0.52 * sin(v * PI)),
+    20,
+    6,
+  );
+  m.wire('ink', (u) => wing(u, 0.54), 0.0017, 28, 4);
+  m.surface('gold', 32, 3, (u, v) => wing(u, 0.9375 + 0.0625 * v));
+  const tip = wing(0.5, 1).lerp(wing(0, 1), 0.5);
+  m.surface('gold', 32, 1, (u, v) => wing(u, 1).lerp(tip, v * 0.997));
+  const starboard = m.bake(id + 'Starboard', parent);
+  starboard.geometry.translate(-0.19, 0.055, 0);
+  starboard.position.set(0.19, -0.055, 0);
+  const port = starboard.clone();
+  port.position.x = -0.19;
   port.scale.x = -1;
   port.name = id + 'Port';
   parent.add(port);
-}
 
-// Ruby armillary hoops. Two independently articulated, bevelled orbits
-// incorporating a ring of warm incandescent stones and hairline gold edges.
-function orbits(parent) {
-  for (const index of [0, 1]) {
-    const m = new Mould();
-    const r = index === 0 ? 0.347 : 0.333;
-    m.turn(
-      'red',
-      [
-        [r - 0.014, -0.012],
-        [r + 0.008, -0.012],
-        [r + 0.014, -0.007],
-        [r + 0.014, 0.007],
-        [r + 0.008, 0.012],
-        [r - 0.014, 0.012],
-        [r - 0.014, -0.012],
-      ],
-      64,
-    );
-    for (const y of [-0.011, 0.011]) {
-      m.turn(
-        'edge',
-        [
-          [r - 0.013, y],
-          [r + 0.01, y],
-          [r + 0.012, y + 0.0024],
-          [r + 0.012, y - 0.0024],
-        ],
-        64,
-      );
-    }
-    for (let j = 0; j < 28; j++) {
-      m.surface('sun', 3, 2, (u, v) =>
-        polar(r + 0.0144, (tau * j) / 28 + (u - 0.5) * 0.041, 0.011 * (v - 0.5)),
-      );
-    }
-    const ring = m.bake('VortexRing' + index, parent);
-    ring.rotation.set(0.22, 0, index === 0 ? 0.22 : -0.22, 'ZXY');
-    ring.position.y = index === 0 ? 0.06 : -0.16;
-  }
-}
-
-// At the second charge the rear shoulder crests rise from beneath the
-// main foils. This pair has its own hinge so the pilot window stays clear.
-function crests(id, parent) {
-  const m = new Mould();
-  const high = id === 'purple';
+  // A pair of lower stabilisers deploy together below the wings.
+  const m2 = new Mould();
   for (const side of [-1, 1]) {
-    const foil = (u, v, face = 1) => {
-      const w = 0.006 + 0.96 * pow(sin(PI * v), 1.34);
-      const x = bezier(0.064, 0.134, high ? 0.193 : 0.253, high ? 0.242 : 0.298, v);
-      const y = bezier(-0.063, 0.074, 0.086, high ? 0.274 : 0.196, v);
-      return point(
-        side * (x + w * (u - 0.5) * 0.096),
-        y - w * (u - 0.5) * 0.076,
-        -0.039 - 0.06 * sin(v * PI) + face * 0.042 * w * sin(PI * u),
-      );
+    const foil = (u, v) => {
+      const a = (u - 0.5) * tau;
+      const x = bezier(0.216, 0.25, 0.307, 0.335, v);
+      const y = bezier(-0.18, -0.29, -0.415, -0.476, v);
+      const r = 1.001 - v ** 2.2;
+      return point(side * (x + 0.074 * r * sin(a)), y - 0.043 * r * sin(a), -0.01 + 0.081 * r * cos(a));
     };
-    for (const direction of [-1, 1]) m.surface(id, 4, 6, (u, v) => foil(u, v, direction), true);
-    for (const u of [0, 1]) m.wire('edge', (v) => foil(u, v), 0.0048, 14, 5);
-    m.wire(id + 'Fire', (v) => foil(0.52, v), 0.0033, 10, 4);
+    m2.surface(id, 16, 10, foil);
+    m2.surface('gold', 5, 10, (u, v) => foil(0.64 + 0.29 * u, v).add(point(side * 0.004, -0.004, 0.005)));
+    m2.wire('edge', (v) => foil(0.64, v).add(point(0, 0, 0.007)), 0.004, 11, 5);
   }
-  m.bake(id + 'Crests', parent);
+  const tail = m2.bake(id + 'Vanes', parent);
+  tail.geometry.translate(0, 0.19, 0);
+  tail.position.y = -0.19;
 }
 
 function launchPad() {
   const m = new Mould();
   m.turn(
-    'gold',
+    'ink',
     [
-      [0.26, -0.045],
-      [0.361, -0.045],
-      [0.38, -0.04],
-      [0.38, -0.031],
-      [0.36, -0.022],
-      [0.336, -0.018],
-      [0.332, -0.018],
+      [0.001, -0.06],
+      [0.376, -0.06],
+      [0.38, -0.051],
+      [0.379, -0.042],
+      [0.35, -0.028],
+      [0.34, 0.02],
+      [0.34, 0.026],
+    ],
+    64,
+  );
+  m.turn(
+    'pad',
+    [
+      [0.379, -0.045],
+      [0.38, -0.034],
+      [0.345, 0.028],
+      [0.336, 0.033],
+    ],
+    64,
+  );
+  m.turn(
+    'steel',
+    [
+      [0.378, -0.05],
+      [0.382, -0.046],
+      [0.385, -0.035],
+      [0.381, -0.029],
+    ],
+    64,
+  );
+  m.turn(
+    'pearl',
+    [
+      [0.347, 0.023],
+      [0.345, 0.034],
+      [0.334, 0.041],
+      [0.302, 0.041],
     ],
     64,
   );
   m.turn(
     'ink',
     [
-      [0.36, -0.029],
-      [0.35, -0.019],
-      [0.345, 0.024],
-      [0.348, 0.029],
-      [0.36, 0.03],
+      [0.335, 0.035],
+      [0.328, 0.042],
+      [0.222, 0.039],
+      [0.186, 0.044],
+      [0.118, 0.035],
+      [0.102, 0.027],
+      [0.001, 0.025],
     ],
     64,
   );
   m.turn(
-    'gold',
+    'apron',
     [
-      [0.329, 0.013],
-      [0.346, 0.015],
-      [0.369, 0.03],
-      [0.367, 0.039],
-      [0.341, 0.045],
-      [0.303, 0.039],
-    ],
-    64,
-  );
-  m.turn(
-    'ink',
-    [
-      [0.329, 0.038],
-      [0.29, 0.038],
-      [0.26, 0.04],
-      [0.13, 0.04],
-      [0.098, 0.03],
-      [0.0005, 0.026],
-    ],
-    64,
-  );
-  m.turn(
-    'ice',
-    [
-      [0.345, 0.007],
-      [0.352, 0.008],
-      [0.352, 0.016],
-      [0.346, 0.019],
-    ],
-    64,
-  );
-  m.turn(
-    'sun',
-    [
-      [0.322, 0.042],
-      [0.315, 0.044],
-      [0.307, 0.043],
-    ],
-    64,
-  );
-  m.turn(
-    'gold',
-    [
-      [0.21, 0.0401],
-      [0.194, 0.041],
-      [0.189, 0.0412],
-      [0.175, 0.0399],
-    ],
-    56,
-  );
-  m.turn(
-    'ice',
-    [
-      [0.13, 0.041],
+      [0.19, 0.042],
+      [0.171, 0.045],
+      [0.132, 0.043],
       [0.128, 0.041],
-      [0.122, 0.04],
     ],
-    36,
+    48,
   );
-  for (let j = 0; j < 20; j++) {
-    const a = (j * tau) / 20;
-    m.surface('gold', 5, 3, (u, v) =>
-      polar(0.351 + 0.014 * sin(u * PI), a + (u - 0.5) * 0.135, 0.036 * (v - 0.6)),
-    );
-    m.surface('gold', 3, 2, (u, v) =>
-      polar(0.22 + 0.07 * v, a + (u - 0.5) * (0.012 + 0.039 * v), 0.0415),
-    );
+  m.turn(
+    'gold',
+    [
+      [0.244, 0.041],
+      [0.223, 0.045],
+      [0.213, 0.046],
+      [0.209, 0.041],
+    ],
+    64,
+  );
+  for (let j = 0; j < 6; j++) {
+    const a = (tau * j) / 6;
+    m.surface('beacon', 6, 3, (u, v) => polar(0.38 - 0.0285 * v, a + (u - 0.5) * 0.237, -0.027 + 0.052 * v));
+    m.surface('gold', 8, 2, (u, v) => polar(0.218 + 0.093 * v, a + (u - 0.5) * 0.905, 0.0445));
   }
   m.bake('LaunchPad');
 }
 
-for (const id of ships) {
+for (const id of ['purple', 'red', 'green']) {
   const body = new Group();
   body.name = id;
   scene.add(body);
   hull(id, body);
-  plumes(id, body);
-  if (id === 'red') orbits(body);
-  else crests(id, body);
+  wings(id, body);
 }
 launchPad();
 
@@ -678,8 +534,7 @@ function encodePNG(raw) {
     return Buffer.concat([word(bytes.length), data, word(crc32(data))]);
   }
   const lines = Buffer.alloc((size * 3 + 1) * size);
-  for (let i = 0; i < size; i++)
-    raw.copy(lines, i * (size * 3 + 1) + 1, i * size * 3, (i + 1) * size * 3);
+  for (let i = 0; i < size; i++) raw.copy(lines, i * (size * 3 + 1) + 1, i * size * 3, (i + 1) * size * 3);
   return new Blob(
     [
       Buffer.from('89504e470d0a1a0a', 'hex'),

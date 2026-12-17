@@ -1,5 +1,5 @@
 import { JACKPOT_MULTS } from '../triple-rocket/math';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { countAmount, prizeCues, type Award } from '../triple-rocket/presentation';
 import { fmt, reduceMotion } from './director';
 import type { NovaSound } from './sound';
@@ -11,6 +11,62 @@ const labels: Record<Award, string> = {
   grand: 'GRAND',
   total: 'TOTAL WIN',
 };
+
+// One lettering plate for both the wheel and the podium. Reuse the same
+// glyphs for each bevel so the edges stay registered at all screen sizes.
+export function FlightTitle({ text }: { text: string }) {
+  const id = useId();
+  const letters = `#${id}-type`;
+  const width = text.length > 8 ? 800 : 600;
+  return (
+    <svg
+      className="na-flight-title"
+      role="img"
+      aria-label={text}
+      viewBox={`0 0 ${width} 148`}
+      strokeLinejoin="round"
+      paintOrder="stroke fill"
+    >
+      <defs>
+        <text
+          id={id + '-type'}
+          fontStyle="italic"
+          fontWeight="900"
+          fontSize="144"
+          letterSpacing="9"
+          textAnchor="middle"
+          x={width / 2}
+          y="108"
+          textLength={width - 54}
+          lengthAdjust="spacingAndGlyphs"
+        >
+          {text}
+        </text>
+        <linearGradient id={id + '-foil'} x2="0" y2="1">
+          <stop stopColor="#fffdee" />
+          <stop offset=".28" stopColor="#ffffa1" />
+          <stop offset=".53" stopColor="#ffed17" />
+          <stop offset=".54" stopColor="#ffb000" />
+          <stop offset=".83" stopColor="#ffdc06" />
+          <stop offset="1" stopColor="#fff68c" />
+        </linearGradient>
+        <clipPath id={id + '-cut'}>
+          <use href={letters} />
+        </clipPath>
+      </defs>
+      <use href={letters} y="12" fill="#030a32" stroke="#030a32" strokeWidth="26" />
+      <use href={letters} y="8" fill="#1051bb" stroke="#1051bb" strokeWidth="24" />
+      <use href={letters} y="3" fill="#0a0d39" stroke="#0a0d39" strokeWidth="23" />
+      <use href={letters} y="7" fill="#ac3305" stroke="#ac3305" strokeWidth="7" />
+      <use href={letters} y="4" fill="#ff8800" stroke="#ff8800" strokeWidth="5" />
+      <use href={letters} fill={`url(#${id}-foil)`} stroke="#fff68a" strokeWidth="3" />
+      <g clipPath={`url(#${id}-cut)`}>
+        <path className="na-title-flash" d="M0 0h42L-8 118h-42zM54 0h10L14 118H4Z" fill="#fff" />
+      </g>
+    </svg>
+  );
+}
+
 export function WinShow({
   award,
   bet,
@@ -36,6 +92,8 @@ export function WinShow({
   const grand = award === 'grand';
   const total = fmt(win);
   const headline = grand ? JACKPOT_MULTS.GRAND * bet : win;
+  // Leave room for decimal cents while a fractional win rolls up.
+  const places = fmt(Math.floor(headline)).length + (Number.isInteger(headline) ? 0 : 3);
   const hint = done ? (th ? 'แตะเพื่อเล่นต่อ' : 'TAP TO CONTINUE') : th ? 'แตะเพื่อดูยอดรวม' : 'TAP TO REVEAL';
   useEffect(() => {
     const { duration, major, quiet } = prizeCues(award, win, bet);
@@ -66,12 +124,14 @@ export function WinShow({
     >
       <span className="na-win-body">
         {demo && <small>DEMO</small>}
-        <strong className="na-win-name">{labels[award]}</strong>
+        <strong className="na-win-name">
+          <FlightTitle text={labels[award]} />
+        </strong>
         {grand && <b>JACKPOT</b>}
         <span
           ref={amount}
           className="na-number"
-          style={{ fontSize: Math.min(19.5, 150 / total.length) + 'cqw' }}
+          style={{ fontSize: `min(${Math.min(20, 131 / places)}cqw, ${grand ? 10.5 : 13}dvh)` }}
         >
           0
         </span>

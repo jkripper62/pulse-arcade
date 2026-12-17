@@ -178,9 +178,9 @@ _Avoid_: Triple Pop, Triple Trinity Bonus
 The interactive prize wheel in **SIAM BASS** that awards credits, jackpots or an upgrade to eligible locked coins.
 _Avoid_: Grand Firework Wheel, Grand Sky Wheel
 
-### Sky Ocean (`NOVA ASCENT`)
+### Galaxy Blast (`NOVA ASCENT`)
 
-**NOVA ASCENT** is a fantasy **Game Module** in which three ships fly through an ocean suspended overhead. Prism upgrades eligible coins, Vortex activates the Collector and the Eclipse Wheel, and Echo restores four respins on each new lock.
+**NOVA ASCENT** is a fantasy **Game Module** in which three ships launch from a canyon toward a ringed planet. Its Galaxy Blast artwork uses rounded rockets, bright arcade lettering and cartoon bursts. Prism upgrades eligible coins, Vortex activates the Collector and the Eclipse Wheel, and Echo restores four respins on each new lock.
 
 **Engine level** shows a ship’s charge at the selected bet. The engine stays dark at level 1 (zero or one matching crystal). Its jet grows at levels 2–9 and bursts once at level 10 (MAX). Full thrust continues as the count in Info rises beyond 10. A launch can happen at any level, and MAX does not guarantee the next launch.
 
