@@ -2,12 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalDemoWalletProvider } from '../../core/wallet';
 import { SiamSession } from '../siam-bass/session';
 import {
+  computeRocketPopProbability,
   createRocketMulberry32,
   PerceivedGrowthRocketStore,
   TripleRocketOutcomeProvider,
   type RocketBuyPassTier,
 } from '../triple-rocket/math';
-import { NovaSession } from './session';
+import { NOVA_CRYSTAL_CHANCE, NovaSession } from './session';
 
 beforeEach(() => {
   const saved = new Map<string, string>();
@@ -20,6 +21,60 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('NOVA ASCENT · outcome and save compatibility', () => {
+  it('rehearses four real lines without touching the paid stream, saved progress or wallet', async () => {
+    const wallet = new LocalDemoWalletProvider();
+    const rng = vi.fn(createRocketMulberry32(1415));
+    const session = new NovaSession(wallet, rng);
+    const before = await wallet.getBalance();
+    const sample = session.comboPreview(10);
+    expect(sample.winLines.map((line) => line.payout)).toEqual([2, 3.6, 3.6, 11.2]);
+    expect(sample.baseWin).toBe(20.4);
+    expect(await wallet.getBalance()).toBe(before);
+    expect(rng).not.toHaveBeenCalled();
+    expect(localStorage.getItem('pulse_nova_ascent_growth_v1')).toBeNull();
+    expect((await session.start(10)).grid).toEqual(sample.grid);
+  });
+  it('launches only Nova on the same 1.0749% crystal roll and charges once across retries', async () => {
+    const wallet = new LocalDemoWalletProvider();
+    const nova = new NovaSession(wallet, createRocketMulberry32(68));
+    const siam = new SiamSession(wallet, createRocketMulberry32(68));
+    const legacy = new TripleRocketOutcomeProvider(createRocketMulberry32(68)).spinBase(
+      10,
+      new PerceivedGrowthRocketStore({ persist: false }),
+    );
+    expect(await siam.start(10)).toEqual(legacy);
+    expect(legacy.holdAndWinInit).toBeUndefined();
+
+    const before = await wallet.getBalance();
+    const preview = await nova.start(10, { cue: 'STAGE_3_ALL' });
+    expect(preview.rocketsSnapshot.red.stage).toBe(3);
+    expect(nova.growth.getRocketsForBet(10).red.streak).toBe(0);
+    const request = { idempotencyKey: 'nova-retry' };
+    const launch = nova.start(10, request);
+    expect(nova.start(10, request)).toBe(launch);
+    const round = await launch;
+    expect(round.grid).toEqual(legacy.grid);
+    expect(round.baseWin).toBe(legacy.baseWin);
+    expect(round.triggeredRockets).toEqual(['red']);
+    expect(round.holdAndWinInit).toBeDefined();
+    expect(await nova.start(10, request)).toBe(round);
+    expect(nova.growth.getRocketsForBet(10).red.totalPops).toBe(1);
+    expect(nova.growth.getRocketsForBet(5).red.totalPops).toBe(0);
+    expect(await wallet.getBalance()).toBe(before - 10);
+  });
+
+  it('preserves the late ramp and guarantees crystal 137 independently of visual charge', () => {
+    expect(computeRocketPopProbability(0)).toBe(0.00534);
+    expect(computeRocketPopProbability(98, NOVA_CRYSTAL_CHANCE)).toBe(0.016);
+    expect(computeRocketPopProbability(99, NOVA_CRYSTAL_CHANCE)).toBeGreaterThan(NOVA_CRYSTAL_CHANCE);
+    const store = new NovaSession(new LocalDemoWalletProvider()).growth;
+    const collect = () => store.processLandedRockets(10, [['ROCKET_PURPLE']], () => 0.99999);
+    for (let i = 0; i < 136; i++) collect();
+    expect(store.getRocketsForBet(10).purple.streak).toBe(136);
+    expect(collect().triggeredRockets).toEqual(['purple']);
+    expect(store.getRocketsForBet(10).purple.streak).toBe(0);
+  });
+
   it.each<[string, number, RocketBuyPassTier | undefined, number]>([
     ['line win and two crystals', 6, undefined, 10],
     ['three wheels without a red crystal', 42003, undefined, 10],

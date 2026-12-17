@@ -44,7 +44,7 @@ function assemble(
   const engines = ships.map(({ body, pad }, i) => {
     const plume = exhaust(i);
     body.add(plume.mesh);
-    group.add(body, pad);
+    group.add(body, pad, plume.wash);
     return plume;
   });
   const board = new NovaReels(initialGrid, atlas, grand);
@@ -130,7 +130,8 @@ function assemble(
       const form = forms[i];
       // The engine spools up before the mass of the ship responds. Keep the
       // displacement attached to this dock, never to the camera or the HUD.
-      pressure[i] = still ? dir.thrust[i] : mix(pressure[i], dir.thrust[i], 1 - Math.exp(-7 * dt));
+      pressure[i] =
+        still || !dir.thrust[i] ? dir.thrust[i] : mix(pressure[i], dir.thrust[i], 1 - Math.exp(-9 * dt));
       const thrust = pressure[i];
       const hot = smooth(0.39, 1, thrust);
       const phase = time * 6.4 + i * 2.2;
@@ -149,7 +150,7 @@ function assemble(
       const hover = still ? 0 : Math.sin(time * 1.85 + i * 1.8) * 0.021;
       const gap = Math.min(
         0.655,
-        0.166 + 0.44 * thrust + 0.036 * surge + 0.009 * shudder + hover + 0.078 * bounce,
+        0.072 + 0.545 * thrust + 0.04 * surge + 0.009 * shudder + hover + 0.078 * bounce,
       );
       const dockY = baseY + h * 0.5 + gap;
       let x = dockX,
@@ -199,6 +200,13 @@ function assemble(
       ships[i].update(time, form, hit, maneuver ? takeoff : grand, thrust, surge);
       const tail = Math.max(0.025, (gap - 0.024 * padSize) / body.scale.y - 0.0185 * bounce);
       engines[i].update(time, maneuver ? takeoff : finale ? 0.48 : 0, hit, thrust, surge, tail);
+      engines[i].outwash(
+        dockX,
+        baseY + 0.045 * padSize,
+        padSize * 0.91,
+        pad.visible && !transit ? thrust : 0,
+        still ? 100 : t - dir.ignition[i],
+      );
     }
     sparks.mesh.position.y = climb;
     sparks.update(

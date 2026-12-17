@@ -15,7 +15,8 @@ import {
 import { NovaSession, type Request } from './session';
 import { NovaSound } from './sound';
 import { BuyPass, cues, Dialog, Plaque, Rules, Wheel, type Panel } from './controls';
-import { Director, flightSeconds, fmt, names, now, reduceMotion } from './director';
+import { Director, flightSeconds, fmt, names, now, reduceMotion, type EnginePreview } from './director';
+import { lineBeatCount, lineBeatMs } from './reels';
 import { bonusBeat, prizeCues, type Award } from '../triple-rocket/presentation';
 import { World } from './World';
 import { WinShow } from './WinShow';
@@ -50,7 +51,10 @@ export default function NovaAscent({
     [turbo, setTurbo] = useState(false);
   const [auto, setAuto] = useState(0),
     [autoBonus, setAutoBonus] = useState(false);
-  const [preview, setPreview] = useState(false);
+  const [preview, setPreview] = useState<EnginePreview>(false);
+  const [engines, setEngines] = useState(() => dir.engineLevels);
+  const [combo, setCombo] = useState(0);
+  const [comboDemo, setComboDemo] = useState(false);
   const [headline, setHeadline] = useState('');
   const [launching, setLaunching] = useState(0);
   const [award, setAward] = useState<Award>();
@@ -96,8 +100,16 @@ export default function NovaAscent({
   }, [session, dir, sound]);
   const failWorld = useCallback(() => setError(true), []);
   useEffect(() => {
+    // While the reels move, only the arriving crystals may reveal the result.
+    if (locked.current && !hold) return;
     dir.sync(session.growth.getRocketsForBet(bet), hold?.activeRockets, preview);
+    setEngines(dir.engineLevels);
   }, [dir, session, bet, preview, hold, ready]);
+  useEffect(() => {
+    if (!combo || busy) return;
+    const timer = setTimeout(() => setCombo(0), 1100);
+    return () => clearTimeout(timer);
+  }, [combo, busy]);
   useEffect(() => {
     if (!callout) return;
     const timer = setTimeout(() => setCallout(''), 1700);
@@ -167,14 +179,21 @@ export default function NovaAscent({
     setFinalHold(undefined);
   }
 
-  async function play(request: Request = {}) {
+  async function play(request: Request = {}, rehearse = false) {
     if (locked.current) {
       stop();
       return;
     }
-    if (!ready || error || hold?.pendingWheelSpins || award || (hold && (request.buy || request.cue))) return;
+    if (
+      !ready ||
+      error ||
+      hold?.pendingWheelSpins ||
+      award ||
+      (hold && (request.buy || request.cue || rehearse))
+    )
+      return;
     if (request.cue === 'STAGE_3_ALL') {
-      setPreview((v) => !v);
+      setPreview((v) => v !== true);
       setPanel(undefined);
       return;
     }
@@ -183,7 +202,14 @@ export default function NovaAscent({
     setCallout('');
     setBusy(true);
     dir.spinning = true;
+    if (!hold) setWin(0);
+    setComboDemo(rehearse);
     setLineCount(0);
+    setCombo(0);
+    if (preview) {
+      dir.sync(session.growth.getRocketsForBet(bet));
+      setEngines(dir.engineLevels);
+    }
     setPreview(false);
     skip.current = false;
     const boardView = dir.reels!;
@@ -221,12 +247,13 @@ export default function NovaAscent({
         return;
       }
 
-      const outcome = await session.start(bet, {
-        ...request,
-        idempotencyKey: crypto.randomUUID?.() ?? String(performance.now()),
-      });
+      const outcome = rehearse
+        ? session.comboPreview(bet)
+        : await session.start(bet, {
+            ...request,
+            idempotencyKey: crypto.randomUUID?.() ?? String(performance.now()),
+          });
       if (gone.current) return;
-      setWin(0);
       const { grid, baseWin, winLines, flyEvents, holdAndWinInit: bonus, triggeredRockets: ids } = outcome;
       const tease =
         grid
@@ -248,15 +275,30 @@ export default function NovaAscent({
       sound.resolve(!!bonus || baseWin > 0);
       setHeadline('');
       setBalance(latestBalance.current);
-      setWin(baseWin);
       if (winLines.length) {
-        boardView.highlightWinLines(winLines);
-        if (!bonus) setLineCount(winLines.length);
-        if (!turbo && !skip.current && !reduceMotion() && (bonus || baseWin >= bet * 5)) {
-          await cancellableSleep(350, () => skip.current || gone.current);
-          if (gone.current) return;
+        const count = winLines.length;
+        const duration = boardView.highlightWinLines(winLines, { turbo, skip: skip.current });
+        const start = performance.now();
+        const ms = lineBeatMs(count, turbo);
+        const beats = lineBeatCount(count);
+        let sum = 0;
+        // The last beat groups all remaining paid lines. Never add a multiplier
+        // to the reported win. Skip and reduced motion go straight to the total.
+        for (let step = 0; duration && step < beats && !done(); step++) {
+          const end = start + (step + 1) * ms;
+          sum += winLines[step].payout;
+          if (performance.now() >= end) continue;
+          const last = step === beats - 1;
+          setCombo(last ? count : step + 1);
+          setWin(last ? baseWin : sum);
+          sound.line(step, last && count > 1);
+          await cancellableSleep(end - performance.now(), done);
         }
+        if (gone.current) return;
+        setCombo(count);
+        if (!bonus) setLineCount(winLines.length);
       }
+      setWin(baseWin);
       if (flyEvents.length) {
         boardView.highlightRocketCells(flyEvents);
         if (!done() && !reduceMotion()) {
@@ -265,7 +307,11 @@ export default function NovaAscent({
             const start = now();
             const tick = () => {
               const t = now();
-              if (!done()) dir.collect(t, (i) => sound.charge(i, dir.thrust[i]));
+              if (!done())
+                dir.collect(t, (i, ignition) => {
+                  sound.charge(i, dir.thrust[i], ignition);
+                  setEngines(dir.engineLevels);
+                });
               if (done() || (t - start) * 1000 > duration + 18) {
                 dir.trails = [];
                 resolve();
@@ -279,7 +325,9 @@ export default function NovaAscent({
       }
       if (gone.current) return;
       dir.sync(outcome.rocketsSnapshot, ids);
+      setEngines(dir.engineLevels);
       if (bonus) {
+        setCombo(0);
         setAuto(0);
         setAutoBonus(false);
         await launch(ids);
@@ -293,7 +341,6 @@ export default function NovaAscent({
         present(tier === 'EUPHORIA' ? 'euphoria' : tier === 'MEGA' ? 'mega' : 'big', baseWin);
       } else if (baseWin > 0) {
         sound.payout();
-        setCallout('+' + fmt(baseWin));
       }
     } catch (e) {
       setAuto(0);
@@ -335,7 +382,7 @@ export default function NovaAscent({
       if (e.repeat || freeze || error || document.querySelector('dialog[open]')) return;
       if (e.shiftKey && !blocked && !auto) {
         if (e.code === 'KeyD') setPanel('director');
-        if (e.code === 'KeyF') setPreview((v) => !v);
+        if (e.code === 'KeyF') setPreview((v) => v !== true);
       }
       if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
@@ -348,8 +395,10 @@ export default function NovaAscent({
 
   const changeBet = (offset: number) => {
     setBetIndex((i) => i + offset);
+    setComboDemo(false);
     setWin(0);
     setLineCount(0);
+    setCombo(0);
     setPreview(false);
   };
   const openAuto = () => {
@@ -369,13 +418,17 @@ export default function NovaAscent({
       '/15  ·  ' +
       hold.respinsLeft +
       (th ? ' ครั้ง' : ' LEFT')
-    : preview
-      ? 'FULL POWER'
-      : lineCount
-        ? th
-          ? 'ชนะ ' + lineCount + ' เส้น'
-          : lineCount + (lineCount === 1 ? ' WINNING LINE' : ' WINNING LINES')
-        : '';
+    : preview === 'compare'
+      ? th
+        ? 'เทียบไอพ่น'
+        : 'ENGINE PREVIEW'
+      : preview
+        ? 'FULL POWER'
+        : lineCount
+          ? th
+            ? 'ชนะ ' + lineCount + ' เส้น'
+            : lineCount + (lineCount === 1 ? ' WINNING LINE' : ' WINNING LINES')
+          : '';
   const jp = ['MINI', 'MINOR', 'GRAND', 'SUPER', 'MAJOR'] as const;
   return (
     <div className={'na-page' + (hold ? ' na-bonus' : '') + (busy ? ' na-turn' : '')}>
@@ -441,7 +494,12 @@ export default function NovaAscent({
         <div className="na-hangar">
           {ROCKET_IDS.map((id, i) => (
             <div key={id} data-inactive={!!selected && !selected.includes(id)}>
-              <b>{names[i]}</b>
+              <b>
+                {names[i]}{' '}
+                <em key={engines[i]} data-max={engines[i] === 10}>
+                  {engines[i] === 10 ? '10 MAX' : 'LV ' + engines[i]}
+                </em>
+              </b>
               <span>
                 {['×2 / ×3', th ? 'เก็บ + วงล้อ' : 'COLLECT + WHEEL', th ? '4 รีสปิน' : '4 RESPINS'][i]}
               </span>
@@ -471,8 +529,15 @@ export default function NovaAscent({
             <button disabled={bankClosed} onClick={() => setPanel('director')}>
               DIRECTOR
             </button>
-            {message && <strong>{message}</strong>}
-            {!hold && (
+            {combo > 0 && !preview && !hold ? (
+              <div className="na-combo" key={combo} data-chain={Math.min(combo, 3)}>
+                <span>{combo > 1 ? (th ? 'คอมโบ ' : 'COMBO ') + combo : th ? 'ชนะ 1 เส้น' : '1 LINE'}</span>
+                <b>+{fmt(win)}</b>
+              </div>
+            ) : (
+              message && <strong>{message}</strong>
+            )}
+            {!hold && (!combo || preview) && (
               <button className="na-speed" aria-pressed={turbo} onClick={() => setTurbo((v) => !v)}>
                 ϟ TURBO
               </button>
@@ -544,7 +609,7 @@ export default function NovaAscent({
               <b>{bet}</b>
             </div>
             <div>
-              <span>{th ? 'รางวัล' : 'WIN'}</span>
+              <span>{comboDemo ? (th ? 'ตัวอย่าง' : 'DEMO WIN') : th ? 'รางวัล' : 'WIN'}</span>
               <b aria-live="polite">{fmt(win)}</b>
             </div>
           </div>
@@ -600,6 +665,15 @@ export default function NovaAscent({
               <p>
                 {th ? 'พรีวิว ไม่มีผลกับเครดิตหรือพลังสะสม' : 'Preview only · Credits and progress stay unchanged'}
               </p>
+              <Plaque
+                onClick={() => {
+                  setPreview((v) => (v === 'compare' ? false : 'compare'));
+                  setPanel(undefined);
+                }}
+              >
+                {th ? 'ไอพ่น · 1 / 5 / 10' : 'Engines · 1 / 5 / 10'}
+              </Plaque>
+              <Plaque onClick={() => void play({}, true)}>{th ? 'คอมโบ · 4 เส้น' : 'Combo · 4 Lines'}</Plaque>
               {cues.map(([cue, label]) => (
                 <Plaque
                   key={cue}

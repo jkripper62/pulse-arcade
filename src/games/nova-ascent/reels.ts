@@ -27,6 +27,13 @@ const now = () => performance.now() / 1000;
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const index = (c: number, r: number) => c * 3 + r;
 
+// HUD, sound and the moving spotlight share the same four-beat maximum.
+// A crowded fourth beat lights the remaining paid cells together. Idle review
+// still visits each individual payline, including ones sharing the same Wild.
+export const lineBeatCount = (count: number) => Math.min(4, count);
+export const lineBeatMs = (count: number, turbo = false) =>
+  count >= 4 ? (turbo ? 200 : 410) : turbo ? 265 : 480;
+
 // Integral of a linear spool-up, constant advance and cubic brake. Ending on
 // an integer pitch guarantees that all three final faces roll in from above.
 function distance(t: number, duration: number, brake: number) {
@@ -64,6 +71,8 @@ export class NovaReels {
   private readonly labels = new CoinLabels();
   private readonly well = reelWell();
   private readonly lights: Vector4[] = this.well.material.uniforms.light.value;
+  private readonly auras: Vector4[] = this.well.material.uniforms.aura.value;
+  private readonly trace: Vector4 = this.well.material.uniforms.trace.value;
   private readonly path: Float32Array = this.well.material.uniforms.payline.value;
   private readonly gems: ReturnType<typeof prepareGems>;
   private readonly batches;
@@ -74,7 +83,11 @@ export class NovaReels {
   private respin?: Respin;
   private impact = new Float64Array(15).fill(-10);
   private marked = new Uint8Array(15);
+  private spotlight = new Uint8Array(15);
   private lines: RocketWinLine[] = [];
+  private beatSeconds = 0;
+  private passSeconds = 0;
+  private currentCue = -1;
   private marking = false;
   private highlightedAt = 0;
   private done?: () => void;
@@ -110,38 +123,47 @@ export class NovaReels {
     });
   }
 
-  highlightWinLines(lines: RocketWinLine[]) {
+  highlightWinLines(lines: RocketWinLine[], options: { turbo?: boolean; skip?: boolean } = {}) {
     this.clearHighlights();
+    if (!lines.length) return 0;
     this.lines = lines;
-    this.marking = lines.length > 0;
+    this.marking = true;
+    const ms = lineBeatMs(lines.length, options.turbo);
+    const duration = options.skip || this.reduce.matches ? 0 : ms * lineBeatCount(lines.length);
+    this.beatSeconds = ms / 1000;
+    this.passSeconds = duration / 1000;
     this.highlightedAt = now();
     for (const line of lines) {
       for (const p of line.positions) this.marked[index(p.col, p.row)] = 4;
     }
+    return duration;
   }
 
   highlightRocketCells(events: RocketFlyEvent[]) {
     if (!events.length) return;
-    this.path.fill(-2);
-    this.lines = [];
     this.marking = true;
-    this.highlightedAt = now();
+    const t = now();
+    if (!this.lines.length) this.highlightedAt = t;
     for (const e of events) {
       const i = index(e.col, e.row);
       this.marked[i] = e.id === 'purple' ? 1 : e.id === 'red' ? 2 : 3;
-      this.impact[i] = this.highlightedAt;
+      this.impact[i] = t;
     }
   }
 
   clearHighlights() {
     this.lines = [];
     this.marked.fill(0);
+    this.spotlight.fill(0);
     this.path.fill(-2);
+    this.trace.set(0, 0, 0, 0);
+    this.currentCue = -1;
     this.marking = false;
   }
 
   enterHoldMode(state: HoldAndWinState) {
     this.clearHighlights();
+    for (const aura of this.auras) aura.set(0, 0, 0, 0);
     this.hold = state;
     this.labels.set(state);
     const t = now();
@@ -210,6 +232,10 @@ export class NovaReels {
   }
 
   skipCurrentSpin() {
+    if (this.lines.length) {
+      this.passSeconds = 0;
+      this.highlightedAt = now();
+    }
     if (!this.done) return;
     // Resolve from the same target and cue list even when no RAF has run.
     this.update(now(), true);
@@ -223,18 +249,41 @@ export class NovaReels {
     resolve?.();
   }
 
+  private showPayline(phase: number, still: boolean) {
+    const reveal = phase < this.passSeconds && !still;
+    const cursor = reveal ? phase / this.beatSeconds : Math.max(0, phase - this.passSeconds) / 1.25;
+    const n = Math.floor(cursor) % this.lines.length;
+    const line = this.lines[n];
+    const grouped = reveal && n === 3 && this.lines.length > 4;
+    const cue = grouped ? this.lines.length : n;
+    // Keep the beam on one real path. A union of segments could falsely
+    // connect symbols from two different wins.
+    if (this.currentCue !== cue) {
+      this.currentCue = cue;
+      this.path.fill(-2);
+      for (const p of line.positions) this.path[p.col] = 2.5 - p.row;
+      this.spotlight.fill(0);
+      const end = grouped ? this.lines.length : n + 1;
+      for (let k = n; k < end; k++) {
+        for (const p of this.lines[k].positions) this.spotlight[index(p.col, p.row)] = 1;
+      }
+    }
+    const progress = cursor % 1;
+    const span = grouped ? 4 : line.positions.length - 1;
+    const head = still ? 6 : (span * progress) / 0.53;
+    const intensity = still ? 0.8 : reveal ? 1 : 0.68;
+    const fade = this.lines.length > 1 && !still ? clamp((1 - progress) * 8) : 1;
+    this.trace.set(head, intensity * fade, reveal ? 1 : 0, Math.min(3, n));
+  }
+
   private drawBase(time: number, skip: boolean) {
     const spin = this.spin;
     const still = this.reduce.matches;
     const t = spin ? Math.max(0, time - spin.start) : 0;
     const last = spin?.tracks[4].stop ?? 0;
     const tease = !!spin?.options.anticipate && !still && !skip && t >= spin.tracks[3].stop && t < last;
-    const phase = still ? 0 : time - this.highlightedAt;
-    if (this.lines.length) {
-      const line = this.lines[Math.floor(Math.max(0, phase) / 0.81) % this.lines.length];
-      this.path.fill(-2);
-      for (const p of line.positions) this.path[p.col] = 2.5 - p.row;
-    }
+    const phase = still ? 0 : Math.max(0, time - this.highlightedAt);
+    if (this.lines.length) this.showPayline(phase, still);
     for (let c = 0; c < 5; c++) {
       const track = spin?.tracks[c];
       let travelled = 0,
@@ -256,6 +305,10 @@ export class NovaReels {
       const whole = Math.floor(travelled);
       const frac = travelled - whole;
       const kick = still || skip || !track?.landed ? 0 : rebound(t - track.stop);
+      const age = this.trace.x - c;
+      const reveal = this.trace.z > 0;
+      const sweep = reveal ? 0.22 + 0.78 * clamp(0.4 + age * 2.5) : 1;
+      const wave = reveal && age > 0 && age < 1.55 ? Math.sin(Math.PI * (age / 1.55)) ** 2 : 0;
       for (let row = frac > 0 ? -1 : 0; row < 3; row++) {
         // Three exposed cells, and a fourth crossing the aperture during travel.
         const strip = whole - row;
@@ -268,28 +321,36 @@ export class NovaReels {
               : ROCKET_ALL_SYMBOLS[(strip * 7 + c * 3) % ROCKET_ALL_SYMBOLS.length];
         const i = index(c, row);
         const mark = row < 0 ? 0 : this.marked[i];
-        const pulse = mark ? (still ? 0.8 : 0.65 + 0.35 * Math.cos(phase * 7 - c * 0.42)) : 0;
+        const paid = mark === 4;
+        const focus = paid && (still || this.spotlight[i]) ? this.trace.y * sweep : 0;
+        const hit = focus * wave;
+        let pulse = 0;
+        if (paid) pulse = 0.25 + 0.57 * focus;
+        else if (mark) pulse = still ? 0.8 : 0.65 + 0.35 * Math.cos(phase * 7 - c * 0.42);
         const flash = row < 0 || still ? 0 : clamp(1 - (time - this.impact[i]) / 0.3);
-        const dim = tease && c < 4 ? 0.29 : this.marking && !mark ? 0.53 : 1;
+        const dim = tease && c < 4 ? 0.29 : this.marking && !mark ? 0.38 : 1;
         const y = 1 - row - frac - 0.118 * kick;
         const curl = blur * y;
-        const turn = still ? 0 : mark ? 0.14 * Math.sin(phase * 5) : 0.025 * Math.sin(time * 1.65 + i);
-        const zoom = 1 + 0.067 * pulse - 0.09 * kick;
+        const turn = mark ? 0.1 * Math.sin(phase * 5) - 0.28 * hit : 0.025 * Math.sin(time * 1.65 + i);
+        // The WILD nameplate nearly fills its slot even at rest.
+        const zoom = 1 + Math.min(id === 'WILD' ? 0.03 : 0.11, 0.055 * pulse + 0.087 * hit - 0.09 * kick);
         this.gems[id].place(
           c - 2,
           y,
-          0.022 + 0.038 * pulse - 0.042 * curl * curl,
-          -0.29 * curl,
-          turn,
+          0.022 + 0.038 * pulse + 0.08 * hit - 0.042 * curl * curl,
+          -0.29 * curl + 0.19 * hit,
+          still ? 0 : turn,
           zoom,
           dim * (1 + 0.25 * pulse),
           blur,
           -1,
-          flash,
+          flash + 0.54 * hit,
         );
         if (row >= 0) {
           const wild = id === 'WILD' && (!track || track.landed);
           const tint = mark && mark < 4 ? mark : wild ? 4 : 0;
+          const tile = !track || track.landed ? this.gems[id].tile : 0;
+          this.auras[i].set(tile, zoom, focus, hit);
           this.lights[i].set(tease && c === 4 ? 0.85 : pulse, tint, flash, dim);
         }
       }
@@ -416,6 +477,7 @@ export class NovaReels {
       mesh.dispose();
     }
     this.labels.map.dispose();
+    this.well.material.uniforms.halos.value.dispose();
     this.well.geometry.dispose();
     this.well.material.dispose();
     this.group.clear();

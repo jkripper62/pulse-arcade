@@ -41,10 +41,10 @@ export function exhaust(index: number) {
         vec2 view=normalize(vec2(dot(modelViewMatrix[0].xyz,eye),dot(modelViewMatrix[2].xyz,eye)));
         jet=vec2(dot(position.xz,vec2(view.y,-view.x)),t);
         vec3 p=position;
-        float bell=.092 + .049*heat;
-        float spread=(.06+.075*heat)*sin(t*2.66);
+        float bell=.036 + .114*heat;
+        float spread=(.024+.134*heat)*sin(t*2.66);
         float freeJet=smoothstep(0.,.07,flight);
-        float foot=(1.-freeJet)*(.04+.18*heat)*smoothstep(.62,1.,t);
+        float foot=(1.-freeJet)*(.015+.19*heat*heat)*smoothstep(.62,1.,t);
         p.xz*=(bell+spread+foot)*(1.-freeJet*.76*t);
         p.x+=t*(.008+.017*flight)*sin(t*9.-time*8.);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
@@ -61,14 +61,14 @@ export function exhaust(index: number) {
         float freeJet=smoothstep(0.,.07,flight);
         float contact=(1.-freeJet)*smoothstep(.67,1.,t);
         float lobes=.5+.5*cos(t*(15.+flight*20.)-time*3.5);
-        float width=.103+.072*heat-.071*t+.061*lobes+.09*contact;
+        float width=.084+.128*heat-.071*t+.088*lobes+.09*contact;
         float core=1.-smoothstep(width*.21,width,r);
         float fringe=sin(39.*jet.x+twist*2.5+time*3.);
         float tongues=smoothstep(.12,.92,fringe)*(.32+.68*t);
         float body=1.-smoothstep(.1,.42+.19*heat+.1*twist+.18*tongues,r);
         float edge=1.-smoothstep(.12,.96,r);
         float burn=(1.-smoothstep(.0,.27,t))+.62*contact;
-        float fade=mix(min(1.,.64+.36*heat),1.-smoothstep(.27,1.,t),freeJet);
+        float fade=mix((.57+.43*min(1.,heat))*(1.-(1.-smoothstep(.15,.55,heat))*smoothstep(.4,1.,t)),1.-smoothstep(.27,1.,t),freeJet);
         float alpha=clamp(body*.94+edge*.19+core,0.,1.)*fade;
         vec3 fire=mix(hue,vec3(1.,.44,.085),.22*burn+.22*tongues);
         vec3 lit=fire*(.39+body*(.56+heat*.64)+.49*tongues) +
@@ -81,16 +81,80 @@ export function exhaust(index: number) {
   const mesh = new T.Mesh(geometry, m);
   mesh.position.y = -0.498;
   mesh.renderOrder = 3;
+  // The deflected sheet of plasma stays anchored to the deck as the engine
+  // rises. Two streams roll back up around the nozzle at high pressure.
+  const sheet = new T.ShaderMaterial({
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+    uniforms: {
+      hue: m.uniforms.hue,
+      time: m.uniforms.time,
+      heat: m.uniforms.heat,
+      power: { value: 0 },
+      age: { value: 100 },
+    },
+    vertexShader: `
+      varying vec2 p;
+      void main(){
+        p=uv*2.-1.;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `
+      varying vec2 p;
+      uniform vec3 hue;
+      uniform float time, heat, power, age;
+      void main(){
+        float full=smoothstep(.89,1.,power);
+        float blast=1.-smoothstep(0.,.68,age);
+        float x=abs(p.x), y=p.y;
+        float flare=exp(-abs(y)*32.-x*(6.-3.7*power));
+        float corona=exp(-length(p*vec2(3.,4.5)));
+        float span=.27+.4*power+.13*full;
+        float h=max(0.,y)/(.19+.46*power+.27*full);
+        float clock=h*10.-time*13.+p.x*6.;
+        float gust=sin(clock)+.37*sin(2.71*clock+p.x*32.);
+        float arc=span*(.26+.6*sqrt(h)+.075*gust);
+        float swirl=sin(x*43.+clock+gust*1.9)*.5+.5;
+        float ribbon=1.-smoothstep(.0,.055+.14*(1.-min(1.,h))+.055*swirl,abs(x-arc));
+        ribbon*=smoothstep(-.025,.095,y)*(1.-smoothstep(.25,.83+.12*gust,h));
+        float jet=ribbon*(.25+.85*swirl)*(.25+.8*full)*smoothstep(.29,.89,power);
+        float crest=length(vec2(p.x,p.y*4.3));
+        float wave=fract(time*1.86);
+        float ripple=exp(-abs(crest-.12-.76*wave)*39.)*(1.-wave)*full;
+        float radius=length(vec2(p.x,p.y-.2));
+        float shock=exp(-abs(radius-.08-.9*(1.-exp(-age*4.6)))*40.)*blast;
+        float light=(.8*flare+.27*corona+jet+.5*ripple)*heat*heat;
+        vec3 hot=mix(hue,vec3(1.,.48,.12),.35*swirl);
+        vec3 color=hue*light+hot*(jet+.4*shock)+vec3(1.,.88,.57)*
+          (flare*(.14+full*.68)+shock+blast*corona*1.7+jet*jet*.68);
+        gl_FragColor=vec4(color,(1.-smoothstep(.83,1.,x))*(1.-smoothstep(.84,1.,abs(y))));
+      }`,
+  });
+  const wash = new T.Mesh(new T.PlaneGeometry(), sheet);
+  wash.renderOrder = 4;
   return {
     mesh,
+    wash,
     update(t: number, flight: number, hit: number, pressure: number, surge: number, tail: number) {
-      const heat = pressure + 0.19 * surge + hit * 0.48;
+      const heat = pressure + 0.15 * surge + hit * 0.3;
+      mesh.visible = pressure > 0 || flight > 0;
       m.uniforms.time.value = t + index * 1.47;
       m.uniforms.flight.value = flight;
       m.uniforms.heat.value = Math.max(heat, flight);
       mesh.scale.y = T.MathUtils.lerp(tail, 2.23, flight);
     },
+    outwash(x: number, y: number, size: number, power: number, age: number) {
+      wash.visible = power > 0.25;
+      if (!wash.visible) return;
+      wash.position.set(x, y, 0.19);
+      wash.scale.setScalar(size);
+      sheet.uniforms.power.value = power;
+      sheet.uniforms.age.value = age;
+    },
     dispose() {
+      wash.geometry.dispose();
+      sheet.dispose();
       geometry.dispose();
       m.dispose();
     },
@@ -195,13 +259,29 @@ export function makeSparks() {
           const y = ship.position.y - ship.scale.y * 0.5;
           const force = pressure[i],
             surge = Math.exp(-6 * h);
+          if (force <= 0) continue;
           const size = ship.scale.y * 50;
-          spark(ship.position.x, y, dyes[i], size * (0.48 + force), 0.36 + force * 0.49);
-          spark(ship.position.x, y, white, 15 + force * 16, 0.67 + surge);
-          spark(ship.position.x, pad, dyes[i], size * (0.57 + force), force * 0.84 + surge);
+          spark(ship.position.x, y, dyes[i], size * (0.23 + 1.24 * force), 0.15 + force * 0.74);
+          spark(ship.position.x, y, white, 9 + force * 26, 0.47 + 0.32 * force + surge);
+          spark(ship.position.x, pad, dyes[i], size * (0.27 + 1.3 * force), force * 0.84 + surge);
+          const age = t - dir.ignition[i];
+          if (age >= 0 && age < 0.76) {
+            const f = age / 0.76;
+            for (let j = 0; j < 85; j++) {
+              const a = j * 2.39996;
+              const r = (0.34 + rnd[100 * i + j]) * (1 - Math.exp(-6 * f));
+              spark(
+                ship.position.x + 0.68 * Math.cos(a) * r,
+                pad + 0.12 + r * Math.abs(Math.sin(a)) - 0.59 * f * f,
+                j % 3 ? dyes[i] : gold,
+                (13 + 29 * rnd[j]) * (1 - f),
+                1.92 * (1 - f),
+              );
+            }
+          }
           // Hot gas deflects off the deck. Its sparks first race outwards,
           // then curl back up beside the wings before losing their light.
-          const count = Math.floor(4 + 52 * force + 21 * surge);
+          const count = Math.floor(72 * force * force + 21 * surge);
           for (let j = 0; j < count; j++) {
             const seed = rnd[81 * i + j];
             const f = (seed + time * (1.22 + rnd[j + 12] * 0.87)) % 1;

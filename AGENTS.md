@@ -34,7 +34,8 @@ description: PULSE ARCADE workspace architecture, Windows CLI, audio, visual, an
 
 ## NOVA ASCENT · crystal charge
 
-- For `/play/nova-ascent`, use the Three.js + React Three Fiber implementation in `src/games/nova-ascent/` as the reference for persistent visual charge. Each matching crystal strengthens that ship’s exhaust and hover between spins, even within the same form. Preserve per-bet saves, ADR-0006 trigger odds and manual Hold & Win. Keep counts in Info and the full-power preview independent of saved progress.
+- For `/play/nova-ascent`, keep the Three.js + React Three Fiber fleet in `src/games/nova-ascent/`. Each ship has no flame at level 1 (0–1 matching crystals), increasing thrust at levels 2–9 and one burst on reaching level 10. Sustain full thrust at 10+. Preserve the three wing forms and exact per-bet counts in Info. Keep both engine previews independent of credits and saves.
+- Only NOVA ASCENT uses `NOVA_CRYSTAL_CHANCE` (1.60% initially per matching crystal) for about 70% more natural Manual Hold & Win entries per base spin. Keep shared trigger defaults and payouts unchanged. MAX does not guarantee entry.
 - Follow the NOVA ASCENT section in `.agents/skills/web-slot-craft/SKILL.md` for animation and QA. Verify the running browser loaded the approved game bundle before handing over a preview or reporting a deployment. Protect unfinished rounds when refreshing stale tabs.
 
 ## Visual Quality, Provenance & Release

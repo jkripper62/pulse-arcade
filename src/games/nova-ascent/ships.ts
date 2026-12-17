@@ -35,7 +35,7 @@ export function makeShip(id: RocketId, fleet: Object3D) {
         float inner=exp(-radius*(28.-15.*heat));
         float lip=exp(-abs(vPad.y-.013)*180.)*smoothstep(.32,.35,radius);
         float face=smoothstep(.02,.04,vPad.y);
-        totalEmissiveRadiance+=uPlasma*((.25+heat*5.)*inner + heat*heat*(ring*1.4*face+lip*.8));
+        totalEmissiveRadiance+=uPlasma*(heat*5.*inner + heat*heat*(ring*1.6*face+lip*.95));
         totalEmissiveRadiance+=vec3(1.,.61,.16)*uBurn.z*ring*face;
         `,
       );
@@ -84,7 +84,7 @@ export function makeShip(id: RocketId, fleet: Object3D) {
     const wave = Math.sin(time * 2 + phase);
     const pulse = 0.5 + 0.5 * Math.sin(time * 3.2 + phase);
     material.emissiveIntensity = 0.91 + unfold * 0.84 + hit * 1.9 + 0.32 * pulse;
-    glow.set(thrust + 0.22 * surge + hit * 0.4, time * 1.65 + phase, hit);
+    glow.set(thrust + 0.22 * surge + hit * thrust * 0.4, time * 1.65 + phase, hit * thrust);
 
     // Release from the shoulder, then fan the cut crystal feathers apart.
     light.set(((time * 0.41 + phase * 0.2) % 1) * 2.0 - 0.98, 0.83 + unfold * 0.64, hit);

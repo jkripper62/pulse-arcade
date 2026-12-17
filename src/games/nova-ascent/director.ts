@@ -1,6 +1,5 @@
 import {
   ROCKET_IDS,
-  ROCKET_TRIGGER_CONFIG,
   type RocketFlyEvent,
   type RocketGrid,
   type RocketId,
@@ -28,14 +27,11 @@ export const smooth = (a: number, b: number, t: number) => {
   return v * v * (3 - 2 * v);
 };
 
-// Keep the first crystal visible and leave room for growth after the wings
-// reach form three. This is an art curve, never a launch probability.
+// The display saturates independently of the saved misses and launch odds.
+export type EnginePreview = boolean | 'compare';
+const comparison = [1, 5, 10];
 export function engineCharge(streak: number) {
-  if (streak <= 0) return 0;
-  if (streak < 4) return 0.08 + streak * 0.07;
-  if (streak < 10) return 0.4 + (streak - 4) * 0.035;
-  const remaining = ROCKET_TRIGGER_CONFIG.pityCeiling - 1 - 10;
-  return 0.68 + 0.32 * Math.sqrt(Math.min(1, (streak - 10) / remaining));
+  return (Math.min(10, Math.max(1, Math.floor(streak))) - 1) / 9;
 }
 export interface Flight {
   ids: RocketId[];
@@ -56,6 +52,10 @@ export class Director {
   reels?: NovaReels;
   levels = [1, 1, 1];
   thrust = [0, 0, 0];
+  ignition = [-100, -100, -100];
+  get engineLevels() {
+    return this.thrust.map((p) => 1 + Math.round(p * 9));
+  }
   private streaks = [0, 0, 0];
   hit = [-100, -100, -100];
   active: RocketId[] = [];
@@ -68,12 +68,15 @@ export class Director {
   trails: Trail[] = [];
   spinning = false;
   pressed = false;
-  sync(states: Record<RocketId, RocketVisualState>, active: RocketId[] = [], preview = false) {
+  sync(states: Record<RocketId, RocketVisualState>, active: RocketId[] = [], preview: EnginePreview = false) {
     for (const [i, id] of ROCKET_IDS.entries()) {
-      const full = preview || active.includes(id);
+      const full = preview === true || active.includes(id);
       this.streaks[i] = states[id].streak;
-      this.levels[i] = full ? 3 : states[id].stage;
-      this.thrust[i] = full ? 1 : engineCharge(states[id].streak);
+      this.levels[i] = full ? 3 : preview === 'compare' ? i + 1 : states[id].stage;
+      const next = full ? 1 : engineCharge(preview === 'compare' ? comparison[i] : states[id].streak);
+      if (next < 1) this.ignition[i] = -100;
+      else if (preview && this.thrust[i] < 1) this.ignition[i] = now();
+      this.thrust[i] = next;
     }
     this.active = active;
   }
@@ -84,7 +87,7 @@ export class Director {
     this.trails = events.map((event, i) => ({ event, start: t + i * step, duration, hit: false }));
     return (duration + (events.length - 1) * step) * 1000;
   }
-  collect(t: number, charge: (i: number) => void) {
+  collect(t: number, charge: (i: number, ignition: boolean) => void) {
     for (const trail of this.trails) {
       if (trail.hit || t < trail.start + trail.duration) continue;
       const i = ROCKET_IDS.indexOf(trail.event.id);
@@ -92,10 +95,13 @@ export class Director {
       // Resolve each arrival separately, even when a spin has several of one color.
       // A co-launch may precede another ordinary event for the same ship.
       this.levels[i] = Math.max(this.levels[i], trail.event.nextStage);
-      if (trail.event.triggeredPop) this.thrust[i] = 1;
-      else if (this.thrust[i] < 1) this.thrust[i] = engineCharge(++this.streaks[i]);
+      const belowMax = this.thrust[i] < 1;
+      if (belowMax) {
+        this.thrust[i] = trail.event.triggeredPop ? 1 : engineCharge(++this.streaks[i]);
+        if (this.thrust[i] === 1) this.ignition[i] = t;
+      }
       trail.hit = true;
-      charge(i);
+      charge(i, belowMax && this.thrust[i] === 1);
     }
   }
   win(award: Award, loud: boolean) {

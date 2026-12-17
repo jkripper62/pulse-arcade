@@ -182,6 +182,8 @@ _Avoid_: Grand Firework Wheel, Grand Sky Wheel
 
 **NOVA ASCENT** is a fantasy **Game Module** in which three ships fly through an ocean suspended overhead. Prism upgrades eligible coins, Vortex activates the Collector and the Eclipse Wheel, and Echo restores four respins on each new lock.
 
+**Engine level** shows a ship’s charge at the selected bet. The engine stays dark at level 1 (zero or one matching crystal). Its jet grows at levels 2–9 and bursts once at level 10 (MAX). Full thrust continues as the count in Info rises beyond 10. A launch can happen at any level, and MAX does not guarantee the next launch.
+
 **Triple Launch** brings all three powers into the same **Manual Hold & Win** round. It starts with six locked coins, four respins and two wheel spins.
 
 **Eclipse Wheel** is the player-operated prize wheel. A spin can award credits, a jackpot or an upgrade to eligible coins. Pending wheel spins resolve before the next respin.

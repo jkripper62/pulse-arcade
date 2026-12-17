@@ -49,9 +49,10 @@ export class RocketSession {
     growthKey: string,
     pendingKey: string,
     rng?: RocketRngFn,
+    baseTriggerProb?: number,
   ) {
     this.pendingKey = pendingKey;
-    this.growth = new PerceivedGrowthRocketStore({ storageKey: growthKey });
+    this.growth = new PerceivedGrowthRocketStore({ storageKey: growthKey, baseTriggerProb });
     this.round = resume(pendingKey);
     this.saved = !!this.round;
     this.provider = new TripleRocketOutcomeProvider(rng);

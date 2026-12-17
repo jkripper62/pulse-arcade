@@ -93,8 +93,11 @@ export function streakToRocketStage(streak: number): RocketStage {
  * Evaluates the random Rocket Pop probability for a single Rocket Token fly-up at `streak`.
  * Independent of player balance or session losses (zero loss-chasing RNG).
  */
-export function computeRocketPopProbability(streak: number): number {
-  const { baseTriggerProb, softRampStart, pityCeiling } = ROCKET_TRIGGER_CONFIG;
+export function computeRocketPopProbability(
+  streak: number,
+  baseTriggerProb: number = ROCKET_TRIGGER_CONFIG.baseTriggerProb,
+): number {
+  const { softRampStart, pityCeiling } = ROCKET_TRIGGER_CONFIG;
   if (streak >= pityCeiling - 1) {
     return 1;
   }
@@ -138,6 +141,7 @@ export interface PerceivedGrowthRocketStoreOptions {
   readonly storage?: RocketStorageAdapter;
   readonly storageKey?: string;
   readonly persist?: boolean;
+  readonly baseTriggerProb?: number;
 }
 
 export interface ProcessRocketsResult {
@@ -155,12 +159,14 @@ export interface ProcessRocketsResult {
 export class PerceivedGrowthRocketStore {
   private readonly storage: RocketStorageAdapter;
   private readonly storageKey: string;
+  private readonly baseTriggerProb: number;
   private rocketsByBet: Record<string, Record<RocketId, RocketVisualState>>;
 
   constructor(options: PerceivedGrowthRocketStoreOptions = {}) {
     const persist = options.persist ?? true;
     this.storage = options.storage ?? resolveDefaultRocketStorage(persist);
     this.storageKey = options.storageKey ?? TRIPLE_ROCKET_POTS_STORAGE_KEY;
+    this.baseTriggerProb = options.baseTriggerProb ?? ROCKET_TRIGGER_CONFIG.baseTriggerProb;
     this.rocketsByBet = this.load();
   }
 
@@ -315,7 +321,7 @@ export class PerceivedGrowthRocketStore {
       if (forcedSet !== null) {
         popNow = forcedSet.has(token.id) && !triggeredSet.has(token.id);
       } else if (!triggeredSet.has(token.id)) {
-        const prob = computeRocketPopProbability(rocket.streak);
+        const prob = computeRocketPopProbability(rocket.streak, this.baseTriggerProb);
         popNow = rng() < prob;
       }
 

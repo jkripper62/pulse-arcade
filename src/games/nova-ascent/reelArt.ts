@@ -300,6 +300,7 @@ void main(){
 
 // At most one draw per distinct symbol, including transient reel-strip slots.
 export class GemBatch extends InstancedMesh<BufferGeometry, ShaderMaterial> {
+  readonly tile: number;
   private pulse: InstancedBufferAttribute;
   private pose = new Object3D();
 
@@ -321,6 +322,7 @@ export class GemBatch extends InstancedMesh<BufferGeometry, ShaderMaterial> {
       toneMapped: false,
     });
     super(geometry, mat, capacity);
+    this.tile = ROCKET_ALL_SYMBOLS.indexOf(id) + 1;
     this.count = 0;
     this.frustumCulled = false;
     this.instanceMatrix.setUsage(DynamicDrawUsage);
@@ -367,6 +369,53 @@ export function prepareGems(atlas: Texture, grand: Texture, labels: Texture) {
   ) as Record<RocketSymbolId, GemBatch>;
 }
 
+const auraColors: Record<RocketSymbolId, string> = {
+  A: '#7908ff', K: '#02c53d', Q: '#ed0617', J: '#0491ff',
+  DRUM: '#3411ff', FROG: '#083dff', FAN: '#f78e16', ENVELOPE: '#ff0e02',
+  ROCKET_PURPLE: '#ae08ff', ROCKET_RED: '#ff1004', ROCKET_GREEN: '#01fc84',
+  WILD: '#ff850a', WHEEL: '#ff850a',
+};
+
+// Bake just the penumbra of the existing gem cuts once. A single texture
+// lookup follows the actual silhouette, even inside the A and Q apertures.
+function gemHalos() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+  ctx.shadowOffsetX = canvas.width;
+  ctx.shadowBlur = 14;
+  ROCKET_ALL_SYMBOLS.forEach((id, i) => {
+    const x = (i % 4) * 128 + 64 - canvas.width;
+    const y = Math.floor(i / 4) * 128 + 64;
+    ctx.shadowColor = auraColors[id];
+    ctx.beginPath();
+    if (id === 'WHEEL') {
+      ctx.ellipse(x, y, 42, 42, 0, 0, Math.PI * 2);
+    } else {
+      const { outline, hole, width } = cuts[id];
+      const xs = outline.filter((_, j) => j % 2 === 0);
+      const ys = outline.filter((_, j) => j % 2 === 1);
+      const cx = (Math.max(...xs) + Math.min(...xs)) / 2;
+      const cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+      const scale = (96 * width) / (Math.max(...xs) - Math.min(...xs));
+      const trace = (path: number[]) => {
+        ctx.moveTo(x + scale * (path[0] - cx), y + scale * (path[1] - cy));
+        for (let j = 2; j < path.length; j += 2) {
+          ctx.lineTo(x + scale * (path[j] - cx), y + scale * (path[j + 1] - cy));
+        }
+        ctx.closePath();
+      };
+      trace(outline);
+      if (hole) trace(hole);
+    }
+    ctx.fill('evenodd');
+  });
+  const map = new CanvasTexture(canvas);
+  map.flipY = false;
+  map.premultiplyAlpha = true;
+  return map;
+}
+
 // Lapidary rail glints, impact waves and the active line live on the inner
 // surface of the well. Absolutely nothing overlays the faces or values.
 export function reelWell() {
@@ -376,24 +425,37 @@ export function reelWell() {
       uniforms: {
         time: { value: 0 },
         light: { value: Array.from({ length: 15 }, () => new Vector4()) },
+        halos: { value: gemHalos() },
+        aura: { value: Array.from({ length: 15 }, () => new Vector4()) },
+        trace: { value: new Vector4() },
         payline: { value: new Float32Array(5).fill(-2) },
       },
       toneMapped: false,
       vertexShader: `
-      varying vec2 v;
+      varying vec2 v, aspect;
       void main(){
         v=position.xy+vec2(2.5,1.5);
+        vec2 cell=vec2(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz));
+        aspect=cell/min(cell.x,cell.y);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
       fragmentShader: `
-      varying vec2 v;
+      varying vec2 v, aspect;
       uniform vec4 light[15];
+      uniform sampler2D halos;
+      uniform vec4 aura[15]; // tile, scale, spotlight, impulse
+      uniform vec4 trace;    // beam tip in columns, brightness, first pass, beat
       uniform float payline[5];
       uniform float time;
+      float glint(vec2 p) {
+        vec2 q=abs(p);
+        return exp(-length(q)*43.) + .74*exp(-min(q.x,q.y)*91.-max(q.x,q.y)*13.);
+      }
       void main(){
         vec2 box=clamp(floor(v),vec2(0.),vec2(4.,2.));
         vec2 p=v-box-.5;
-        vec4 fx=light[int(3.*box.x+2.-box.y)];
+        int slot=int(3.*box.x+2.-box.y);
+        vec4 fx=light[slot], halo=aura[slot];
         vec3 ice=vec3(.22,.62,1.);
         vec3 gold=vec3(1.,.52,.075);
         vec3 tint=fx.y==1.?vec3(.64,.07,1.):fx.y==2.?vec3(1.,.04,.045):fx.y==3.?vec3(.04,.96,.62):gold;
@@ -406,6 +468,35 @@ export function reelWell() {
         vec3 color=vec3(.002,.006,.019)+vec3(.003,.011,.026)*smoothstep(.12,.59,r);
         color+=vec3(.034,.24,.84)*(rail*.44+line*.036);
         color+=ice*point*(1.2+sparkle);
+        if (halo.x>0.) {
+          // Backlight anchored to landed symbols. This is deliberately dark
+          // while a strip is moving and throughout the Hold & Win round.
+          float tile=halo.x-1.;
+          vec2 uv=vec2(mod(tile,4.),floor(tile*.25));
+          vec2 g=p*aspect;
+          vec2 local=.5+g*vec2(.75,-.75)/halo.y;
+          vec3 glow=texture2D(halos,(uv+clamp(local,.01,.99))*.25).rgb;
+          float veil=smoothstep(.0,.07,min(d.x,d.y));
+          float phase=1.54*time+float(slot)*2.4;
+          float crest=.5+.5*sin(phase-6.*g.x+4.*g.y);
+          float power=.36+.36*crest+.64*fx.z+.81*halo.z;
+          color+=glow*veil*power;
+          // Small revolving stars glint off the edge of the backlight.
+          float a=phase*.49;
+          vec2 orbit=vec2(cos(a),sin(a));
+          float flare=glint(g-.416*orbit);
+          color+=(ice+glow)*veil*flare*(.23*crest+.9*halo.z);
+          if (halo.z>0.) {
+            float radius=length(g);
+            vec2 axis=g/max(.001,radius);
+            float arc=pow(abs(dot(orbit,axis)),5.);
+            float ring=exp(-abs(radius-.441)*64.);
+            float rays=pow(max(0.,cos(19.*atan(g.y,g.x+.0001)+phase)),7.);
+            float burst=halo.w*rays*exp(-abs(radius-.43)*12.);
+            color+=veil*(gold+vec3(.0,.06,.08))*(halo.z*arc*ring*1.82+burst*.89);
+            color+=veil*vec3(1.,.87,.44)*halo.z*glint(g+.443*orbit);
+          }
+        }
         float edge=exp(-abs(min(d.x,d.y)-.028)*94.);
         color+=tint*fx.x*(edge*.88+smoothstep(.28,.7,r)*.24);
         if (fx.y==4.) {
@@ -419,7 +510,14 @@ export function reelWell() {
         float y0=payline[col],y1=payline[col+1];
         if(y0>=0. && y1>=0. && v.x>=.5 && v.x<=4.5) {
           float dy=abs(v.y-mix(y0,y1,clamp(v.x-.5-float(col),.0,1.)))/length(vec2(1.,y1-y0));
-          color+=gold*(.65+sparkle)*exp(-dy*27.);
+          float lead=trace.x+.5-v.x;
+          float reveal=trace.z>0.?smoothstep(-.16,.0,lead):1.;
+          float comet=exp(-abs(lead)*3.);
+          vec3 flame=mix(gold,vec3(1.,.22,.045),trace.w*.13);
+          vec3 beam=flame*(.84+sparkle*.32+comet)*exp(-dy*19.);
+          beam+=vec3(1.,.9,.51)*1.45*exp(-dy*74.);
+          beam+=ice*comet*exp(-dy*9.);
+          color+=beam*trace.y*reveal/max(.38,fx.w);
         }
         gl_FragColor=vec4(color*fx.w,1.);
         #include <colorspace_fragment>

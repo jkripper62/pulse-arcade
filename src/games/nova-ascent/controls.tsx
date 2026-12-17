@@ -12,7 +12,9 @@ import {
 import { wheelAngle, bonusBeat } from '../triple-rocket/presentation';
 import { reduceMotion, now, wheelState, fmt, type Director } from './director';
 import type { NovaSound } from './sound';
-import type { NovaSession } from './session';
+import { NOVA_CRYSTAL_CHANCE, type NovaSession } from './session';
+
+const chance = (100 * NOVA_CRYSTAL_CHANCE).toFixed(2) + '%';
 
 export type Panel = 'rules' | 'buy' | 'auto' | 'director' | 'funds';
 export function Plaque({
@@ -155,13 +157,13 @@ export function Rules({ th, growth }: { th: boolean; growth: Record<RocketId, Ro
       </div>
       <p>
         {th
-          ? 'ไอพ่นแรงขึ้นตามผลึกสีเดียวกันที่สะสมไว้ ผลึกทุกชิ้นมีโอกาสปล่อยยานได้ทั้ง 3 ระดับ แม้ไอพ่นเต็มกำลังก็ไม่รับประกันโบนัสในรอบถัดไป'
-          : 'Matching crystals intensify each ship’s flame. A crystal can launch the ship at any of three forms. Even full power does not guarantee a bonus on the next spin.'}
+          ? 'ผลึกสีเดียวกัน 0–1 ชิ้น ยานอยู่ระดับ 1 ไม่มีไฟ ระดับ 2–9 ไอพ่นแรงขึ้นทีละขั้น ตั้งแต่ 10 ชิ้นขึ้นไปไอพ่นเต็มกำลัง ยานออกตัวได้ทุกระดับ และ MAX ไม่รับประกันโบนัสในรอบถัดไป'
+          : 'At 0–1 matching crystals the engine is cold. Levels 2–9 increase thrust. From 10 crystals the flame stays at MAX. Ships can launch at any level. MAX does not guarantee a bonus on the next spin.'}
       </p>
       <p>
         {th
-          ? 'แยกผลึกตามสีและเดิมพัน โอกาสเริ่ม 0.534% และเพิ่มหลังพลาด 99 ชิ้นสีเดียวกัน เปิดแน่นอนที่ชิ้นที่ 137 หากยังไม่เปิด รีเซ็ตเฉพาะสีที่เปิด ยอดเครดิตและการเสียไม่ส่งผลต่อการสุ่ม'
-          : 'Per color and stake, odds start at 0.534%, rise after 99 misses and reach 100% on crystal 137. Only triggered colors reset. Balance and losses never affect odds.'}
+          ? `แยกผลึกตามสีและเดิมพัน โอกาสเริ่ม ${chance} ต่อผลึก เพิ่มหลังพลาด 99 ชิ้นสีเดียวกัน เปิดแน่นอนที่ชิ้นที่ 137 หากยังไม่เปิด รีเซ็ตเฉพาะสีที่เปิด ยอดเครดิตและการเสียไม่ส่งผลต่อการสุ่ม`
+          : `Per color and bet, odds start at ${chance} per crystal, rise after 99 misses and reach 100% on crystal 137. Only triggered colors reset. Balance and losses never affect odds.`}
       </p>
       <p>
         {th
@@ -181,8 +183,8 @@ export function Rules({ th, growth }: { th: boolean; growth: Record<RocketId, Ro
       </p>
       <p>
         {th
-          ? 'เครดิตทดลอง · RTP เชิงทฤษฎีประมาณ 96% · ความผันผวนสูง'
-          : 'Demo credits · Theoretical RTP ~96% · High volatility'}
+          ? 'เครดิตทดลอง · ความผันผวนสูง · จากการจำลองเบสเกม 12 ล้านรอบ รวมรีสปินและวงล้อ เข้าโบนัสเฉลี่ย 1 ใน 68 รอบ อัตราจ่ายคืน (RTP) ประมาณ 146% ผลแต่ละครั้งอาจต่างกัน'
+          : 'Demo credits · High volatility · A simulation of 12 million base spins including respins and wheels averaged one bonus per 68 spins and approximately 146% RTP. Individual results vary.'}
       </p>
     </div>
   );

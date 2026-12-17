@@ -8,13 +8,45 @@ import {
 import { Director, engineCharge } from './director';
 
 describe('NOVA ASCENT engine charge', () => {
-  it('keeps adding thrust within each form, including long streaks in form three', () => {
+  it('stays cold through level 1 and reaches maximum at 10, regardless of pity', () => {
     expect(engineCharge(0)).toBe(0);
-    for (let i = 1; i < ROCKET_TRIGGER_CONFIG.pityCeiling; i++) {
+    expect(engineCharge(1)).toBe(0);
+    for (let i = 2; i <= 10; i++) {
       expect(engineCharge(i)).toBeGreaterThan(engineCharge(i - 1));
     }
+    expect(engineCharge(10)).toBe(1);
     expect(engineCharge(ROCKET_TRIGGER_CONFIG.pityCeiling - 1)).toBe(1);
     expect(engineCharge(999)).toBe(1);
+  });
+
+  it('bursts once on crossing 10 and keeps surplus crystals in the store', () => {
+    const dir = new Director();
+    const store = new PerceivedGrowthRocketStore({ persist: false });
+    const states = createInitialRocketsRecord();
+    states.red = { ...states.red, streak: 9, stage: 2 };
+    store.setRocketsForBet(10, states);
+    dir.sync(states);
+    const grid: RocketGrid = [
+      ['ROCKET_RED', 'ROCKET_RED', 'A'],
+      ['A', 'A', 'A'],
+      ['J', 'J', 'J'],
+      ['K', 'J', 'K'],
+      ['A', 'A', 'A'],
+    ];
+    const round = store.processLandedRockets(10, grid, () => 0.9);
+    dir.send(round.flyEvents, false);
+    const arrival = dir.trails[0].start + dir.trails[0].duration;
+    const charge = vi.fn();
+    dir.collect(arrival, charge);
+    dir.collect(arrival + 1, charge);
+    expect(charge.mock.calls).toEqual([
+      [1, true],
+      [1, false],
+    ]);
+    dir.sync(round.rocketsSnapshot);
+    expect(dir.ignition).toEqual([-100, arrival, -100]);
+    expect(dir.engineLevels).toEqual([1, 10, 1]);
+    expect(round.rocketsSnapshot.red.streak).toBe(11);
   });
 
   it.each([false, true])(
@@ -44,7 +76,11 @@ describe('NOVA ASCENT engine charge', () => {
       expect(dir.levels).toEqual([1, 2, 1]);
       dir.collect(arrival + 1, onHit);
       dir.collect(arrival + 2, onHit);
-      expect(onHit.mock.calls).toEqual([[1], [0], [1]]);
+      expect(onHit.mock.calls).toEqual([
+        [1, false],
+        [0, false],
+        [1, false],
+      ]);
       expect(dir.thrust).toEqual([engineCharge(1), engineCharge(5), 0]);
       const before = dir.thrust.slice();
       dir.sync(round.rocketsSnapshot);
@@ -57,6 +93,9 @@ describe('NOVA ASCENT engine charge', () => {
     const states = createInitialRocketsRecord();
     states.green = { ...states.green, streak: 36, stage: 3 };
     const saved = structuredClone(states);
+    dir.sync(states, [], 'compare');
+    expect(dir.engineLevels).toEqual([1, 5, 10]);
+    expect(dir.levels).toEqual([1, 2, 3]);
     dir.sync(states, [], true);
     expect(dir.thrust).toEqual([1, 1, 1]);
     dir.sync(states, ['purple']);
