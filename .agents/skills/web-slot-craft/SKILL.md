@@ -14,6 +14,8 @@ description: >-
 Use this playbook when building sellable, mobile-first (9:16 portrait + desktop
 theatrical backdrop) web slot games and multi-game arcade hubs.
 
+For new demo slots, use the [NOVA ASCENT rate benchmarks and centered combo timing](../galaxy-blast-art/references/nova-rates-combo.md) from `71e58cb`. Compare paid spins and above-bet wins separately. Recalibrate for each title and verify the final payout with normal motion, Turbo, skip and reduced motion.
+
 ## 1. Visual Engine & Art Pipeline Selection
 
 **Galaxy Blast is the only art direction for all games.** Open [galaxy-blast-art](../galaxy-blast-art/SKILL.md) and its [approved screen](../galaxy-blast-art/references/base-th.png) before any game art work, even when the brief names only a new theme. Match its curved dark outlines, strongly modeled shapes, glossy colors, gold bevels, bright ivory reels and playful 3D effects. Design original subjects for each game. Keep the same linework through all art options, engines, UI and motion unless the user explicitly changes direction.

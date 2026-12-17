@@ -38,6 +38,11 @@ description: PULSE ARCADE workspace architecture, Windows CLI, audio, visual, an
 - Wire every Web Audio engine through `src/games/aetherland/audio/iosUnlock.ts` so sound works on iPhone even with the physical Silent Switch enabled and recovers from iOS `'interrupted'` states.
 - Include a discreet `DIRECTOR` (`Shift+D`) sales trigger panel in every playable game module.
 
+## New demo slots · NOVA ASCENT reference
+
+- For new games with paid lines, use the [NOVA rates and combo guide](.agents/skills/galaxy-blast-art/references/nova-rates-combo.md) from `71e58cb` as a starting point. Six million regular demo spins returned credits on 40.92%, exceeded the bet on 18.75%, paid 2+ lines on 22.30% and 4+ on 5.6247%. Hold & Win averaged 1 in 54 spins and total demo RTP was 147.22%. Validate each game's own math separately.
+- Show a [centered bouncing combo](.agents/skills/galaxy-blast-art/references/combo.png) on each paid beat. Lead with the line count, follow with the cumulative gold payout, and sync the symbols, beam and sound. Keep taps available. Skip and reduced motion reveal the same final total. Adapt the artwork to each game and preserve the actual award.
+
 ## NOVA ASCENT · crystal charge
 
 - For `/play/nova-ascent`, keep the Three.js + React Three Fiber fleet in `src/games/nova-ascent/`. Each ship has no flame at level 1 (0–1 matching crystals), increasing thrust at levels 2–9 and one burst on reaching level 10. Sustain full thrust at 10+. Preserve the three wing forms and exact per-bet counts in Info. Keep both engine previews independent of credits and saves.

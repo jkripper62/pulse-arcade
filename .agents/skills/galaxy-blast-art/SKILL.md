@@ -5,7 +5,8 @@ description: >-
   across themes and projects, even when the brief omits a style. Apply the
   user's required NOVA ASCENT Galaxy Blast linework to concepts, characters,
   environments, symbols, HUD, effects and animation. Includes สร้างเกมใหม่,
-  ออกแบบกราฟิกเกม, ปรับลายเส้น and แบบ B. Skip code-only work.
+  ออกแบบกราฟิกเกม, ปรับลายเส้น, แบบ B and คอมโบเด้งกลางจอ. Includes the
+  NOVA ASCENT demo rate reference for new slot games. Skip unrelated code-only work.
 ---
 
 # Galaxy Blast · art direction for every game
@@ -32,6 +33,10 @@ For example, an underwater game can use a round turquoise submarine, a blue glas
 - **Motion.** Anticipate, spring into action, overshoot briefly and settle. Use stars, crisp colored flares, soft puffs and rhythmic glints. Adapt their shapes to the theme. Maintain legibility through the peak and retain meaningful state changes with reduced motion.
 - **Review.** Compare the first hero, one small icon and one control side by side with the reference at phone size before expanding the set. Compare the assembled scene again at rest, on impact and during a reward. If the palette matches but the outlines, highlights or volume differ, redraw the forms before adding more effects.
 
+## Combo wins in future games
+
+For games with paid lines, follow the [centered combo and demo rate guide](references/nova-rates-combo.md) from 71e58cb. Keep the spring motion and legible gold total across themes. Match the ornaments to the new game. Use NOVA’s observed rates as comparison points and simulate the new game independently.
+
 ## NOVA ASCENT and its specific layout
 
 The final centered green SPIN supersedes the earlier right-hand mockup. For new slots, favor a centered main action with a theme-specific shape. Apply the following dimensions, ships and game-specific checks to NOVA.
@@ -48,7 +53,7 @@ On wide displays, center one cabinet and extend only the landscape. NOVA caps th
 ### Animate the change in state
 
 - **Charge.** A crystal follows a curved path into its ship. Give the hull a short spring recoil and spin the turbine faster. At LV 1 (0–1 crystals) the nozzle stays dark. LV 2–9 lift the hull, lengthen and widen the jet, with a short orange-gold flame at LV 5. At 10 MAX, burst once into a bright white core with colored spikes and reflected light on the pad. Sustain full power between spins. The 1 / 5 / 10 lineup in the reference is a comparison, never a fixed starting state.
-- **[Combo](references/combo.png).** Light the winning path in order. Bounce the matching symbols and total together, then let the stars fade so the next line reads clearly.
+- **[Combo](references/combo.png).** Bounce the count at screen center, then the gold running total. Sync every beat with the winning path, symbols and audio. Let the stars flare and fade without blocking taps. The count is the number of winning lines. Show the actual award once.
 - **[Launch](references/launch.png).** Push soft clouds sideways from the pads. Follow the ships upward as the jets taper. Scatter plump gold stars, little lightning bolts and blue glints around the action. Favor short rising chimes and a springy accent over heavy explosions.
 - **[Wheel](references/wheel.png) and [GRAND](references/grand.png).** Darken the sky for contrast. Use gold stars, saturated wheel wedges, bright rays and a clear pointer. On a win, give the beveled gold title and counting amount room above the coin grid. Keep the total legible through the coin shower.
 
