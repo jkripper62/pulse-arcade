@@ -16,10 +16,9 @@ theatrical backdrop) web slot games and multi-game arcade hubs.
 
 ## 1. Visual Engine & Art Pipeline Selection
 
-- **Mandatory AAA+ Zero-Polygon Standard (No Childish/Pastel or Primitive Art):**
-  - **Visual Benchmark:** `Dragon Bass Temple` × `Golden Trinity Fortune` × `Triple Rocket Fortune` (flagship PG Soft / Aristocrat adult luxury casino polish). NEVER ship childish/kids-book pastel aesthetics, procedural low-poly 3D primitives (`BoxGeometry`/`CylinderGeometry`/`ConeGeometry`), flat 2D Canvas/SVG vector props (`ctx.arc` bowls/coins/rockets), or plain CSS rectangle controls.
-  - **High-Contrast Rich Depth:** Default to deep nocturnal/obsidian/velvet reel wells and volumetric luxury backdrops so gleaming 24K molten gold, blazing jewels, sparkling fuses, and large numbered Hold & Win coins explode off the screen.
-  - **Mandatory 3-Layer AAA+ VFX Stack:** (1) **Living Ambient Stage** (nonstop 60fps sparks, volumetric lights, distant fireworks, breathing/sparkling props — zero stop-motion), (2) **Tactile Impact & Recoil** (elastic stops, Bezier comet trails, damped-spring `"ดุ๊งๆ"` recoil), and (3) **Full-Screen Climax Pyro** (slow-mo suspense + heartbeat, Screen Shake, GLSL shockwave, multi-wave fireworks, coin fountains, ElevenLabs voiceovers). Optional compressed Google Flow / Veo / Magnific video loops are permitted for backdrops/cutscenes with static image fallbacks.
+**Galaxy Blast is the only art direction for all games.** Open [galaxy-blast-art](../galaxy-blast-art/SKILL.md) and its [approved screen](../galaxy-blast-art/references/base-th.png) before any game art work, even when the brief names only a new theme. Match its curved dark outlines, strongly modeled shapes, glossy colors, gold bevels, bright ivory reels and playful 3D effects. Design original subjects for each game. Keep the same linework through all art options, engines, UI and motion unless the user explicitly changes direction.
+
+- **Motion across three layers.** Build quiet ambient motion, elastic impact with curved trails, then a clear reward climax with stars, puffs, colored rays and a coin fountain where appropriate. Target smooth 60 fps motion, keep values readable and respect reduced motion.
 - **Default for PG Soft–grade commercial slots (Free, MIT):** Prefer
   **`PixiJS v8`** (WebGPU/WebGL2) + **Studio Key-Art Pre-rendered Sprites** +
   **Custom GLSL Shaders** over hand-coded procedural 3D primitives.
@@ -35,17 +34,14 @@ theatrical backdrop) web slot games and multi-game arcade hubs.
     - Avoid layering crude flat vector props on top of studio-painted plates;
       let studio art handle environment details and keep procedural overlays
       limited to refined lights, particles, wakes, and articulated actors.
-  - Render high-pay/special slot symbols as 1:1 studio pre-rendered jewel plates
-    on matching dark obsidian grounds inside sculpted GPU metallic frames
-    (avoids jagged chroma-key halos).
+  - Render high-pay symbols as glossy, rounded jewel forms with clean dark
+    contours and true alpha over light ivory cells in a sculpted gold frame.
   - Apply GPU vertical `BlurFilter` motion blur during fast spin, elastic
     spring-bounce landings, diagonal liquid-gold foil sheen, and a custom GLSL
     screen-space **Shockwave Distortion Filter** on major wins.
 - **When using `Three.js` (e.g., 3D racing highways or kinetic stages):**
-  - Use HDR `THREE.HalfFloatType` `WebGLRenderTarget` with `UnrealBloomPass`
-    tuned to selective glow (`threshold: 0.90`, `strength: 0.28`, hard cap
-    `<= 0.48`, `radius: 0.30`) and low `scene.environmentIntensity` (`0.22–0.28`)
-    so nocturnal scenes never wash out into milky glare.
+  - Light the rounded surfaces for broad, clean highlights and deep colored shadows.
+    Use selective bloom sparingly so the contour stays visible on a small screen.
   - Never mount duplicate hero characters or hero vehicles inside the wide
     desktop `backdrop` canvas behind a centered 9:16 cabinet.
 
@@ -119,7 +115,7 @@ When building multi-character / 3-pot collection slots (e.g., `GOLDEN TRINITY FO
 
 ## 2d. Bespoke Per-Game UX/UI Chrome & Pre-Game Splash Loader
 
-- **Zero Cross-Game UI Reuse:** Give each game its own sculpted 3D spin centerpiece (`ui-spin-*.png`), theme-carved action plaques (`ui-btn-*.png`), mirrored 4-corner frame ornaments (`ui-corner-*.png`), bespoke solid calligraphic SVG icon module (never shared thin wireframe icons), and custom multiplier/meter bar matching the game's material palette.
+- **Zero Cross-Game UI Reuse:** Give each slot game its own sculpted 3D spin centerpiece (`ui-spin-*.png`), theme-carved action plaques (`ui-btn-*.png`), mirrored 4-corner frame ornaments (`ui-corner-*.png`), bespoke solid calligraphic SVG icon module (never shared thin wireframe icons), and custom multiplier/meter bar matching the game's material palette.
 - **Clean Player Stage:** Keep developer/engine tags (`PIXIJS v8`, `96.7% sample`, `130 BPM / 25 LINES`) off the live stage sky and inside the Paytable/Info modal. Verify desktop floating cue bars keep clear horizontal separation from the cabinet (`>= 48px`) and verify both **TH and EN** labels sit single-line without wrapping/clipping at `1440×900` and `390×844`.
 - **Themed Pre-Game Splash Loader (`GameSplashLoader`):** Register every live game in `GAME_SPLASH_THEMES` (`src/core/visual/GameSplashLoader.tsx`) with verified disk paths for its full-bleed backdrop (`opacity: 1`, localized bottom scrim `< 0.78` alpha), themed emblem, TH/EN feature highlights, and `preloadUrls`. Render `GameSplashFallback` as the `<Suspense>` fallback and mount `GameSplashLoader` non-blockingly over the route (parallel `new Image()` preload blended with ~`1250ms` `rAF` ramp, `450ms` under `prefers-reduced-motion`, tap-to-skip at `>= 55%`, auto-dismiss at `100%`) while updating `document.title` dynamically per game.
 
@@ -134,10 +130,10 @@ When building high-volatility 3-pot Hold & Win titles (e.g., `BEANSTALK FORTUNE`
 
 ## NOVA ASCENT · crystal-powered exhaust
 
-Use the 3D fleet in `src/games/nova-ascent/` for this title. For other collection games, adapt the principle of lasting, visible growth to their own theme and rules.
+Use the Three.js + React Three Fiber fleet in `src/games/nova-ascent/` and the centered green SPIN from the approved Galaxy Blast build (`72c4b27`). In other games, adapt visible growth to their own theme and rules.
 
 - **Drive each ship independently.** In `director.ts`, use `engineCharge` on the per-bet streak for Prism (purple), Vortex (red) and Echo (green). At 0–1 matching crystals, level 1 has no flame. Each crystal from 2 through 9 raises thrust. Burst once on reaching 10, then hold full power between spins. Keep the three wing forms at 0–3, 4–9 and 10+.
-- **Make thrust visible.** In `World.tsx`, `ships.ts` and `particles.ts`, progress from a short pilot flame at level 2 to a wider, longer plasma jet with a bright core. Lift the hull, open the wings and add restrained vibration, reflected light on the pad and outward sparks. Sync the deeper impact in `sound.ts` to collection. Taper the plume as the ship leaves the pad. Keep tips clear of adjacent ships, jackpots and labels. Preserve static differences with reduced motion.
+- **Make thrust visible.** In `World.tsx`, `ships.ts` and `particles.ts`, lift the hull, open the wings and widen the flame. At LV 5, show a short orange-gold tip. At MAX, flare a white core into colored spikes at the pad. Pair the spring recoil with a rising chime in `sound.ts` and stars in `comic.ts`. Taper the jet on takeoff. Keep each silhouette clear of its neighbors, jackpots and labels. Preserve static differences with reduced motion.
 - **Keep outcomes separate.** Reconcile with the authoritative snapshot after collection, skip, reload or bet changes. Show active ships at full thrust during the bonus, then restore saved values. Only the game engine decides resets. Keep counting beyond 10 and show the exact streak in Info. MAX does not guarantee a bonus.
 - **Calibrate NOVA ASCENT independently.** Set the initial chance per matching crystal with `NOVA_CRYSTAL_CHANCE` (1.60%). Preserve the shared 0.534% default for other titles, the ramp after 99 misses, guaranteed launch on crystal 137 and the 24% chance for each other eligible color to join. Keep Manual Hold & Win and payouts unchanged.
 - **Measure natural entries per base spin.** Run `npx.cmd vite-node tools/nova-ascent/calibration.ts`. Across 12 million base spins per setting, entries rose from 0.857775% to 1.460658% (+70.28%). Including all respins and wheels, sampled demo RTP rose from 96.65% to 146.00%. Update the catalog and Info together if the calibration changes.

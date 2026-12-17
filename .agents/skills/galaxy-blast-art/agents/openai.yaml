@@ -1,0 +1,4 @@
+interface:
+  display_name: "Galaxy Blast · ลายเส้นสำหรับทุกเกม"
+  short_description: "กำหนดลายเส้นและกราฟิกทุกเกมตาม NOVA ASCENT แบบ B"
+  default_prompt: "ใช้ $galaxy-blast-art ออกแบบกราฟิกเกมนี้ตามลายเส้น Galaxy Blast เท่านั้น ปรับฉากและองค์ประกอบให้เข้ากับธีมของเกม"

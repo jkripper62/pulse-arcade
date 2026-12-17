@@ -155,6 +155,8 @@ components:
 
 ## Overview
 
+For all new games and game artwork, follow the [Galaxy Blast drawing style](.agents/skills/galaxy-blast-art/SKILL.md) and [approved gameplay reference](.agents/skills/galaxy-blast-art/references/base-th.png). The concert lighting and color system below describes the existing arcade shell and AETHERLAND.
+
 **Creative North Star: "The Nocturnal Concert Rig"**
 
 PULSE ARCADE & AETHERLAND: MAIN STAGE treats a multi-game web arcade and its live 3D festival slot as a precision concert lighting rig and show elevation. Rather than floating glowing tiles across generic purple gradients, every surface locks into an architectural grid of blackened stage-slate bays separated by crisp 1px aluminum truss hairlines. The visual restraint of the dark structural shell makes the three calibrated stage lamps—pyrotechnic gold, laser cyan, and drop magenta—hit with genuine theatrical force when reels tumble, Energy Beams fire, or Midnight Free Spins take over the mainstage.
