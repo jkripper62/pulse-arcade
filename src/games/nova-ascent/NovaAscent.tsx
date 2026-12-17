@@ -19,6 +19,7 @@ import { Director, flightSeconds, fmt, names, now, reduceMotion, type EnginePrev
 import { lineBeatCount, lineBeatMs } from './reels';
 import { bonusBeat, prizeCues, type Award } from '../triple-rocket/presentation';
 import { World } from './World';
+import { ComboBurst } from './ComboBurst';
 import { WinShow } from './WinShow';
 import './nova.css';
 
@@ -106,10 +107,11 @@ export default function NovaAscent({
     setEngines(dir.engineLevels);
   }, [dir, session, bet, preview, hold, ready]);
   useEffect(() => {
-    if (!combo || busy) return;
+    // Restart on each paying beat, without waiting for crystal flights to finish.
+    if (!combo) return;
     const timer = setTimeout(() => setCombo(0), 1100);
     return () => clearTimeout(timer);
-  }, [combo, busy]);
+  }, [combo]);
   useEffect(() => {
     if (!callout) return;
     const timer = setTimeout(() => setCallout(''), 1700);
@@ -118,6 +120,7 @@ export default function NovaAscent({
 
   function present(label: Award, value: number) {
     const cues = prizeCues(label, value, bet);
+    setCombo(0);
     setAward(label);
     dir.win(label, cues.major);
     sound.celebrate(label, value, bet);
@@ -519,20 +522,16 @@ export default function NovaAscent({
             {callout}
           </div>
         )}
+        {combo > 0 && win > 0 && !hold && !preview && !hide && !panel && !error && (
+          <ComboBurst key={combo} lines={combo} win={win} th={th} turbo={turbo} />
+        )}
         <footer className="na-deck">
           <div className="na-trim">
             <button disabled={bankClosed} onClick={() => setPanel('director')}>
               DIRECTOR
             </button>
-            {combo > 0 && !preview && !hold ? (
-              <div className="na-combo" key={combo} data-chain={Math.min(combo, 3)}>
-                <span>{combo > 1 ? (th ? 'คอมโบ ' : 'COMBO ') + combo : th ? 'ชนะ 1 เส้น' : '1 LINE'}</span>
-                <b>+{fmt(win)}</b>
-              </div>
-            ) : (
-              message && <strong>{message}</strong>
-            )}
-            {!hold && (!combo || preview) && (
+            {message && <strong>{message}</strong>}
+            {!hold && (
               <button className="na-speed" aria-pressed={turbo} onClick={() => setTurbo((v) => !v)}>
                 ϟ TURBO
               </button>

@@ -2,6 +2,7 @@ import {
   createHoldAndWinSession,
   spinGrandFireworkWheel,
   stepManualHoldRespin,
+  type HoldCoinTable,
   type HoldForceMode,
 } from './holdAndWin';
 import {
@@ -134,6 +135,7 @@ export function countWheelSymbols(grid: RocketGrid): number {
 export function evaluateRocketPaylines(
   grid: RocketGrid,
   bet: number,
+  paytable = ROCKET_PAYTABLE,
 ): RocketWinLine[] {
   const winLines: RocketWinLine[] = [];
   const lineBet = bet / ROCKET_PAYLINE_COUNT;
@@ -152,7 +154,7 @@ export function evaluateRocketPaylines(
       wildCount++;
     }
     const pureWildFactor =
-      wildCount >= 3 ? ROCKET_PAYTABLE.WILD[wildCount as 3 | 4 | 5] : 0;
+      wildCount >= 3 ? paytable.WILD[wildCount as 3 | 4 | 5] : 0;
 
     // 2. Substituted regular symbol run from reel 0
     let targetSymbol: RocketSymbolId | null = null;
@@ -176,7 +178,7 @@ export function evaluateRocketPaylines(
         }
       }
       if (subCount >= 3) {
-        subFactor = ROCKET_PAYTABLE[targetSymbol][subCount as 3 | 4 | 5];
+        subFactor = paytable[targetSymbol][subCount as 3 | 4 | 5];
       }
     }
 
@@ -234,6 +236,14 @@ function buildCleanFestivalGrid(rng: RocketRngFn): RocketGrid {
   return grid;
 }
 
+/** Optional title-specific base spins and their bonuses. Buy Pass uses the original math. */
+export interface RocketBaseRules {
+  readonly baseTriggerProb: number;
+  readonly weights: RocketReelStripWeights;
+  readonly paytable: typeof ROCKET_PAYTABLE;
+  readonly coinTable: HoldCoinTable;
+}
+
 /**
  * Pure TypeScript Outcome Provider for TRIPLE ROCKET FORTUNE (PLS-011).
  * Supports injectable deterministic RNG for 200,000-spin Monte Carlo audits,
@@ -245,7 +255,7 @@ export class TripleRocketOutcomeProvider {
   public readonly isDemo = true;
   private readonly rng: RocketRngFn;
 
-  constructor(rng?: RocketRngFn) {
+  constructor(rng?: RocketRngFn, private readonly rules?: RocketBaseRules) {
     this.rng = rng ?? createRocketMulberry32(createRocketAutoSeed());
   }
 
@@ -264,6 +274,8 @@ export class TripleRocketOutcomeProvider {
     }
 
     const roundId = createRocketRoundId(this.rng);
+    const coinTable = this.rules?.coinTable;
+    const paytable = this.rules?.paytable;
 
     // Director Showcase #1: Non-destructive Stage 3 preview of all 3 Sparkling Overdrive Rockets!
     if (directorTrigger === 'STAGE_3_ALL') {
@@ -271,7 +283,7 @@ export class TripleRocketOutcomeProvider {
       grid[0][1] = 'DRUM';
       grid[1][1] = 'DRUM';
       grid[2][1] = 'DRUM';
-      const winLines = evaluateRocketPaylines(grid, bet);
+      const winLines = evaluateRocketPaylines(grid, bet, paytable);
       const baseWin = roundRocketCurrency(
         winLines.reduce((sum, w) => sum + w.payout, 0),
       );
@@ -292,7 +304,7 @@ export class TripleRocketOutcomeProvider {
     if (directorTrigger === 'POP_SINGLE_PURPLE') {
       const grid = buildCleanFestivalGrid(this.rng);
       grid[2][1] = 'ROCKET_PURPLE';
-      const winLines = evaluateRocketPaylines(grid, bet);
+      const winLines = evaluateRocketPaylines(grid, bet, paytable);
       const baseWin = roundRocketCurrency(
         winLines.reduce((sum, w) => sum + w.payout, 0),
       );
@@ -304,6 +316,7 @@ export class TripleRocketOutcomeProvider {
         bet,
         roundId,
         this.rng,
+        { coinTable },
       );
       return {
         roundId,
@@ -324,7 +337,7 @@ export class TripleRocketOutcomeProvider {
       grid[0][1] = 'ROCKET_PURPLE';
       grid[2][1] = 'ROCKET_RED';
       grid[4][1] = 'ROCKET_GREEN';
-      const winLines = evaluateRocketPaylines(grid, bet);
+      const winLines = evaluateRocketPaylines(grid, bet, paytable);
       const baseWin = roundRocketCurrency(
         winLines.reduce((sum, w) => sum + w.payout, 0),
       );
@@ -338,6 +351,7 @@ export class TripleRocketOutcomeProvider {
         bet,
         roundId,
         this.rng,
+        { coinTable },
       );
       return {
         roundId,
@@ -359,7 +373,7 @@ export class TripleRocketOutcomeProvider {
       grid[2][1] = 'ROCKET_RED';
       grid[3][1] = 'WHEEL';
       grid[4][1] = 'WHEEL';
-      const winLines = evaluateRocketPaylines(grid, bet);
+      const winLines = evaluateRocketPaylines(grid, bet, paytable);
       const baseWin = roundRocketCurrency(
         winLines.reduce((sum, w) => sum + w.payout, 0),
       );
@@ -369,7 +383,7 @@ export class TripleRocketOutcomeProvider {
         bet,
         roundId,
         this.rng,
-        { initialPendingWheels: 1 },
+        { coinTable, initialPendingWheels: 1 },
       );
       return {
         roundId,
@@ -391,7 +405,7 @@ export class TripleRocketOutcomeProvider {
       grid[0][1] = 'ROCKET_PURPLE';
       grid[2][1] = 'ROCKET_RED';
       grid[4][1] = 'ROCKET_GREEN';
-      const winLines = evaluateRocketPaylines(grid, bet);
+      const winLines = evaluateRocketPaylines(grid, bet, paytable);
       const baseWin = roundRocketCurrency(
         winLines.reduce((sum, w) => sum + w.payout, 0),
       );
@@ -406,6 +420,7 @@ export class TripleRocketOutcomeProvider {
         roundId,
         this.rng,
         {
+          coinTable,
           initialCoinCount: 13,
           initialRespinsLeft: 2,
           directorMode: 'GRAND_15_OF_15',
@@ -425,8 +440,8 @@ export class TripleRocketOutcomeProvider {
     }
 
     // Standard RNG Base Spin (100% independent of balance or losses)
-    const grid = generateRocketBaseGrid(this.rng);
-    const winLines = evaluateRocketPaylines(grid, bet);
+    const grid = generateRocketBaseGrid(this.rng, this.rules?.weights);
+    const winLines = evaluateRocketPaylines(grid, bet, paytable);
     const baseWin = roundRocketCurrency(
       winLines.reduce((sum, w) => sum + w.payout, 0),
     );
@@ -446,6 +461,7 @@ export class TripleRocketOutcomeProvider {
         bet,
         roundId,
         this.rng,
+        { coinTable },
       );
     }
 
@@ -552,7 +568,7 @@ export class TripleRocketOutcomeProvider {
     state: HoldAndWinState,
     forceMode: HoldForceMode = 'NONE',
   ): HoldRespinStepResult {
-    return stepManualHoldRespin(state, this.rng, forceMode);
+    return stepManualHoldRespin(state, this.rng, forceMode, this.rules?.coinTable);
   }
 
   /** Convenience wrapper spinning the Grand Firework Wheel once manually. */

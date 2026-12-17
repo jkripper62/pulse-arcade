@@ -86,6 +86,8 @@ export interface RocketWinLine {
 }
 
 export interface HoldAndWinState {
+  /** Saved at entry so older rounds and purchased bonuses keep the default coin odds. */
+  readonly coinTableId?: string;
   active: boolean;
   activeRockets: RocketId[];
   maxRespins: 3 | 4;

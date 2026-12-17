@@ -7,16 +7,14 @@ import {
   type TripleRocketBaseOutcome,
 } from '../triple-rocket/math';
 import { RocketSession } from '../triple-rocket/RocketSession';
+import { NOVA_RULES } from './math';
 
 export type { Request } from '../triple-rocket/RocketSession';
 export const growthKey = 'pulse_nova_ascent_growth_v1';
 
-// Target 1.70× natural Hold & Win entries per base spin, including the pity ramp and wheel.
-export const NOVA_CRYSTAL_CHANCE = 0.016;
-
 export class NovaSession extends RocketSession {
   constructor(wallet: WalletProvider, rng?: RocketRngFn) {
-    super(wallet, 'nova-ascent', growthKey, 'pulse_nova_ascent_hold_v1', rng, NOVA_CRYSTAL_CHANCE);
+    super(wallet, 'nova-ascent', growthKey, 'pulse_nova_ascent_hold_v1', rng, NOVA_RULES);
   }
 
   // Director rehearsal: price a fixed board without advancing RNG, wallet or growth.
@@ -28,7 +26,7 @@ export class NovaSession extends RocketSession {
       ['J', 'K', 'Q'],
       ['A', 'FROG', 'A'],
     ];
-    const winLines = evaluateRocketPaylines(grid, bet);
+    const winLines = evaluateRocketPaylines(grid, bet, NOVA_RULES.paytable);
     return {
       roundId: 'nova-combo-preview',
       bet,

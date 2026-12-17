@@ -71,6 +71,7 @@ export {
 } from './rocketEngine';
 
 export {
+  BASE_HOLD_COIN_TABLE,
   HOLD_TOTAL_CELLS,
   MAX_SINGLE_COIN_MULT,
   HOLD_MATH_TUNING,
@@ -89,5 +90,6 @@ export {
   generateRocketBaseGrid,
   countWheelSymbols,
   evaluateRocketPaylines,
+  type RocketBaseRules,
   TripleRocketOutcomeProvider,
 } from './rngEngine';

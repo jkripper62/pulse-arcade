@@ -41,7 +41,7 @@ description: PULSE ARCADE workspace architecture, Windows CLI, audio, visual, an
 ## NOVA ASCENT · crystal charge
 
 - For `/play/nova-ascent`, keep the Three.js + React Three Fiber fleet in `src/games/nova-ascent/`. Each ship has no flame at level 1 (0–1 matching crystals), increasing thrust at levels 2–9 and one burst on reaching level 10. Sustain full thrust at 10+. Preserve the three wing forms and exact per-bet counts in Info. Keep both engine previews independent of credits and saves.
-- Only NOVA ASCENT uses `NOVA_CRYSTAL_CHANCE` (1.60% initially per matching crystal) for about 70% more natural Manual Hold & Win entries per base spin. Keep shared trigger defaults and payouts unchanged. MAX does not guarantee entry.
+- Only NOVA ASCENT uses `NOVA_RULES` in `src/games/nova-ascent/math.ts`. Regular spins start at 2.20% per matching crystal. Use the same reels, paytable and bonus coin weights for calibration as for play. Preserve the original Buy Pass odds, saved bonus rules and other titles’ defaults. MAX does not guarantee entry.
 - Follow the NOVA ASCENT section in `.agents/skills/web-slot-craft/SKILL.md` for animation and QA. Verify the running browser loaded the approved game bundle before handing over a preview or reporting a deployment. Protect unfinished rounds when refreshing stale tabs.
 
 ## Visual Quality, Provenance & Release

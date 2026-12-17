@@ -7,6 +7,7 @@ import {
   classifyRocketWinTier,
   BET_LEVELS,
   type RocketRngFn,
+  type RocketBaseRules,
   type RocketBuyPassTier,
   type RocketDirectorTrigger,
   type HoldAndWinState,
@@ -49,13 +50,16 @@ export class RocketSession {
     growthKey: string,
     pendingKey: string,
     rng?: RocketRngFn,
-    baseTriggerProb?: number,
+    private readonly rules?: RocketBaseRules,
   ) {
     this.pendingKey = pendingKey;
-    this.growth = new PerceivedGrowthRocketStore({ storageKey: growthKey, baseTriggerProb });
+    this.growth = new PerceivedGrowthRocketStore({
+      storageKey: growthKey,
+      baseTriggerProb: rules?.baseTriggerProb,
+    });
     this.round = resume(pendingKey);
     this.saved = !!this.round;
-    this.provider = new TripleRocketOutcomeProvider(rng);
+    this.provider = new TripleRocketOutcomeProvider(rng, rules);
   }
 
   get hold() {
@@ -125,14 +129,19 @@ export class RocketSession {
       if (this.round || !BET_LEVELS.some((v) => v === bet) || (request.buy && request.cue))
         throw Error('Invalid round');
       const cost = request.buy ? getBuyPassCost(bet, request.buy) : bet;
-      this.preview = request.cue ? new TripleRocketOutcomeProvider() : undefined;
+      this.preview = request.cue ? new TripleRocketOutcomeProvider(undefined, this.rules) : undefined;
       if (!this.preview)
         await this.wallet.debit(cost, { gameId: this.gameId, bet: cost, reason: request.buy ?? 'spin' });
       const outcome = request.buy
         ? this.provider.buyPass(bet, request.buy, this.growth)
         : (this.preview ?? this.provider).spinBase(
             bet,
-            this.preview ? new PerceivedGrowthRocketStore({ persist: false }) : this.growth,
+            this.preview
+              ? new PerceivedGrowthRocketStore({
+                  persist: false,
+                  baseTriggerProb: this.rules?.baseTriggerProb,
+                })
+              : this.growth,
             request.cue,
           );
       const { roundId, baseWin, holdAndWinInit } = outcome;

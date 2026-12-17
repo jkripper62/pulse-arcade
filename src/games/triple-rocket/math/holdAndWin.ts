@@ -24,11 +24,16 @@ interface WeightedCoinSpec {
   readonly weight: number;
 }
 
+export interface HoldCoinTable {
+  readonly id: string;
+  readonly entries: readonly WeightedCoinSpec[];
+}
+
 /**
  * Calibrated base Hold & Win coin value distribution (multiples of base bet).
  * Average cash/jackpot coin value ~5.92x Bet with tightly controlled Major tail variance.
  */
-const BASE_HOLD_COIN_TABLE: readonly WeightedCoinSpec[] = [
+export const BASE_HOLD_COIN_TABLE: readonly WeightedCoinSpec[] = [
   { kind: 'cash', mult: 1, weight: 45 },
   { kind: 'cash', mult: 1.5, weight: 90 },
   { kind: 'cash', mult: 2, weight: 135 },
@@ -70,20 +75,15 @@ function roundMult(val: number): number {
   return Math.round((val + Number.EPSILON) * 100) / 100;
 }
 
-function drawWeightedCoin(rng: RocketRngFn): { kind: HoldCoinKind; mult: number } {
+function drawWeightedCoin(rng: RocketRngFn, entries = BASE_HOLD_COIN_TABLE): Pick<WeightedCoinSpec, 'kind' | 'mult'> {
   let total = 0;
-  for (let i = 0; i < BASE_HOLD_COIN_TABLE.length; i++) {
-    total += BASE_HOLD_COIN_TABLE[i].weight;
+  for (let i = 0; i < entries.length; i++) {
+    total += entries[i].weight;
   }
   let roll = rng() * total;
-  for (let i = 0; i < BASE_HOLD_COIN_TABLE.length; i++) {
-    roll -= BASE_HOLD_COIN_TABLE[i].weight;
-    if (roll < 0) {
-      return {
-        kind: BASE_HOLD_COIN_TABLE[i].kind,
-        mult: BASE_HOLD_COIN_TABLE[i].mult,
-      };
-    }
+  for (let i = 0; i < entries.length; i++) {
+    roll -= entries[i].weight;
+    if (roll < 0) return entries[i];
   }
   return { kind: 'cash', mult: 2 };
 }
@@ -140,6 +140,7 @@ function listEmptyCoords(
 }
 
 export interface CreateHoldSessionOptions {
+  readonly coinTable?: HoldCoinTable;
   /** Override exact number of seeded initial locked coins (default 3–5, or 6 for TRIPLE POP!). */
   readonly initialCoinCount?: number;
   /** Override initial respinsLeft (used by Director GRAND_15_OF_15 preset). */
@@ -204,7 +205,7 @@ export function createHoldAndWinSession(
 
   for (let i = 0; i < seedCount; i++) {
     const { col, row } = allCoords[i];
-    const drawn = drawWeightedCoin(rng);
+    const drawn = drawWeightedCoin(rng, options.coinTable?.entries);
     const kind: HoldCoinKind =
       options.directorMode === 'GRAND_15_OF_15' && drawn.kind === 'major'
         ? 'mini'
@@ -235,6 +236,7 @@ export function createHoldAndWinSession(
   });
 
   return {
+    ...(options.coinTable && { coinTableId: options.coinTable.id }),
     active: true,
     activeRockets: uniqueRockets,
     maxRespins,
@@ -273,7 +275,11 @@ export function stepManualHoldRespin(
   state: HoldAndWinState,
   rng: RocketRngFn,
   forceMode: HoldForceMode = 'NONE',
+  coinTable?: HoldCoinTable,
 ): HoldRespinStepResult {
+  if (state.coinTableId && state.coinTableId !== coinTable?.id) {
+    throw new Error('Missing coin table for the saved bonus');
+  }
   const nextCells = cloneCells(state.cells);
   const hasPurple = state.activeRockets.includes('purple');
   const hasGreen = state.activeRockets.includes('green');
@@ -545,7 +551,7 @@ export function stepManualHoldRespin(
         pendingWheelSpins += 1;
         triggeredWheel = true;
       } else {
-        const drawn = drawWeightedCoin(rng);
+        const drawn = drawWeightedCoin(rng, state.coinTableId ? coinTable?.entries : undefined);
         cell = {
           col,
           row,

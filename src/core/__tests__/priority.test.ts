@@ -121,7 +121,7 @@ describe('sortCatalogByMode', () => {
     const sorted = sortCatalogByMode(GAME_CATALOG, 'rtp', DEFAULT_PRIORITY_ORDER);
     const ids = sorted.map((g) => g.id);
 
-    expect(ids[0]).toBe('nova-ascent'); // ≈146% demo
+    expect(ids[0]).toBe('nova-ascent'); // Highest demo RTP
     expect(ids[1]).toBe('cyber-koi'); // 96.8%
     expect(ids.slice(2, 4)).toEqual(['aetherland', 'dragon-bass']); // 96.7%
     expect(ids[4]).toBe('solaris-relic'); // 96.6%

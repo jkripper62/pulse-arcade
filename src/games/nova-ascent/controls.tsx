@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   GRAND_WHEEL_WEDGES,
-  ROCKET_PAYTABLE_INFO,
+  ROCKET_ALL_SYMBOLS,
   getBuyPassCost,
   type GrandWheelSpinResult,
   type RocketBuyPassTier,
@@ -12,11 +12,15 @@ import {
 import { wheelAngle, bonusBeat } from '../triple-rocket/presentation';
 import { reduceMotion, now, wheelState, fmt, type Director } from './director';
 import type { NovaSound } from './sound';
-import { NOVA_CRYSTAL_CHANCE, type NovaSession } from './session';
+import type { NovaSession } from './session';
+import { NOVA_CRYSTAL_CHANCE, NOVA_RULES } from './math';
 import { FlightTitle } from './WinShow';
 import './blastRewards.css';
 
 const chance = (100 * NOVA_CRYSTAL_CHANCE).toFixed(2) + '%';
+const payRows = ROCKET_ALL_SYMBOLS.map((id) => ({ id, payouts: NOVA_RULES.paytable[id] })).filter(
+  ({ payouts }) => payouts[3] > 0,
+);
 
 export type Panel = 'rules' | 'buy' | 'auto' | 'director' | 'funds';
 export function Plaque({
@@ -104,8 +108,8 @@ export function BuyPass({
     <div className="na-buy">
       <p>
         {th
-          ? 'ซื้อตั๋วเพื่อเข้า Hold & Win ทันที ระดับพลังที่สะสมไว้จะคงเดิม'
-          : 'Enter Hold & Win now. Your saved ship stages stay the same.'}
+          ? 'ซื้อตั๋วเพื่อเข้า Hold & Win ทันที พลังที่สะสมไว้คงเดิม เหรียญเครดิตมูลค่าสูงมีโอกาสออกมากกว่าในโบนัสจากการหมุนปกติ'
+          : 'Enter Hold & Win now and keep your saved ship stages. High-value cash coins are more common here than in bonuses from regular spins.'}
       </p>
       {(['SINGLE_ROCKET', 'TRIPLE_POP'] as const).map((tier, i) => (
         <section key={tier}>
@@ -138,7 +142,7 @@ export function Rules({ th, growth }: { th: boolean; growth: Record<RocketId, Ro
           </tr>
         </thead>
         <tbody>
-          {ROCKET_PAYTABLE_INFO.filter((e) => e.payouts[3] > 0).map(({ id, payouts }) => (
+          {payRows.map(({ id, payouts }) => (
             <tr key={id}>
               <td>
                 <SymbolName id={id} th={th} />
@@ -150,6 +154,11 @@ export function Rules({ th, growth }: { th: boolean; growth: Record<RocketId, Ro
           ))}
         </tbody>
       </table>
+      <p>
+        {th
+          ? 'เลขคอมโบคือจำนวนเส้นที่ชนะ ยอดที่แสดงเป็นรางวัลรวมก่อนหักเดิมพัน'
+          : 'The combo count shows how many lines paid. The amount is their total before subtracting the bet.'}
+      </p>
       <h3>TRIPLE LAUNCH</h3>
       <p>{th ? 'ผลึกที่บันทึกไว้สำหรับเดิมพันนี้' : 'Crystals saved at this bet'}</p>
       <div className="na-key">
@@ -185,8 +194,8 @@ export function Rules({ th, growth }: { th: boolean; growth: Record<RocketId, Ro
       </p>
       <p>
         {th
-          ? 'เครดิตทดลอง · ความผันผวนสูง · จากการจำลองเบสเกม 12 ล้านรอบ รวมรีสปินและวงล้อ เข้าโบนัสเฉลี่ย 1 ใน 68 รอบ อัตราจ่ายคืน (RTP) ประมาณ 146% ผลแต่ละครั้งอาจต่างกัน'
-          : 'Demo credits · High volatility · A simulation of 12 million base spins including respins and wheels averaged one bonus per 68 spins and approximately 146% RTP. Individual results vary.'}
+          ? 'เครดิตทดลอง · ความผันผวนสูง · จำลองการหมุนปกติ 6 ล้านรอบ รวมรีสปินและวงล้อ ไม่รวมการซื้อโบนัส เข้าโบนัสเฉลี่ย 1 ใน 54 รอบ อัตราจ่ายคืน (RTP) ประมาณ 147% ผลแต่ละครั้งอาจต่างกัน'
+          : 'Demo credits · High volatility · In 6 million simulated base spins including respins and wheels, bonuses averaged once every 54 spins and RTP was about 147%. Excludes Buy Pass. Individual results vary.'}
       </p>
     </div>
   );

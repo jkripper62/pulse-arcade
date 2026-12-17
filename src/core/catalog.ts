@@ -443,7 +443,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     maxMultiplier: '5,000× GRAND',
     volatility: 'High',
     volatilityTh: 'สูง',
-    rtp: '≈146% (Demo)',
+    rtp: '≈147% (Demo)',
     accentColor: '#ffbc21',
     thumbnail: '/assets/thumbnails/nova-ascent.jpg',
     routePath: '/play/nova-ascent',
