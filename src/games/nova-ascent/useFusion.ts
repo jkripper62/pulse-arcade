@@ -185,7 +185,8 @@ export function useFusion(p: Props) {
           if (((!green && !purple) || newlyFull) && !interrupted()) {
             show('impact');
             if (newlyFull) sound.boardGrand();
-            await wait(still ? 120 : BONUS_TIME * (quick ? (newlyFull ? 480 : 300) : newlyFull ? 1100 : 650));
+            const impactMs = fast.current ? (newlyFull ? 480 : 300) : newlyFull ? 1100 : 650;
+            await wait(still ? 120 : BONUS_TIME * impactMs);
           }
         }
         if (gone.current) return;

@@ -6,6 +6,21 @@ import {
   type RocketGrid,
 } from '../triple-rocket/math';
 import { Director, engineCharge } from './director';
+import { BONUS_STRETCH } from './fusionTiming';
+
+describe('To The Moon reward effects', () => {
+  it('stretches the Fusion finale and restores the original clock for other wins', () => {
+    const dir = new Director();
+    dir.win('total', true, BONUS_STRETCH);
+    expect(dir.stormAge(dir.storm + 1.2)).toBeCloseTo(1);
+    dir.dismiss();
+    expect(dir.awardStretch).toBe(1);
+    for (const award of ['big', 'grand', 'total'] as const) {
+      dir.win(award, true);
+      expect(dir.stormAge(dir.storm + 1.2)).toBeCloseTo(1.2);
+    }
+  });
+});
 
 describe('NOVA ASCENT engine charge', () => {
   it('stays cold through level 1 and reaches maximum at 10, regardless of pity', () => {

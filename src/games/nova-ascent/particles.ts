@@ -356,7 +356,7 @@ export function makeSparks(atlas: T.Texture) {
           );
         }
       }
-      const et = t - dir.storm;
+      const et = dir.stormAge(t);
       if (et >= 0 && et < 7)
         for (let i = 0; i < 580; i++) {
           const b = i % 7;

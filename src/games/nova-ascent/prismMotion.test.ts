@@ -1,4 +1,4 @@
-import { introMs, respinMs } from './fusionTiming';
+import { BONUS_TIME, introMs, respinMs } from './fusionTiming';
 import { Euler, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { FusionBoard, FusionFrame } from './fusion';
@@ -53,6 +53,26 @@ it('starts both Turbo flights on the first visible frame even after a slow board
   }
 });
 
+describe('To The Moon bonus timing', () => {
+  it('extends the previous release by 20% in normal and Turbo play', () => {
+    expect(BONUS_TIME).toBe(1.5);
+    expect(introMs(false)).toBe(4800);
+    expect(introMs(true)).toBe(2475);
+    expect(respinMs(false)).toBe(1020);
+    expect(respinMs(true)).toBe(390);
+  });
+
+  it.each([false, true])('paces every contact and return once (turbo %s)', (turbo) => {
+    const echo = echoPass(saved(), turbo, 0)!;
+    const prism = prismPass(saved(), turbo, 0)!;
+    const speed = turbo ? 0.52 : 1;
+    [1140, 1680, 2220].forEach((at, i) => expect(echo.hits[i].at).toBeCloseTo(at * speed));
+    [1560, 2167.5, 2775].forEach((at, i) => expect(prism.hits[i].at).toBeCloseTo(at * speed));
+    expect(echo.duration).toBeCloseTo(3135 * speed);
+    expect(prism.duration).toBeCloseTo(3975 * speed);
+  });
+});
+
 describe('PRISM flight', () => {
   it('skips a frame with only new locks', () => {
     expect(prismPass([board(), board()], false, 0)).toBeUndefined();
@@ -97,13 +117,6 @@ describe('PRISM flight', () => {
   it('shortens the entire clock in Turbo, including the return after the last hit', () => {
     const normal = flight(false).pass;
     const turbo = flight(true).pass;
-    expect(normal.rate).toBe(1.25);
-    expect(normal.hits[0].at).toBe(1300);
-    expect(echoPass(saved(), false, 0)!.hits[0].at).toBe(950);
-    expect(introMs(false)).toBe(4000);
-    expect(introMs(true)).toBe(2062.5);
-    expect(respinMs(false)).toBe(850);
-    expect(respinMs(true)).toBe(325);
     expect(turbo.rate / normal.rate).toBeCloseTo(0.52);
     expect(turbo.start).toBe(normal.start);
     expect(turbo.rate).toBeGreaterThan(0);

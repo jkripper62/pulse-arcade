@@ -71,6 +71,7 @@ export class Director {
   wheel?: ReturnType<typeof wheelState>;
   award?: Award;
   awardStart = -100;
+  awardStretch = 1;
   pulse = -100;
   storm = -100;
   trails: Trail[] = [];
@@ -114,13 +115,18 @@ export class Director {
       charge(i, belowMax && this.thrust[i] === 1);
     }
   }
-  win(award: Award, loud: boolean) {
+  stormAge(t: number) {
+    return (t - this.storm) / this.awardStretch;
+  }
+  win(award: Award, loud: boolean, stretch = 1) {
     this.award = award;
+    this.awardStretch = stretch;
     this.awardStart = now();
     if (loud) this.storm = this.pulse = this.awardStart;
   }
   dismiss() {
     this.award = undefined;
+    this.awardStretch = 1;
     this.storm = this.pulse = -100;
   }
 }

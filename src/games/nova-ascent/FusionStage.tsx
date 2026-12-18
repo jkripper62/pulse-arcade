@@ -174,7 +174,8 @@ export function FusionStage({ round, index, phase, collected, th, turbo, skip, d
       data-turbo={turbo}
       style={
         {
-          '--nf-fx': flybyRate(turbo),
+          // Turbo can change mid-flight. Finish the current hits on the ship's audio clock.
+          '--nf-fx': pass?.rate ?? flybyRate(turbo),
           '--nf-intro-rate': introMs(turbo) / 3200,
           '--ni-duration': introMs(turbo) + 'ms',
           '--nf-speed': respinMs(turbo) + 'ms',

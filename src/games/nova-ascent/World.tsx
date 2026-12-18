@@ -80,7 +80,8 @@ function assemble(
     const arc = smooth(0.18, 0.54, p) * (1 - smooth(0.63, 0.97, p));
     const orbit = smooth(0.47, 0.68, p),
       horizon = still ? 0 : smooth(0.1, 0.4, p) * (1 - smooth(0.4, 0.62, p));
-    const recoil = still ? 0 : Math.exp(-9 * Math.max(0, t - dir.pulse));
+    const pulseAge = (t - dir.pulse) / dir.awardStretch;
+    const recoil = still ? 0 : Math.exp(-9 * Math.max(0, pulseAge));
     const grand = peak ? (still ? 1 : smooth(0, 0.53, t - dir.awardStart)) : 0;
     const transit = flight !== undefined;
     const inBonus = dir.active.length > 0 && !transit;
@@ -113,7 +114,7 @@ function assemble(
               ? 0.45
               : 0;
     u.eclipse.value.set(arc * 0.1, disc ? 0.065 : peak ? 0.329 : transit ? 0.28 : 0.23);
-    u.impact.value = still ? 3 : (t - dir.pulse) * 1.6;
+    u.impact.value = still ? 3 : pulseAge * 1.6;
     board.update(t);
     ignition.mesh.visible = !transit && !finale && !disc;
     ignition.update(time, dt, cab, dir.spinning, dir.pressed, still);
@@ -238,7 +239,7 @@ function assemble(
       p,
       still,
     );
-    rain.update(still ? 100 : t - dir.storm, cab, peak);
+    rain.update(still ? 100 : dir.stormAge(t), cab, peak);
     if (dt > 0 && dt < 0.24) average = average * 0.92 + dt * 0.08;
     if (++samples > 85 && t - lastChange > 3 && !transit && !disc && !dir.spinning) {
       const dpr = renderer.getPixelRatio();

@@ -909,7 +909,7 @@
   -webkit-text-stroke: 0.01em #f5c866;
 }
 .na-win.is-settled .na-number {
-  animation: na-lock 0.46s ease-out both;
+  animation: na-lock calc(0.46s * var(--na-finale-time, 1)) ease-out both;
 }
 .na-grand-box {
   pointer-events: none;
@@ -954,7 +954,7 @@
   color: white;
   font: italic 900 min(4.4cqw, 2.35dvh)/1.14 var(--na-display);
   text-shadow: 0 0.12em #041448;
-  animation: na-launch 480ms ease both;
+  animation: na-launch calc(480ms * var(--na-finale-time, 1)) ease both;
 }
 .na-board-receipt > span {
   justify-self: center;

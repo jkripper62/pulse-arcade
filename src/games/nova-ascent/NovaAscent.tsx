@@ -1,4 +1,4 @@
-import { BONUS_TIME } from './fusionTiming';
+import { BONUS_STRETCH, BONUS_TIME } from './fusionTiming';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameModuleProps } from '../../core/contracts';
 import { InsufficientFundsError } from '../../core/wallet';
@@ -210,13 +210,9 @@ export default function NovaAscent({
     const cues = prizeCues(music, value, bet);
     setCombo(0);
     setAward(label);
-    dir.win(label, cues.major);
-    sound.celebrate(
-      music,
-      value,
-      bet,
-      isFusion && label === 'total' ? cues.duration * BONUS_TIME : undefined,
-    );
+    const summary = isFusion && label === 'total';
+    dir.win(label, cues.major, summary ? BONUS_STRETCH : 1);
+    sound.celebrate(music, value, bet, summary ? cues.duration * BONUS_TIME : undefined);
     if (cues.major && !reduceMotion()) triggerHaptic(music === 'grand' ? 'euphoria' : 'big');
   }
   const stop = () => {
@@ -611,6 +607,7 @@ export default function NovaAscent({
       style={
         {
           '--na-bonus-time': isFusion && (stage || launching || award === 'total') ? BONUS_TIME : 1,
+          '--na-finale-time': dir.awardStretch,
         } as React.CSSProperties
       }
       className={
