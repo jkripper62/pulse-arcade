@@ -6,7 +6,7 @@ description: >-
   user's required NOVA ASCENT Galaxy Blast linework to concepts, characters,
   environments, symbols, HUD, effects and animation. Includes สร้างเกมใหม่,
   ออกแบบกราฟิกเกม, ปรับลายเส้น, แบบ B and คอมโบเด้งกลางจอ. Includes the
-  NOVA ASCENT demo rate reference for new slot games. Skip unrelated code-only work.
+  NOVA ASCENT Fusion V3 bonus, ECHO and PRISM flyovers, จรวดบินโฉบ and ฉากเข้าโบนัส.
 ---
 
 # Galaxy Blast · art direction for every game
@@ -35,7 +35,11 @@ For example, an underwater game can use a round turquoise submarine, a blue glas
 
 ## Combo wins in future games
 
-For games with paid lines, follow the [centered combo and demo rate guide](references/nova-rates-combo.md) from 71e58cb. Keep the spring motion and legible gold total across themes. Match the ornaments to the new game. Use NOVA’s observed rates as comparison points and simulate the new game independently.
+Use the [Classic combo guide](references/nova-rates-combo.md) for the bouncing count and legible gold total. Historical rates belong to Classic.
+
+## Fusion V3 bonus motion for future games
+
+Read the [production playbook](references/nova-fusion-v3.md) and watch the [10-second motion reference](references/nova-flyovers.mp4) when planning a bonus, character flyover or NOVA-style game. Use the approved fleet entrance, winged medal, sequential ECHO counter refills and PRISM coin strikes. Fly a large articulated actor all the way to its target. Coordinate the value change, star burst and sound at contact. Start the clock on the first rendered frame, including Turbo. Keep each game's own rules and identity unless NOVA mechanics are requested.
 
 ## NOVA ASCENT and its specific layout
 
@@ -43,7 +47,7 @@ The final centered green SPIN supersedes the earlier right-hand mockup. For new 
 
 | Region | Landmarks on the approved portrait screen |
 | --- | --- |
-| Top 12% | Back and language on the left, history and sound on the right. Center a winged red GRAND between blue MINI/MINOR and SUPER/MAJOR plaques. Keep wings clear of six-digit values. |
+| Top 12% | Back and language on the left, history and sound on the right. Center a winged red GRAND between MINI/MINOR and MAJOR plaques. The older SUPER plaque in the art reference is Classic-only. Keep wings clear of six-digit values. |
 | Sky and fleet, roughly 12–46% | Place the logo over an orange ringed planet, sun rays, puffy clouds and a canyon. Float three front-facing rockets above separate pads. From left to right use purple PRISM, red VORTEX and green ECHO. Keep the blue canopies, white racing stripes, gold turbines, wings and color-matched nameplates visible. Give the rising center ship extra clearance under the logo. |
 | Reels, roughly 46–80% | Show every cell of the 5×3 ivory grid, with narrow blue dividers and a chamfered gold frame. Let the polished crown, compass, ringed ruby, hourglass, crystals, bold letters and eclipse WILD nearly fill their cells. |
 | Lower 20% | Put the slim Director, Turbo and Info row above credit, bet and win. Use one row of **BUY · − · SPIN · + · AUTO**. Give SPIN the middle third, a raised green face and gold rim. Align its hit area at the exact center. STOP occupies the same place during play. |
@@ -55,10 +59,10 @@ On wide displays, center one cabinet and extend only the landscape. NOVA caps th
 - **Charge.** A crystal follows a curved path into its ship. Give the hull a short spring recoil and spin the turbine faster. At LV 1 (0–1 crystals) the nozzle stays dark. LV 2–9 lift the hull, lengthen and widen the jet, with a short orange-gold flame at LV 5. At 10 MAX, burst once into a bright white core with colored spikes and reflected light on the pad. Sustain full power between spins. The 1 / 5 / 10 lineup in the reference is a comparison, never a fixed starting state.
 - **[Combo](references/combo.png).** Bounce the count at screen center, then the gold running total. Sync every beat with the winning path, symbols and audio. Let the stars flare and fade without blocking taps. The count is the number of winning lines. Show the actual award once.
 - **[Launch](references/launch.png).** Push soft clouds sideways from the pads. Follow the ships upward as the jets taper. Scatter plump gold stars, little lightning bolts and blue glints around the action. Favor short rising chimes and a springy accent over heavy explosions.
-- **[Wheel](references/wheel.png) and [GRAND](references/grand.png).** Darken the sky for contrast. Use gold stars, saturated wheel wedges, bright rays and a clear pointer. On a win, give the beveled gold title and counting amount room above the coin grid. Keep the total legible through the coin shower.
+- **[GRAND](references/grand.png).** Use gold stars and bright rays. Reserve the [Wheel](references/wheel.png) for legacy recovery. On a win, give the beveled gold title and counting amount room above the coin grid. Keep the total legible through the coin shower.
 
 ### Implement and compare
 
 NOVA uses Three.js and React Three Fiber. In `src/games/nova-ascent/`, start with `World.tsx`, `ships.ts` and `sky.ts` for staging, `particles.ts` and `comic.ts` for jets and accents, `reelArt.ts` and `reels.ts` for symbols, and `nova.css` plus `ignition.ts` for the console. Look in `public/assets/nova-ascent/` for the original layers. Resolve these paths from the checkout containing the game.
 
-Compare the running game at 390×844 and 1440×900 in Thai and English. In an isolated demo, use `DIRECTOR → Engines · 1 / 5 / 10`, `Shift+F`, `Combo · 4 Lines`, `Triple Launch`, `Eclipse Wheel` and `Grand · 15/15` as relevant. Check wing clearance, readable totals, centered SPIN and distinct static levels under reduced motion. Preserve per-bet counts, actual results, trigger odds, payouts and manual Hold & Win. MAX represents stored energy and never promises the next bonus.
+Compare the running game at 390×844 and 1440×900 in Thai and English. Use Shift+F for engine previews. In development, rehearse Triple Launch and Triple GRAND via Shift+D. Verify the production build exposes only visual engine previews. Check wing clearance, readable totals, centered SPIN and distinct static levels under reduced motion. Preserve per-bet counts, actual results, trigger odds, payouts and manual Hold & Win. MAX represents stored energy and never promises the next bonus.

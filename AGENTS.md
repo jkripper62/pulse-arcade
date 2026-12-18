@@ -40,13 +40,15 @@ description: PULSE ARCADE workspace architecture, Windows CLI, audio, visual, an
 
 ## New demo slots · NOVA ASCENT reference
 
-- For new games with paid lines, use the [NOVA rates and combo guide](.agents/skills/galaxy-blast-art/references/nova-rates-combo.md) from `71e58cb` as a starting point. Six million regular demo spins returned credits on 40.92%, exceeded the bet on 18.75%, paid 2+ lines on 22.30% and 4+ on 5.6247%. Hold & Win averaged 1 in 54 spins and total demo RTP was 147.22%. Validate each game's own math separately.
+- For future bonus slots, read the [Fusion V3 playbook and motion clip](.agents/skills/galaxy-blast-art/references/nova-fusion-v3.md) from Production `8eab7ad`. Adapt the actors and ornaments to the new theme. Keep the visible sequence of launch, flight, contact, value change and sound. Copy NOVA mechanics only when the brief calls for them.
+- Use the [Classic centered combo guide](.agents/skills/galaxy-blast-art/references/nova-rates-combo.md) for paid-line presentation. Its 147.22% sample belongs to Classic. Fusion V3 has no measured RTP. Keep the simulator paused until requested.
 - Show a [centered bouncing combo](.agents/skills/galaxy-blast-art/references/combo.png) on each paid beat. Lead with the line count, follow with the cumulative gold payout, and sync the symbols, beam and sound. Keep taps available. Skip and reduced motion reveal the same final total. Adapt the artwork to each game and preserve the actual award.
 
-## NOVA ASCENT · crystal charge
+## NOVA ASCENT · Fusion V3 and crystal charge
 
 - For `/play/nova-ascent`, keep the Three.js + React Three Fiber fleet in `src/games/nova-ascent/`. Each ship has no flame at level 1 (0–1 matching crystals), increasing thrust at levels 2–9 and one burst on reaching level 10. Sustain full thrust at 10+. Preserve the three wing forms and exact per-bet counts in Info. Keep both engine previews independent of credits and saves.
-- Only NOVA ASCENT uses `NOVA_RULES` in `src/games/nova-ascent/math.ts`. Regular spins start at 2.20% per matching crystal. Use the same reels, paytable and bonus coin weights for calibration as for play. Preserve the original Buy Pass odds, saved bonus rules and other titles’ defaults. MAX does not guarantee entry.
+- For new NOVA rounds follow `fusion.ts` and `fusionSession.ts`. Roll independently per crystal from 1% to 3% at 10+, resetting only launched colors. Preserve pending Classic and V2 sessions. VORTEX opens 1–3 boards. Manual Hold & Win starts with 3 respins, 4 with ECHO. New locks refill only that board. Each full board awards GRAND once. Exclude WHEEL and SUPER.
+- Open with the active fleet, winged medal and actual board count. Fly the large green ECHO to each live respin digit at entry and refill, then purple PRISM to each boosted coin. Reveal ×2/×3/×4 and the amount on nose contact. Use articulated ships, curved banks, jets and stars. Start timing on the first rendered frame. Preserve awards through Turbo, skip, reduced motion and reload.
 - Follow the NOVA ASCENT section in `.agents/skills/web-slot-craft/SKILL.md` for animation and QA. Verify the running browser loaded the approved game bundle before handing over a preview or reporting a deployment. Protect unfinished rounds when refreshing stale tabs.
 
 ## Visual Quality, Provenance & Release
