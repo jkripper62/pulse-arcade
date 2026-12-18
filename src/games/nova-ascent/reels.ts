@@ -1,6 +1,7 @@
 import { Group, type Texture, type Vector4 } from 'three';
 import {
   ROCKET_ALL_SYMBOLS,
+  isRocketTokenSymbol,
   type RocketGrid,
   type RocketFlyEvent,
   type RocketWinLine,
@@ -26,6 +27,7 @@ interface HoldOptions {
 const now = () => performance.now() / 1000;
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const index = (c: number, r: number) => c * 3 + r;
+const fusionStrip = ROCKET_ALL_SYMBOLS.filter((symbol) => symbol !== 'WHEEL');
 
 // HUD, sound and the moving spotlight share the same four-beat maximum.
 // A crowded fourth beat lights the remaining paid cells together. Idle review
@@ -79,6 +81,8 @@ export class NovaReels {
   private readonly batches;
   private readonly reduce = matchMedia('(prefers-reduced-motion: reduce)');
   private grid: RocketGrid;
+  private queuedValues: number[] | null = null;
+  private values: number[] | null = null;
   private hold?: HoldAndWinState;
   private spin?: BaseSpin;
   private respin?: Respin;
@@ -103,10 +107,30 @@ export class NovaReels {
     this.update(now());
   }
 
+  // Staging values cannot change the visible outcome of the previous spin.
+  // [] selects Fusion without adding fictitious values to the idle board.
+  setFusionValues(values: number[] | null) {
+    this.queuedValues = values?.slice() ?? null;
+  }
+
+  restoreFusionGrid(grid: RocketGrid, values: number[]) {
+    this.skipCurrentSpin();
+    this.exitHoldMode(grid);
+    this.setFusionValues(values);
+    this.applyValues();
+  }
+
+  private applyValues() {
+    this.values = this.queuedValues;
+    this.queuedValues = this.values ? [] : null;
+    if (this.values?.some((amount) => amount > 0)) this.labels.setCrystals(this.values);
+  }
+
   spinBaseGrid(grid: RocketGrid, options: SpinOptions = {}): Promise<void> {
     if (this.dead) return Promise.resolve();
     this.skipCurrentSpin();
     this.exitHoldMode();
+    this.applyValues();
     const still = this.reduce.matches;
     const fast = options.turbo;
     const tick = 60 / 128 / (fast ? 8 : 4);
@@ -164,6 +188,7 @@ export class NovaReels {
 
   enterHoldMode(state: HoldAndWinState) {
     this.clearHighlights();
+    this.values = null;
     for (const aura of this.auras) aura.set(0, 0, 0, 0);
     this.hold = state;
     this.labels.set(state);
@@ -279,6 +304,8 @@ export class NovaReels {
 
   private drawBase(time: number, skip: boolean) {
     const spin = this.spin;
+    const fusion = spin ? this.values !== null : this.queuedValues !== null;
+    const symbols = fusion ? fusionStrip : ROCKET_ALL_SYMBOLS;
     const still = this.reduce.matches;
     const t = spin ? Math.max(0, time - spin.start) : 0;
     const last = spin?.tracks[4].stop ?? 0;
@@ -314,13 +341,19 @@ export class NovaReels {
         // Three exposed cells, and a fourth crossing the aperture during travel.
         const strip = whole - row;
         const fromEnd = (track?.steps ?? 0) - strip;
-        const id =
+        const symbol =
           strip <= 0
             ? this.grid[c][-strip]
             : spin && fromEnd < 3
               ? spin.target[c][fromEnd]
-              : ROCKET_ALL_SYMBOLS[(strip * 7 + c * 3) % ROCKET_ALL_SYMBOLS.length];
+              : symbols[(strip * 7 + c * 3) % symbols.length];
+        // A completed legacy spin can remain in the outgoing strip when a
+        // migrated save returns to the new game. Do not alter the saved grid.
+        const id = fusion && strip <= 0 && symbol === 'WHEEL' ? 'FROG' : symbol;
         const i = index(c, row);
+        // The same token may be sliding out and in on the same reel. Only
+        // the stopped target may use the new spin's row-major value.
+        const priced = (!track || track.landed) && isRocketTokenSymbol(id) && !!this.values?.[row * 5 + c];
         const mark = row < 0 ? 0 : this.marked[i];
         const paid = mark === 4;
         const focus = paid && (still || this.spotlight[i]) ? this.trace.y * sweep : 0;
@@ -345,7 +378,7 @@ export class NovaReels {
           zoom,
           dim * (1 + 0.25 * pulse),
           blur,
-          id === 'WHEEL' ? -2 : -1,
+          priced ? 15 + i : id === 'WHEEL' ? -2 : -1,
           flash + 0.54 * hit,
           kick,
           0.088 * hit * (i % 2 === 0 ? -1 : 1),

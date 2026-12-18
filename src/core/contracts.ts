@@ -27,7 +27,11 @@ export interface WalletTransaction {
 
 export interface SpinHistoryEntry {
   /** NOVA demo credits, with only the increment attributed to PRISM. */
-  nova?: { base: number; purple: number; red: number; green: number; hold: number; spins: number };
+  nova?: {
+    base: number; purple: number; red: number; green: number; hold: number; spins: number;
+    /** Final Hold & Win subtotals, including GRAND once per full board. */
+    boards?: number[]; grands?: number;
+  };
   id: string;
   gameId: string;
   timestamp: number;

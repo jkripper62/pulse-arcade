@@ -1,12 +1,12 @@
-# NOVA ASCENT · Galaxy Blast สามรางวัล
+# NOVA ASCENT · Galaxy Blast สามรางวัล (V2 เดิม)
 
-[เกมพรีวิว](https://pulse-arcade-nova-preview.booktoborkor.workers.dev/play/nova-ascent) และ [Game Math Simulator สำหรับแอดมิน](https://pulse-arcade-math-preview.booktoborkor.workers.dev/#triad) ใช้บริการแยกจากเว็บหลัก ใช้เครดิตทดลองและน้ำหนัก V2 ระหว่างรอลูกค้าตรวจ เกมหลักยังอ่านค่าที่อนุมัติไว้ใน `approved.json`
+เก็บเอกสารนี้ไว้อ้างอิงการเล่นรอบค้างและสิทธิ์เดิมของ V2 เท่านั้น [เกมหลักและพรีวิวใช้ระบบรวมพลัง V3](nova-fusion.md) ส่วน [Game Math Simulator สำหรับแอดมิน](https://pulse-arcade-math-preview.booktoborkor.workers.dev/#triad) ยังเป็นรุ่นเดิม ผลจากเครื่องมือนี้ใช้วัด V3 ไม่ได้
 
 ## เปิดเกมและตรวจงาน
 
 - รัน `npm.cmd run dev -- --host 127.0.0.1 --port 5294` แล้วเปิด [NOVA บนเครื่อง](http://127.0.0.1:5294/play/nova-ascent) กด Shift+D เพื่อเลือกฉากทดสอบ เปิดแผงไอพ่นด้วย Shift+F
 - รัน `npm.cmd run build:nova-preview` แล้ว `npx.cmd vite preview --outDir dist-nova-preview --port 5296` เพื่อตรวจบิลด์พรีวิวที่ไม่มีปุ่มบังคับผล จากนั้นใช้ `wrangler.nova.jsonc` เฉพาะเมื่อเผยแพร่รุ่นทดลอง
-- คำสั่ง `npm.cmd run build` ใช้ระบบสะสมเดิม การเปรียบเทียบที่หลังบ้านไม่เขียนค่าทดลองทับชุดที่อนุมัติ
+- คำสั่ง `npm.cmd run build` ใช้ระบบรวมพลัง V3 สำหรับรอบใหม่ การเปรียบเทียบที่หลังบ้านไม่เขียนค่าทดลองทับชุดที่อนุมัติ
 - เซฟเก็บในเบราว์เซอร์แยกตามโดเมน เซฟเดิมจะถูกอ่านเมื่อ V2 ทำงานบนโดเมนและโปรไฟล์เดียวกับ V1 หน้า preview แยกโดเมนจึงไม่ดึงเซฟจากเว็บหลักมาเอง
 
 ## ลำดับและการจ่าย

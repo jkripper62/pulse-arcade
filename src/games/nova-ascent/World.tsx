@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ROCKET_IDS } from '../triple-rocket/math';
 import { makeShip } from './ships';
+import { makePrismFlight } from './prismFlight';
 import { NovaReels } from './reels';
 import { makeWheel } from './eclipse';
 import { exhaust, makeShower, makeSparks } from './particles';
@@ -38,6 +39,7 @@ function assemble(
   scene.environmentIntensity = 0.86;
   const group = new T.Group();
   const ships = ROCKET_IDS.map((id) => makeShip(id, fleet));
+  const prism = makePrismFlight(renderer, fleet, pops);
   const hulls = ships.map((s) => s.body);
   const forms = dir.levels.slice();
   const pressure = dir.thrust.slice();
@@ -253,7 +255,9 @@ function assemble(
   }
   return {
     tick,
+    prism,
     dispose() {
+      prism.dispose();
       if (dir.reels === board) dir.reels = undefined;
       scene.remove(group);
       scene.environment = null;
@@ -287,7 +291,12 @@ function Orbit({ dir, onReady, onError }: Props) {
       world.dispose();
     };
   }, [dir, scene, gl, group, maps, onReady]);
-  useFrame(({ camera, size, setDpr }, dt) => live.current?.tick(camera, size.width, size.height, dt, setDpr));
+  useFrame(({ camera, size, setDpr }, dt) => {
+    const world = live.current;
+    world?.tick(camera, size.width, size.height, dt, setDpr);
+    gl.render(scene, camera);
+    world?.prism.render(dir.swoop, size.width, size.height);
+  }, 1);
   return null;
 }
 
@@ -313,7 +322,7 @@ export function World(props: Props) {
       <SkyBoundary fail={props.onError}>
         {!noGPU.current && (
           <Canvas
-            gl={{ alpha: false, antialias: true, powerPreference: 'high-performance' }}
+            gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
             flat
             dpr={[1, 1.7]}
             camera={{ position: [0, 0, 15], fov: 36.869898, near: 0.1, far: 85 }}

@@ -95,6 +95,10 @@ export function SpinHistoryDrawer({
                     {entry.nova.spins > 0 &&
                       ' · ECHO (' + entry.nova.spins + ') ' + formatCredits(entry.nova.green, locale)}
                     {entry.nova.hold > 0 && ' · Hold & Win ' + formatCredits(entry.nova.hold, locale)}
+                    {entry.nova.boards?.map((amount, i) => (
+                      <span key={i}> · {String.fromCharCode(65 + i)} {formatCredits(amount, locale)}</span>
+                    ))}
+                    {!!entry.nova.grands && ' · GRAND ×' + entry.nova.grands}
                   </small>
                 )}
                 <div className="history-row-bot">

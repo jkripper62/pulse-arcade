@@ -1,4 +1,3 @@
-import { novaPreview } from './games/nova-ascent/preview';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/hub.css';
@@ -101,7 +100,7 @@ function readInitialLocale(): Locale {
   } catch {
     // Ignore storage access errors in restricted environments.
   }
-  return novaPreview && location.pathname === '/play/nova-ascent' ? 'th' : 'en';
+  return location.pathname === '/play/nova-ascent' ? 'th' : 'en';
 }
 
 const HUB_DOCUMENT_TITLE = 'PULSE ARCADE — Real-Time 3D & PixiJS Web Slot Platform';

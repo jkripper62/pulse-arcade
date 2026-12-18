@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { countAmount, prizeCues, type Award } from '../triple-rocket/presentation';
 import { fmt, reduceMotion } from './director';
 import type { NovaSound } from './sound';
+import type { FusionOutcome } from './fusion';
 
 const labels: Record<Award, string> = {
   big: 'BIG WIN',
@@ -76,6 +77,7 @@ export function WinShow({
   dismiss,
   th,
   count,
+  summary,
 }: {
   award: Award;
   bet: number;
@@ -85,18 +87,21 @@ export function WinShow({
   dismiss: () => void;
   th: boolean;
   count?: number;
+  summary?: Pick<FusionOutcome, 'baseCents' | 'frames'>;
 }) {
   const amount = useRef<HTMLSpanElement>(null);
   const skip = useRef(false);
   const [done, setDone] = useState(false);
   const grand = award === 'grand';
+  const boards = summary?.frames.at(-1);
+  const grands = boards?.filter((b) => b.grand).length ?? 0;
   const total = fmt(win);
   const headline = grand ? JACKPOT_MULTS.GRAND * bet : win;
   // Leave room for decimal cents while a fractional win rolls up.
   const places = fmt(Math.floor(headline)).length + (Number.isInteger(headline) ? 0 : 3);
   const hint = done ? (th ? 'แตะเพื่อเล่นต่อ' : 'TAP TO CONTINUE') : th ? 'แตะเพื่อดูยอดรวม' : 'TAP TO REVEAL';
   useEffect(() => {
-    const { duration, major, quiet } = prizeCues(award, win, bet);
+    const { duration, major, quiet } = prizeCues(grands ? 'grand' : award, win, bet);
     const start = performance.now(),
       still = reduceMotion();
     let frame = 0;
@@ -112,7 +117,7 @@ export function WinShow({
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [award, bet, win, sound, headline]);
+  }, [award, bet, win, sound, headline, grands]);
   return (
     <button
       aria-label={labels[award] + ' ' + total + ' · ' + hint}
@@ -137,6 +142,31 @@ export function WinShow({
         </span>
       </span>
       {grand && <span className="na-grand-box" />}
+      {boards && summary && (
+        <span className="na-board-receipt">
+          {grands > 0 && (
+            <strong>
+              {['', 'GRAND', 'DOUBLE GRAND', 'TRIPLE GRAND'][grands]} · {fmt(5000 * bet * grands)}
+            </strong>
+          )}
+          <span>
+            {boards.map((board, i) => (
+              <span key={i}>
+                <b>
+                  {'ABC'[i]}
+                  {board.grand && ' ★'}
+                </b>{' '}
+                {fmt(board.totalCents / 100)}
+              </span>
+            ))}
+          </span>
+          {summary.baseCents > 0 && (
+            <em>
+              + {th ? 'เส้นจ่าย' : 'LINES'} {fmt(summary.baseCents / 100)}
+            </em>
+          )}
+        </span>
+      )}
       <span className="na-win-footer">
         {count !== undefined && (
           <strong>

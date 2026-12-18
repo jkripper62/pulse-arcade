@@ -153,7 +153,7 @@ export function useExpedition(opts: Input) {
     if (!session) return;
     const restored = session.pending ? await session.recover() : null;
     if (request.idempotencyKey === 'resume' && !restored) return;
-    let round = restored ?? (await session.start(bet, request));
+    let round = restored ?? (await session.start(bet, request, !!request.claim));
     if (gone.current) return;
     setDemo(round.demo);
     let last = round.events[round.cursor - 1];

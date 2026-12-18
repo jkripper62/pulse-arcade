@@ -21,13 +21,28 @@ import { bonusBeat, prizeCues, type Award } from '../triple-rocket/presentation'
 import { World } from './World';
 import { ComboBurst } from './ComboBurst';
 import { WinShow } from './WinShow';
-import { novaPreview } from './preview';
 import { TriadSession } from './triadSession';
-import type { TriadFixture } from './triad';
+import type { FusionFixture } from './fusion';
+import { FusionSession } from './fusionSession';
+import { FusionStage } from './FusionStage';
+import { fleet, useFusion } from './useFusion';
 import type { HoldRespinStepResult, TripleRocketBaseOutcome } from '../triple-rocket/math';
 import './nova.css';
 import { asRockets, useExpedition } from './expedition';
 import { ShipMeters } from './ShipMeters';
+
+const fusionRehearsals: [string, FusionFixture][] = import.meta.env.DEV
+  ? [
+      ['PRISM · ×2 ×3 ×4', { active: ['purple'] }],
+      ['VORTEX · 2', { active: ['red'], boards: 2 }],
+      ['ECHO · +1', { active: ['green'] }],
+      ['PRISM + VORTEX', { active: ['purple', 'red'], boards: 2 }],
+      ['PRISM + ECHO', { active: ['purple', 'green'] }],
+      ['VORTEX + ECHO', { active: ['red', 'green'], boards: 3 }],
+      ['Triple Launch', { active: ['purple', 'red', 'green'], boards: 3 }],
+      ['Triple GRAND', { active: ['purple', 'red', 'green'], boards: 3, grand: true }],
+    ]
+  : [];
 
 export default function NovaAscent({
   wallet,
@@ -38,11 +53,9 @@ export default function NovaAscent({
 }: GameModuleProps) {
   const th = locale === 'th';
   const session = useMemo(() => new NovaSession(wallet), [wallet]);
-  const triad = useMemo(() => (novaPreview ? new TriadSession(wallet) : undefined), [wallet]);
-  const [fixtures, setFixtures] = useState<[string, TriadFixture][]>([]);
-  useEffect(() => {
-    if (import.meta.env.DEV && novaPreview) void import('./rehearsal').then((m) => setFixtures(m.rehearsals));
-  }, []);
+  // Legacy sessions finish saved rounds and earned rewards before Fusion takes over.
+  const triad = useMemo(() => new TriadSession(wallet), [wallet]);
+  const fusion = useMemo(() => new FusionSession(wallet, triad), [wallet, triad]);
   const sound = useMemo(() => new NovaSound(), []);
   const dir = useMemo(() => new Director(), []);
   const locked = useRef(false),
@@ -55,7 +68,9 @@ export default function NovaAscent({
   const guardUntil = useRef(0);
   const [hold, setHold] = useState(session.hold);
   const [betIndex, setBetIndex] = useState(() =>
-    BET_LEVELS.findIndex((b) => b === (session.hold?.bet ?? triad?.pending?.bet ?? DEFAULT_BET)),
+    BET_LEVELS.findIndex(
+      (b) => b === (session.hold?.bet ?? triad.pending?.bet ?? fusion.pending?.bet ?? DEFAULT_BET),
+    ),
   );
   const bet = BET_LEVELS[betIndex];
   const [win, setWin] = useState(session.currentWin);
@@ -75,8 +90,34 @@ export default function NovaAscent({
   const [finalHold, setFinalHold] = useState<HoldAndWinState>();
   const [lineCount, setLineCount] = useState(0);
   const [callout, setCallout] = useState('');
+  const isFusion = !session.hold && !fusion.legacy(bet);
+  const isTriad = !session.hold && !isFusion;
+  const flight = useFusion({
+    session: fusion,
+    dir,
+    sound,
+    gone,
+    skip,
+    turbo,
+    bet,
+    th,
+    launch,
+    animate: async (r) => {
+      await animateBase(r, r.baseCents / 100, !!r.active.length);
+      if (r.active.length) setCombo(0);
+    },
+    levels: setEngines,
+    message: setCallout,
+    win: setWin,
+    celebrate: present,
+    stopBase: () => {
+      setAuto(0);
+      setAutoBonus(false);
+    },
+  });
+  const stage = flight.scene;
   const expedition = useExpedition({
-    session: triad,
+    session: isTriad ? triad : undefined,
     dir,
     sound,
     th,
@@ -100,11 +141,10 @@ export default function NovaAscent({
     },
     celebrate: present,
   });
-  const isTriad = !!triad && !session.hold;
-  const manual = expedition.manual;
+  const manual = flight.manual || expedition.manual;
   const blocked = !ready || busy || !!hold;
   const jackpots = getRocketJackpotValues(bet);
-  const autoOn = hold ? (isTriad ? expedition.autoHold : autoBonus) : auto > 0;
+  const autoOn = stage ? flight.automatic : hold ? (isTriad ? expedition.autoHold : autoBonus) : auto > 0;
   const freeze = !!panel || !!award || !!hold?.pendingWheelSpins;
   const titles = {
     director: 'DIRECTOR',
@@ -119,7 +159,7 @@ export default function NovaAscent({
     // Credit the account immediately, but reveal the balance only once the reel or wheel settles.
     const unsubscribe = wallet.subscribe((s) => {
       latestBalance.current = s.balance;
-      if ((triad && !session.hold) || (!locked.current && !session.hold?.pendingWheelSpins))
+      if (!session.hold || (!locked.current && !session.hold?.pendingWheelSpins))
         setBalance(s.balance);
     });
     const awake = () => sound.start();
@@ -130,7 +170,7 @@ export default function NovaAscent({
       unsubscribe();
       sound.destroy();
     };
-  }, [session, sound, triad, wallet]);
+  }, [session, sound, wallet]);
 
   const startWorld = useCallback(() => {
     if (session.hold) {
@@ -142,12 +182,17 @@ export default function NovaAscent({
   const failWorld = useCallback(() => setError(true), []);
   useEffect(() => {
     // While the reels move, only the arriving crystals may reveal the result.
-    if (locked.current && (triad || !hold)) return;
-    const live = triad && !session.hold ? triad.vault(bet) : null;
+    if (locked.current) return;
+    dir.reels?.setFusionValues(isFusion ? [] : null);
+    const live = isTriad ? triad.vault(bet) : null;
     dir.armed = live && !preview ? live.counts.map((n) => n === 11) : [false, false, false];
-    dir.sync(live ? asRockets(live) : session.growth.getRocketsForBet(bet), hold?.activeRockets, preview);
+    dir.sync(
+      isFusion ? fleet(fusion.vault(bet)) : live ? asRockets(live) : session.growth.getRocketsForBet(bet),
+      hold?.activeRockets,
+      preview,
+    );
     setEngines(dir.engineLevels);
-  }, [dir, session, triad, bet, preview, hold, ready, busy]);
+  }, [dir, session, triad, fusion, isFusion, isTriad, bet, preview, hold, ready, busy]);
   useEffect(() => {
     // Restart on each paying beat, without waiting for crystal flights to finish.
     if (!combo) return;
@@ -160,16 +205,18 @@ export default function NovaAscent({
     return () => clearTimeout(timer);
   }, [callout]);
 
-  function present(label: Award, value: number) {
-    const cues = prizeCues(label, value, bet);
+  function present(label: Award, value: number, fullBoards = 0) {
+    const music = fullBoards ? 'grand' : label;
+    const cues = prizeCues(music, value, bet);
     setCombo(0);
     setAward(label);
     dir.win(label, cues.major);
-    sound.celebrate(label, value, bet);
-    if (cues.major && !reduceMotion()) triggerHaptic(label === 'grand' ? 'euphoria' : 'big');
+    sound.celebrate(music, value, bet);
+    if (cues.major && !reduceMotion()) triggerHaptic(music === 'grand' ? 'euphoria' : 'big');
   }
   const stop = () => {
     skip.current = true;
+    sound.stopFlyby();
     dir.reels?.skipCurrentSpin();
     sound.resolve();
   };
@@ -217,7 +264,7 @@ export default function NovaAscent({
   }
 
   function dismiss() {
-    if (triad) guardUntil.current = performance.now() + 420;
+    guardUntil.current = performance.now() + 420;
     dir.dismiss();
     sound.dismiss();
     if (finalHold) dir.reels?.exitHoldMode();
@@ -235,10 +282,13 @@ export default function NovaAscent({
     setLineCount(0);
     setCombo(0);
     const tease =
-      grid
-        .slice(0, 4)
-        .flat()
-        .filter((s) => s === 'WHEEL').length >= 2 || baseWin >= bet * 5;
+      baseWin >= bet * 5 ||
+      (isFusion
+        ? new Set(flyEvents.filter((e) => e.col < 4).map((e) => e.id)).size >= 2
+        : grid
+            .slice(0, 4)
+            .flat()
+            .filter((s) => s === 'WHEEL').length >= 2);
     await boardView.spinBaseGrid(grid, {
       turbo,
       anticipate: tease,
@@ -333,11 +383,12 @@ export default function NovaAscent({
     if (gone.current) return;
     sound.resolve(step.respinReset);
   }
-  async function play(request: Request = {}, rehearse = false, fixture?: TriadFixture) {
+  async function play(request: Request = {}, rehearse = false, fixture?: FusionFixture) {
     if (!locked.current && performance.now() < guardUntil.current && request.idempotencyKey !== 'resume')
       return;
     if (manual) {
-      expedition.step();
+      if (stage) flight.step();
+      else expedition.step();
       return;
     }
     if (expedition.isDialog) return;
@@ -368,7 +419,13 @@ export default function NovaAscent({
     setLineCount(0);
     setCombo(0);
     if (preview) {
-      dir.sync(triad ? asRockets(triad.vault(bet)) : session.growth.getRocketsForBet(bet));
+      dir.sync(
+        isFusion
+          ? fleet(fusion.vault(bet))
+          : isTriad
+            ? asRockets(triad.vault(bet))
+            : session.growth.getRocketsForBet(bet),
+      );
       setEngines(dir.engineLevels);
     }
     setPreview(false);
@@ -376,11 +433,20 @@ export default function NovaAscent({
     const boardView = dir.reels!;
     sound.start();
     try {
-      if (triad && !hold && !request.cue && !rehearse) {
-        const reward = await expedition.run({
+      if (isFusion && !hold && !request.cue && !rehearse) {
+        const reward = await flight.run({
           buy: request.buy,
           fixture,
-          claim: !request.buy && !fixture && expedition.claim,
+          idempotencyKey: request.idempotencyKey,
+        });
+        if (reward) guardUntil.current = performance.now() + 420;
+        return;
+      }
+      if (isTriad && !hold && !request.cue && !rehearse) {
+        boardView.setFusionValues(null);
+        const reward = await expedition.run({
+          buy: request.buy,
+          claim: !request.buy && expedition.claim,
           idempotencyKey: request.idempotencyKey ?? crypto.randomUUID?.(),
         });
         if (reward) guardUntil.current = performance.now() + 420;
@@ -395,6 +461,7 @@ export default function NovaAscent({
         return;
       }
 
+      if (isFusion) boardView.setFusionValues([]);
       const outcome = rehearse
         ? session.comboPreview(bet)
         : await session.start(bet, {
@@ -443,9 +510,10 @@ export default function NovaAscent({
   }
 
   useEffect(() => {
-    if (!ready || busy || error || !triad?.pending || session.hold || locked.current) return;
+    if (!ready || busy || error || (!triad.pending && !fusion.pending) || session.hold || locked.current)
+      return;
     void play({ idempotencyKey: 'resume' });
-  }, [ready, triad, session, busy, error]);
+  }, [ready, triad, fusion, session, busy, error]);
   useEffect(() => {
     if (!ready || busy || freeze || !autoOn || error) return;
     const id = window.setTimeout(
@@ -488,7 +556,8 @@ export default function NovaAscent({
     setPreview(false);
   };
   const openAuto = () => {
-    if (hold && isTriad) expedition.toggleHold();
+    if (stage) flight.toggle();
+    else if (hold && isTriad) expedition.toggleHold();
     else if (hold) setAutoBonus((v) => !v);
     else if (auto) setAuto(0);
     else setPanel('auto');
@@ -498,32 +567,41 @@ export default function NovaAscent({
   const hide = !!(expedition.eclipse || showWheel || award || launching);
   const selected = hold?.activeRockets;
   const bankClosed = blocked || !!auto;
-  const message = hold
-    ? (session.demo ? 'DEMO · ' : '') +
-      'HOLD & WIN  ·  ' +
-      hold.lockedCount +
-      '/15  ·  ' +
-      hold.respinsLeft +
-      (th ? ' ครั้ง' : ' LEFT')
-    : expedition.claim
-      ? th
-        ? 'รับรางวัลฟรี'
-        : 'CLAIM REWARD'
-      : preview === 'compare'
+  const message = stage
+    ? 'HOLD & WIN'
+    : hold
+      ? (session.demo ? 'DEMO · ' : '') +
+        'HOLD & WIN  ·  ' +
+        hold.lockedCount +
+        '/15  ·  ' +
+        hold.respinsLeft +
+        (th ? ' ครั้ง' : ' LEFT')
+      : expedition.claim
         ? th
-          ? 'เทียบไอพ่น'
-          : 'ENGINE PREVIEW'
-        : preview
-          ? 'FULL POWER'
-          : lineCount
-            ? th
-              ? 'ชนะ ' + lineCount + ' เส้น'
-              : lineCount + (lineCount === 1 ? ' WINNING LINE' : ' WINNING LINES')
-            : '';
-  const jp = ['MINI', 'MINOR', 'GRAND', 'SUPER', 'MAJOR'] as const;
+          ? 'รับรางวัลฟรี'
+          : 'CLAIM REWARD'
+        : preview === 'compare'
+          ? th
+            ? 'เทียบไอพ่น'
+            : 'ENGINE PREVIEW'
+          : preview
+            ? 'FULL POWER'
+            : lineCount
+              ? th
+                ? 'ชนะ ' + lineCount + ' เส้น'
+                : lineCount + (lineCount === 1 ? ' WINNING LINE' : ' WINNING LINES')
+              : isFusion
+                ? th
+                  ? 'รับค่าผลึกเมื่อเข้าโบนัส'
+                  : 'CRYSTALS PAY IN BONUS'
+                : '';
+  const jp = isFusion
+    ? (['MINI', 'MINOR', 'GRAND', 'MAJOR'] as const)
+    : (['MINI', 'MINOR', 'GRAND', 'SUPER', 'MAJOR'] as const);
   return (
     <div
-      data-nova={triad ? 'triad' : 'classic'}
+      data-nova={isFusion ? 'fusion' : isTriad ? 'triad' : 'classic'}
+      data-fusion-phase={stage?.phase}
       className={
         'na-page' +
         (expedition.free ? ' na-echo-mode' : '') +
@@ -606,7 +684,10 @@ export default function NovaAscent({
                   {engines[i] === 10 ? '10 MAX' : 'LV ' + engines[i]}
                 </em>
                 <span>
-                  {['×2 / ×3', th ? 'เก็บ + วงล้อ' : 'COLLECT + WHEEL', th ? '4 รีสปิน' : '4 RESPINS'][i]}
+                  {isFusion
+                    ? ['×2 / ×3 / ×4', th ? '1–3 กระดาน' : '1–3 BOARDS', th ? '4 รีสปิน' : '4 RESPINS'][i]
+                    : ['×2 / ×3', th ? 'เก็บ + วงล้อ' : 'COLLECT + WHEEL', th ? '4 รีสปิน' : '4 RESPINS'][i]}
+                  {isFusion && !preview && ' · ' + fusion.vault(bet).counts[i] + (th ? ' ผลึก' : ' crystals')}
                 </span>
               </div>
             ))}
@@ -657,7 +738,7 @@ export default function NovaAscent({
             </button>
           </div>
           <div className="na-buttons">
-            <Plaque disabled={bankClosed} onClick={() => setPanel('buy')}>
+            <Plaque disabled={bankClosed || expedition.claim} onClick={() => setPanel('buy')}>
               {th ? 'ซื้อบัตร' : 'BUY'}
             </Plaque>
             <Plaque label="Lower bet" onClick={() => changeBet(-1)} disabled={bankClosed || betIndex === 0}>
@@ -696,8 +777,8 @@ export default function NovaAscent({
             >
               +
             </Plaque>
-            <Plaque accent={autoOn} disabled={busy && !autoOn && !manual} onClick={openAuto}>
-              {autoOn ? (hold ? 'AUTO ✓' : '■ ' + auto) : 'AUTO'}
+            <Plaque accent={autoOn} disabled={busy && !autoOn && !manual && !stage} onClick={openAuto}>
+              {autoOn ? (hold || stage ? 'AUTO ✓' : '■ ' + auto) : 'AUTO'}
             </Plaque>
           </div>
           <div className="na-stats">
@@ -718,6 +799,7 @@ export default function NovaAscent({
           </div>
         </footer>
       </div>
+      {stage && <FusionStage {...stage} th={th} turbo={turbo} skip={stop} dir={dir} />}
       {expedition.overlay}
       {!ready && !error && (
         <div className="na-loading" role="status">
@@ -743,7 +825,8 @@ export default function NovaAscent({
           award={award}
           bet={bet}
           win={win}
-          demo={session.demo || expedition.demo}
+          demo={session.demo || comboDemo || (isFusion ? flight.demo : expedition.demo)}
+          summary={isFusion && award === 'total' ? flight.summary : undefined}
           th={th}
           sound={sound}
           dismiss={dismiss}
@@ -753,9 +836,16 @@ export default function NovaAscent({
       {panel && (
         <Dialog title={titles[panel]} close={() => setPanel(undefined)}>
           {panel === 'rules' && (
-            <Rules th={th} growth={session.growth.getRocketsForBet(bet)} vault={expedition.vault} />
+            <Rules
+              th={th}
+              growth={session.growth.getRocketsForBet(bet)}
+              vault={expedition.vault}
+              fusion={isFusion ? fusion.vault(bet) : undefined}
+            />
           )}
-          {panel === 'buy' && <BuyPass th={th} bet={bet} buy={(buy) => void play({ buy })} />}
+          {panel === 'buy' && (
+            <BuyPass th={th} bet={bet} fusion={isFusion} buy={(buy) => void play({ buy })} />
+          )}
           {panel === 'auto' &&
             [10, 30, 50, 100].map((n) => (
               <Plaque
@@ -781,18 +871,20 @@ export default function NovaAscent({
               >
                 {th ? 'ไอพ่น · 1 / 5 / 10' : 'Engines · 1 / 5 / 10'}
               </Plaque>
-              {(!triad || import.meta.env.DEV) && (
+              {import.meta.env.DEV && (
                 <Plaque onClick={() => void play({}, true)}>
                   {th ? 'คอมโบ · 4 เส้น' : 'Combo · 4 Lines'}
                 </Plaque>
               )}
-              {fixtures.map(([label, fixture]) => (
-                <Plaque key={label} onClick={() => void play({}, false, fixture)}>
-                  {label}
-                </Plaque>
-              ))}
+              {import.meta.env.DEV &&
+                isFusion &&
+                fusionRehearsals.map(([label, fixture]) => (
+                  <Plaque key={label} onClick={() => void play({}, false, fixture)}>
+                    {label}
+                  </Plaque>
+                ))}
               {cues
-                .filter(([cue]) => !triad || cue === 'STAGE_3_ALL')
+                .filter(([cue]) => cue === 'STAGE_3_ALL')
                 .map(([cue, label]) => (
                   <Plaque
                     key={cue}

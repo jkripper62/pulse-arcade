@@ -19,7 +19,7 @@ import { NovaSession } from './session';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('NOVA ASCENT · approved demo release', () => {
-  it('uses the approved profile in play, the catalog and both rules panels', async () => {
+  it('keeps the approved Classic profile in legacy play and both Classic rules panels', async () => {
     const { params, sample, version } = approved;
     expect(Number.isSafeInteger(version) && version > 0).toBe(true);
     expect(Number.isSafeInteger(sample.spins) && sample.spins > 0).toBe(true);
@@ -33,7 +33,6 @@ describe('NOVA ASCENT · approved demo release', () => {
     const engine = new TripleRocketOutcomeProvider(createRocketMulberry32(6), rules);
     expect(await session.start(10)).toEqual(engine.spinBase(10, store));
     const rtp = Math.round(sample.rtpPct) + '%';
-    expect(getCatalogEntry('nova-ascent')?.rtp).toBe(`≈${rtp} (Demo)`);
     for (const th of [true, false]) {
       const html = renderToStaticMarkup(createElement(Rules, { th, growth: createInitialRocketsRecord() }));
       expect(html).toContain(params.crystalPct.toFixed(2) + '%');
@@ -42,6 +41,20 @@ describe('NOVA ASCENT · approved demo release', () => {
       expect(html).toContain(rtp);
       const interval = Math.round(sample.spinsPerEntry);
       expect(html).toContain(th ? `1 ใน ${interval}` : `every ${interval}`);
+    }
+  });
+
+  it('keeps Classic RTP out of the live Fusion listing and both Fusion rules panels', () => {
+    const listing = getCatalogEntry('nova-ascent');
+    expect(listing?.rtp).toBe('Demo');
+    expect(listing?.features).toContain('ECHO · 4 respins');
+    for (const th of [true, false]) {
+      const html = renderToStaticMarkup(
+        createElement(Rules, { th, growth: createInitialRocketsRecord(), fusion: { counts: [1, 5, 10] } }),
+      );
+      expect(html).toContain(th ? 'ยังไม่มีผลจำลอง RTP' : 'RTP has not been measured');
+      expect(html).not.toContain(Math.round(approved.sample.rtpPct) + '%');
+      expect(html).not.toContain(approved.sample.spins.toLocaleString('en-US'));
     }
   });
 

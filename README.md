@@ -21,7 +21,7 @@ Modular white-label 3D web arcade platform built with **Vite + React 19 + TypeSc
 
 ## Scripts
 
-The [NOVA ASCENT simulator](https://pulse-arcade-math.booktoborkor.workers.dev/) requires an admin key. Use Node.js 24 and `npm.cmd run math:sync` to retrieve its approved profile for the next game build. Run `npm.cmd run math:admin` for a separate local workspace. The [operator guide](tools/game-math/README.md) covers authentication, simulations, approval and restoring a previous profile.
+[NOVA ASCENT](docs/nova-fusion.md) uses Fusion V3 for new rounds. The [legacy NOVA ASCENT simulator](https://pulse-arcade-math.booktoborkor.workers.dev/) requires an admin key and does not simulate V3. Use Node.js 24 and `npm.cmd run math:sync` to retrieve the approved Classic profile. Run `npm.cmd run math:admin` for a separate local workspace. The [operator guide](tools/game-math/README.md) covers authentication, simulations, approval and restoring a previous profile.
 
 ```bash
 # Start local development server

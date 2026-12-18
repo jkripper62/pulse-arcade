@@ -1,6 +1,4 @@
 import type { GameCatalogEntry } from './contracts';
-import { sample as novaSample } from '../games/nova-ascent/approved.json';
-import { novaPreview } from '../games/nova-ascent/preview';
 
 export const SANTA_COUNTDOWN_URL = 'https://santa-countdown-2027.thebizinside-6552.chatgpt.site';
 
@@ -435,33 +433,24 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     id: 'nova-ascent',
     code: 'PLS-014',
     title: 'NOVA ASCENT',
-    subtitle: 'Three rockets. One race to the rings.',
-    subtitleTh: 'สามจรวดทะยานสู่วงแหวนดาวเคราะห์',
+    subtitle: 'Three ships · One Hold & Win',
+    subtitleTh: 'สามยานรวมพลังในโบนัสเดียว',
     status: 'live',
     category: 'fantasy',
     isWebgl3d: true,
     grid: '5×3',
     paylines: '25 Lines',
-    maxMultiplier: '5,000× GRAND',
+    maxMultiplier: '5,000× GRAND × 3',
     volatility: 'High',
     volatilityTh: 'สูง',
-    rtp: `≈${Math.round(novaSample.rtpPct)}% (Demo)`,
+    rtp: 'Demo',
     accentColor: '#ffbc21',
     thumbnail: '/assets/thumbnails/nova-ascent.jpg',
     routePath: '/play/nova-ascent',
-    features: ['Prism boosts ×2 / ×3', 'Vortex Collector & Eclipse Wheel', 'Echo • 4 respins', 'Fill all 15 slots for GRAND'],
-    featuresTh: ['Prism เพิ่มตัวคูณ ×2 / ×3', 'Vortex รวมมูลค่าและเปิดวงล้อสุริยุปราคา', 'Echo คืน 4 รีสปิน', 'เติมครบ 15 ช่องรับ GRAND'],
-    descriptionEn: 'Race Prism, Vortex and Echo from the canyon to the rings of a giant planet. Combine their powers in Hold & Win and spin the Eclipse Wheel.',
-    descriptionTh: 'พา Prism, Vortex และ Echo พุ่งจากหุบผาสู่วงแหวนดาวยักษ์ รวมพลังใน Hold & Win แล้วหมุนวงล้อสุริยุปราคา',
-    ...(novaPreview && {
-      subtitle: '12 crystals · Three launch rewards',
-      subtitleTh: 'สะสม 12 ผลึก · รับรางวัลประจำยาน',
-      rtp: 'Preview · Demo',
-      features: ['PRISM ×2–×25', 'VORTEX · 1–3 coin boards', 'ECHO · 10–20 free spins', 'Hold & Win · 3+ wheel symbols'],
-      featuresTh: ['PRISM ตัวคูณ ×2–×25', 'VORTEX พลิกเหรียญ 1–3 กระดาน', 'ECHO ฟรีสปิน 10–20 ครั้ง', 'Hold & Win เมื่อได้วงล้อ 3 ตัวขึ้นไป'],
-      descriptionEn: 'Collect 12 matching crystals per ship to earn a multiplier, coin boards or free spins. Land three wheels to unlock Hold & Win.',
-      descriptionTh: 'สะสมผลึกให้ครบ 12 ชิ้นต่อยาน รับตัวคูณ พลิกเหรียญ หรือฟรีสปิน เก็บสัญลักษณ์วงล้อ 3 ตัวขึ้นไปเพื่อเข้า Hold & Win',
-    }),
+    features: ['PRISM ×2 / ×3 / ×4', 'VORTEX · 1–3 boards', 'ECHO · 4 respins', 'GRAND on each full board'],
+    featuresTh: ['PRISM คูณเหรียญ ×2 ×3 ×4', 'VORTEX 1–3 กระดาน', 'ECHO 4 รีสปิน', 'ทุกกระดานที่เต็มรับ GRAND'],
+    descriptionEn: 'Each crystal charges its ship. Launch one or more ships to lock coins, boost values and play up to three boards at once.',
+    descriptionTh: 'สะสมผลึกเพื่อเพิ่มพลังให้ยานแต่ละสี เมื่อยานทะยาน ล็อกเหรียญ คูณมูลค่า และลุ้น GRAND พร้อมกันสูงสุดสามกระดาน',
   },
   {
     id: 'phantom-heist',

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   GRAND_WHEEL_WEDGES,
+  JACKPOT_MULTS,
   ROCKET_ALL_SYMBOLS,
   getBuyPassCost,
   type GrandWheelSpinResult,
@@ -14,10 +15,12 @@ import { reduceMotion, now, wheelState, fmt, type Director } from './director';
 import type { NovaSound } from './sound';
 import type { NovaSession } from './session';
 import type { TriadVault } from './triad';
+import { crystalChance, type FusionVault } from './fusion';
 import { sample } from './approved.json';
 import { NOVA_CRYSTAL_CHANCE, NOVA_RULES } from './math';
 import { FlightTitle } from './WinShow';
 import './blastRewards.css';
+import './fusionBase.css';
 
 const chance = (100 * NOVA_CRYSTAL_CHANCE).toFixed(2) + '%';
 const spinCount = sample.spins.toLocaleString('en-US');
@@ -104,11 +107,50 @@ export function BuyPass({
   bet,
   th,
   buy,
+  fusion,
 }: {
   bet: number;
   th: boolean;
   buy: (tier: RocketBuyPassTier) => void;
+  fusion?: boolean;
 }) {
+  if (fusion) {
+    return (
+      <div className="na-buy na-fusion-buy">
+        <p>
+          {th
+            ? 'เข้า Hold & Win ทันที ผลึกสะสมของยานทั้งสามยังอยู่ครบ'
+            : 'Enter Hold & Win now. Keep all your saved crystals.'}
+        </p>
+        <section>
+          <b>{th ? 'สุ่ม 1 พลัง · 80×' : 'ONE RANDOM POWER · 80×'}</b>
+          <p>
+            {th
+              ? 'ยานทั้งสามมีโอกาสเท่ากัน เริ่มด้วย 1 เหรียญต่อกระดาน'
+              : 'Each ship is equally likely. Start with one coin per board.'}
+          </p>
+          <Plaque accent onClick={() => buy('SINGLE_ROCKET')}>
+            {th ? 'ซื้อ' : 'BUY'} {fmt(getBuyPassCost(bet, 'SINGLE_ROCKET'))}
+          </Plaque>
+        </section>
+        <section>
+          <b>{th ? 'ครบ 3 พลัง · 200×' : 'ALL THREE POWERS · 200×'}</b>
+          <p>
+            {th
+              ? 'รับ 3 กระดานแน่นอน เริ่มกระดานละ 3 เหรียญและ 4 รีสปิน พร้อมพลังคูณเหรียญ'
+              : 'Get three boards with coin boosts, three starting coins and four respins on each.'}
+          </p>
+          <Plaque accent onClick={() => buy('TRIPLE_POP')}>
+            {th ? 'ซื้อ' : 'BUY'} {fmt(getBuyPassCost(bet, 'TRIPLE_POP'))}
+          </Plaque>
+        </section>
+        <small>
+          {th ? 'ราคาเป็นเครดิตทดลอง คิดจากเดิมพัน ' : 'Prices in demo credits at a bet of '}
+          {fmt(bet)}
+        </small>
+      </div>
+    );
+  }
   return (
     <div className="na-buy">
       <p>
@@ -128,17 +170,9 @@ export function BuyPass({
   );
 }
 
-export function Rules({
-  th,
-  growth,
-  vault,
-}: {
-  th: boolean;
-  growth: Record<RocketId, RocketVisualState>;
-  vault?: TriadVault;
-}) {
+function LinePayouts({ th }: { th: boolean }) {
   return (
-    <div className="na-rules">
+    <>
       <h3>NOVA ASCENT · 5×3</h3>
       <p>
         {th
@@ -172,6 +206,121 @@ export function Rules({
           ? 'เลขคอมโบคือจำนวนเส้นที่ชนะ ยอดที่แสดงเป็นรางวัลรวมก่อนหักเดิมพัน'
           : 'The combo count shows how many lines paid. The amount is their total before subtracting the bet.'}
       </p>
+    </>
+  );
+}
+
+type FusionProgress = Pick<FusionVault, 'counts'> & Partial<Pick<FusionVault, 'purple'>>;
+
+function FusionGuide({ th, fusion }: { th: boolean; fusion: FusionProgress }) {
+  const powers = [
+    {
+      name: 'PRISM',
+      text: th
+        ? 'ทุกรีสปินมีโอกาสคูณเหรียญเงินหลายช่องด้วย ×2, ×3 หรือ ×4 คูณซ้ำได้ถึง 500 เท่าของเดิมพันต่อเหรียญ ยกเว้นแจ็กพอต'
+        : 'Each respin may boost several cash coins by ×2, ×3 or ×4. Repeat boosts can reach 500× the bet per coin. Jackpots are excluded.',
+    },
+    {
+      name: 'VORTEX',
+      text: th
+        ? 'สุ่มจำนวนกระดานครั้งเดียว มีโอกาสได้ 1 กระดาน 20%, 2 กระดาน 50% และ 3 กระดาน 30% หากแดงไม่ทำงานจะมี 1 กระดาน'
+        : 'Roll once for one board (20%), two (50%) or three (30%). Without Vortex, play one board.',
+    },
+    {
+      name: 'ECHO',
+      text: th
+        ? 'เพิ่มรีสปินจาก 3 เป็น 4 ครั้งต่อกระดาน ทั้งตอนเริ่มและเมื่อได้เหรียญใหม่'
+        : 'Start with four respins per board instead of three. Each new lock restores all four on that board.',
+    },
+  ];
+  return (
+    <div className="na-rules na-fusion-guide">
+      <h3>{th ? 'ผลึกสะสมสำหรับเดิมพันนี้' : 'CRYSTALS AT THIS BET'}</h3>
+      <p>
+        {th
+          ? 'รับมูลค่าบนผลึกเมื่อเข้าโบนัสเท่านั้น ผลึกทุกชิ้นในสปินนั้นจะกลายเป็นเหรียญตำแหน่งและมูลค่าเดียวกันทุกกระดาน'
+          : 'Crystal values pay only in the bonus. Every crystal on the triggering spin becomes a coin in the same position and for the same amount on each board.'}
+      </p>
+      <div className="na-fusion-charge">
+        {powers.map(({ name }, i) => (
+          <div key={name}>
+            <i className="na-prize-tile" aria-hidden />
+            <b>{name}</b>
+            <strong>{fmt(fusion.counts[i])}</strong>
+            <span>{(100 * crystalChance(fusion.counts[i] + 1)).toFixed(2)}%</span>
+          </div>
+        ))}
+      </div>
+      <p>
+        {th
+          ? 'เปอร์เซ็นต์คือโอกาสเปิดพลังเมื่อได้ผลึกสีเดียวกันชิ้นถัดไป เริ่มที่ 1% เพิ่มเท่ากันทุกระดับจนถึง 3% ที่ 10 ชิ้นขึ้นไป ระดับ MAX ไม่รับประกันโบนัส'
+          : 'Percentages show the chance on the next matching crystal. It rises evenly from 1% on the first to 3% from the tenth onward. MAX does not guarantee a launch.'}
+      </p>
+      <p>
+        {th
+          ? 'แต่ละสีสุ่มแยกกัน ใช้ร่วมกันได้ทั้งสามพลังในโบนัสเดียว รีเซ็ตเฉพาะยานที่เปิดพลัง สะสมแยกตามเดิมพัน'
+          : 'Each color rolls independently. All three powers can combine. Only launched ships reset. Progress is saved separately at each bet.'}
+      </p>
+      {fusion.purple && fusion.purple.length > 0 && (
+        <p>
+          {th ? 'ตัวคูณเส้นจ่ายเดิมที่ยังเหลือ ' : 'Remaining legacy line multipliers '}
+          {fusion.purple.map((p) => '×' + p.mult).join(' → ')}
+        </p>
+      )}
+      <dl>
+        {powers.map(({ name, text }) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+      <h3>HOLD & WIN</h3>
+      <p>
+        {th
+          ? 'กด SPIN หมุนทุกกระดานที่ยังเล่นอยู่พร้อมกัน หรือเลือก AUTO เหรียญใหม่ล็อกช่องและคืนรีสปินเต็มเฉพาะกระดานนั้น ถ้าไม่มีเหรียญใหม่จะลด 1 ครั้ง แม้ได้ตัวคูณ กระดานหยุดเมื่อหมดรอบหรือเต็ม 15 ช่อง'
+          : 'Tap SPIN for all active boards or choose AUTO. A new coin locks in place and refills that board’s respins. Without a new coin, lose one respin even if a boost lands. Each board stops at zero respins or 15 locked coins.'}
+      </p>
+      <p>
+        {th
+          ? 'เมื่อทุกกระดานจบ รับมูลค่าเหรียญทั้งหมดพร้อม GRAND เพิ่ม 5,000 เท่าของเดิมพันต่อกระดานที่เต็ม'
+          : 'When all boards finish, collect every coin plus an extra 5,000× the bet for each full board.'}
+      </p>
+      <div className="na-fusion-jackpots">
+        {(['MINI', 'MINOR', 'MAJOR', 'GRAND'] as const).map((id) => (
+          <b key={id}>
+            {id}
+            <span>{fmt(JACKPOT_MULTS[id])}×</span>
+          </b>
+        ))}
+      </div>
+      <h3>{th ? 'ซื้อบัตร' : 'BUY PASS'}</h3>
+      <p>
+        {th
+          ? '80× สุ่มยาน 1 ลำ โอกาสเท่ากัน เริ่มกระดานละ 1 เหรียญ ส่วน 200× เปิดทั้งสามพลังและ 3 กระดาน เริ่มกระดานละ 3 เหรียญ ทั้งสองแบบเก็บผลึกสะสมไว้ครบ'
+          : '80× selects one random ship with equal odds and one coin per board. 200× gives all powers, three boards and three coins per board. Both passes keep your saved crystals.'}
+      </p>
+      <LinePayouts th={th} />
+      <p>{th ? 'เครดิตทดลอง · ยังไม่มีผลจำลอง RTP สำหรับรุ่นนี้' : 'Demo credits · RTP has not been measured for this version'}</p>
+    </div>
+  );
+}
+
+export function Rules({
+  th,
+  growth,
+  vault,
+  fusion,
+}: {
+  th: boolean;
+  growth: Record<RocketId, RocketVisualState>;
+  vault?: TriadVault;
+  fusion?: FusionProgress;
+}) {
+  if (fusion) return <FusionGuide th={th} fusion={fusion} />;
+  return (
+    <div className="na-rules">
+      <LinePayouts th={th} />
       {vault ? (
         <>
           <h3>{th ? 'ผลึกของยาน · เดิมพันนี้' : 'SHIP CRYSTALS · THIS BET'}</h3>

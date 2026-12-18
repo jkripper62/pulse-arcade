@@ -222,6 +222,53 @@ export class CoinLabels {
     ctx.fillText(s, x, y, width);
   }
 
+  // Reuse the coin atlas during Fusion spins. The gold nameplate occupies
+  // only the broad base of the crystal so the three facets stay distinct.
+  setCrystals(cents: number[]) {
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, 960, 576);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'italic 900 48px "Nova Kanit", system-ui, sans-serif';
+    const rim = ctx.createLinearGradient(0, -30, 0, 30);
+    rim.addColorStop(0, '#fffad2');
+    rim.addColorStop(0.25, '#ffdb30');
+    rim.addColorStop(0.51, '#e3820b');
+    rim.addColorStop(0.83, '#ffeb46');
+    rim.addColorStop(1, '#ff8a08');
+    const enamel = ctx.createLinearGradient(0, -24, 0, 24);
+    enamel.addColorStop(0, '#145bc5');
+    enamel.addColorStop(0.44, '#0d3396');
+    enamel.addColorStop(0.45, '#04154c');
+    enamel.addColorStop(1, '#082a92');
+    for (const [cell, amount] of cents.entries()) {
+      if (amount <= 0) continue;
+      const text = (amount / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+      const width = Math.min(136, Math.max(84, ctx.measureText(text).width + 28));
+      ctx.save();
+      ctx.translate((cell % 5) * 192 + 96, Math.floor(cell / 5) * 192 + 134);
+      ctx.beginPath();
+      ctx.roundRect(-width / 2, -29, width, 58, 17);
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = '#061031';
+      ctx.stroke();
+      ctx.fillStyle = rim;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(-width / 2 + 5, -24, width - 10, 48, 13);
+      ctx.fillStyle = enamel;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeText(text, -1, 4, width - 18);
+      ctx.fillStyle = '#fffdee';
+      ctx.fillText(text, -1, 2, width - 18);
+      ctx.restore();
+    }
+    ctx.restore();
+    this.map.needsUpdate = true;
+  }
+
   set(h: HoldAndWinState, previous?: HoldAndWinState) {
     this.ctx.clearRect(0, 0, 960, 576);
     h.cells.forEach((column, c) =>
@@ -260,7 +307,7 @@ void main(){
   // to fit a tall or wide display. In particular, coins must stay circular.
   vec2 cell = vec2(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz));
   vec2 fit = min(cell.x,cell.y) / cell;
-  if(pulse.z == -1.) fit=min(vec2(1.),fit*1.08);
+  if(pulse.z == -1. || pulse.z>=15.) fit=min(vec2(1.),fit*1.08);
   vec4 p = instanceMatrix * vec4(position.xy * fit,position.z,1.);
   vBoard = p.xy;
   vNormal = mat3(instanceMatrix) * normal;
@@ -296,7 +343,8 @@ void main(){
   float edge = smoothstep(.0,.3,.95-abs(n.z));
   float gloss = pow(abs(dot(n,normalize(vec3(.22,-.85,.34)))),8.);
   color = mix(color, vec3(.006,.002,.012)+gold*(.08*max(n.y,0.)+.75*gloss),edge);
-  if(vPulse.z>=0. || vPulse.z< -1.5){
+  // Half-step keeps interpolated crystal slot 15 out of the medallion range.
+  if((vPulse.z>=0. && vPulse.z<14.5) || vPulse.z< -1.5){
     // A negative index below -1 identifies a wheel on the base reels.
     // Moving blank medallions have no label or apparent payout.
     bool wheel=vPulse.z< -1.5;
@@ -336,7 +384,17 @@ void main(){
   float sweep = fract(.177*time+.043*vBoard.x);
   float light = 1.-smoothstep(.0,.16,abs((sweep-.5)*5.-vPos.x-.46*vPos.y));
   color += (.31*light + vPulse.w*.45)*(.08+color)*vec3(1.,.945,.71);
-  gl_FragColor = vec4(color*vPulse.x,1.);
+  color*=vPulse.x;
+  if(vPulse.z>=14.5){
+    // A stopped crystal keeps its printed amount legible through the line
+    // dimmer and flash. Its tag lives on the actual moving gem geometry.
+    float slot=floor(vPulse.z+.5)-15.;
+    float col=floor(slot/3.);
+    vec2 tile=vec2(col,3.-(slot-3.*col));
+    vec4 label=texture2D(numbers,(tile+vPos.xy+.5)/vec2(5.,4.),-.55);
+    color=mix(color,label.rgb,label.a);
+  }
+  gl_FragColor = vec4(color,1.);
   #include <colorspace_fragment>
 }`;
 

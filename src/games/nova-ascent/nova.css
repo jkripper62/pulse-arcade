@@ -214,6 +214,23 @@
 .na-prizes [data-prize='MAJOR'] {
   grid-area: 2/3;
 }
+.na-page[data-nova='fusion'] .na-prizes [data-prize='MAJOR'] {
+  grid-area: 1/3/3/4;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35dvh;
+  font-size: min(4.1cqw, 2.1dvh);
+}
+.na-page[data-nova='fusion'] .na-prizes [data-prize='MAJOR'] b {
+  font-size: min(5.3cqw, 2.95dvh);
+}
+.na-page[data-fusion-phase] .na-console > :not(.na-deck) {
+  visibility: hidden;
+  pointer-events: none;
+}
+.na-page[data-fusion-phase] .na-deck {
+  z-index: 5;
+}
 .na-prizes :is([data-prize='SUPER'], [data-prize='MAJOR']) {
   padding-left: 12%;
 }
@@ -903,6 +920,34 @@
 }
 .na-win-footer small {
   color: white;
+}
+.na-board-receipt {
+  position: absolute;
+  top: 64%;
+  left: 3%;
+  right: 3%;
+  display: grid;
+  gap: 1dvh;
+  color: white;
+  font: italic 900 min(4.4cqw, 2.35dvh)/1.14 var(--na-display);
+  text-shadow: 0 0.12em #041448;
+  animation: na-launch 480ms ease both;
+}
+.na-board-receipt > span {
+  justify-self: center;
+  display: flex;
+  gap: 3.8cqw;
+}
+.na-board-receipt b, .na-board-receipt strong {
+  color: var(--na-gold);
+}
+.na-board-receipt strong {
+  font-size: 1.3em;
+  -webkit-text-stroke: .15em #401049;
+  paint-order: stroke fill;
+}
+.na-page .na-board-receipt + .na-win-footer {
+  top: 82%;
 }
 .na-loading {
   position: absolute;

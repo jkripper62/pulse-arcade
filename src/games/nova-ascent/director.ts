@@ -7,6 +7,7 @@ import {
 } from '../triple-rocket/math';
 import type { Award } from '../triple-rocket/presentation';
 import type { NovaReels } from './reels';
+import type { Flyby } from './prismMotion';
 
 export const art = (file: string) =>
   '/assets/nova-ascent/' + file + '.webp' + (file === 'atlas' || file === 'sky' ? '?v=blast' : '');
@@ -63,6 +64,7 @@ export class Director {
   hit = [-100, -100, -100];
   active: RocketId[] = [];
   flight?: Flight;
+  swoop?: Flyby;
   wheel?: ReturnType<typeof wheelState>;
   award?: Award;
   awardStart = -100;

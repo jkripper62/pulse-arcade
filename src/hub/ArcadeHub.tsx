@@ -388,6 +388,8 @@ export function ArcadeHub({
 
             const rtpLabel = entry.id === 'bangkok-afterdark'
               ? (locale === 'th' ? '20 เส้นจ่าย' : entry.paylines)
+              : entry.id === 'nova-ascent'
+              ? (locale === 'th' ? 'เครดิตทดลอง' : 'Demo credits')
               : isSanta
               ? entry.rtp
               : `${entry.rtp.replace(' (Target)', '')} sample`;

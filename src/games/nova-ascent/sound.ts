@@ -1,5 +1,7 @@
 import { StudioAudioBank } from '../../core/studioAudio';
 import type { OrbitCue } from './OrbitRewards';
+import type { FusionFrame } from './fusion';
+import type { RocketId } from '../triple-rocket/math';
 import { startHeartbeatSuspenseRiser, type SuspenseRiserHandle } from '../../core/anticipation';
 import {
   kickAudioContextSync,
@@ -68,6 +70,19 @@ function ramp(bus: GainNode | undefined, to: number, fade = 0.024) {
   bus.gain.setTargetAtTime(to, now, fade);
 }
 
+// A short, reusable breath of air for the engines. Filtering it in flight
+// gives the hull a direction without pitching the soundtrack up in Turbo.
+function exhaustAir(c: AudioContext) {
+  const noise = c.createBuffer(1, c.sampleRate, c.sampleRate);
+  const channel = noise.getChannelData(0);
+  let seed = 137;
+  for (let i = 0; i < channel.length; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    channel[i] = seed / 0x80000000 - 1;
+  }
+  return noise;
+}
+
 // The music runs independently of render FPS. Flight, tension and celebration each
 // have their own cancellable submix, including any samples still being decoded.
 export class NovaSound {
@@ -79,6 +94,8 @@ export class NovaSound {
   private backing?: AudioBufferSourceNode;
   private backingGain?: GainNode;
   private flight?: GainNode;
+  private flyby?: GainNode;
+  private air?: AudioBuffer;
   private tension?: GainNode;
   private fanfare?: GainNode;
   private roll?: GainNode;
@@ -134,6 +151,7 @@ export class NovaSound {
     if (this.muted) {
       this.stopVoice();
       this.stopChime();
+      this.stopFlyby();
     }
     ramp(this.master, this.muted ? 0 : 0.86, 0.01);
     return this.muted;
@@ -174,12 +192,14 @@ export class NovaSound {
     return Math.exp(-phase * 8);
   }
 
-  private fx(key: Sample, volume: number, rate = 1, bus = this.effects, pan = 0, delaySec = 0) {
+  private fx(key: Sample, volume: number, rate = 1, bus = this.effects, pan = 0, delaySec = 0, span?: number) {
     const c = this.ctx;
     if (!c || !bus || this.muted) return;
     const start = c.currentTime;
+    const staged = bus === this.flyby;
     void this.bank.ready(c, key).then((buffer) => {
       const late = c.currentTime - start;
+      if (staged && this.flyby !== bus) return;
       if (!buffer || this.muted || this.ctx !== c || late > delaySec + 0.24) return;
       let dest: AudioNode = bus;
       if (pan && c.createStereoPanner) {
@@ -192,7 +212,9 @@ export class NovaSound {
         volume,
         rate,
         delaySec: Math.max(0, delaySec - late),
-        cooldownMs: key === 'latch' ? 30 : 68,
+        // The cinematic score spaces its own cues on the audio clock.
+        cooldownMs: staged ? 0 : key === 'latch' ? 30 : 68,
+        maxDurationSec: span,
       });
     });
   }
@@ -269,6 +291,217 @@ export class NovaSound {
 
   lock(count: number) {
     this.fx('coin', 0.55, [0.75, 0.84, 1, 1.125][count % 4]);
+  }
+
+  stopFlyby() {
+    if (!this.flyby) return;
+    ramp(this.flyby, 0, 0.004);
+    this.flyby = undefined;
+    ramp(this.backingGain, this.bedLevel(), 0.06);
+  }
+
+  // All samples and generated layers share one cancellable bus. The impact
+  // clock starts anew at each actual contact, even on a slow device.
+  private passage(scale: number, duckMs: number) {
+    const c = this.ctx;
+    if (!c || !this.effects || this.muted) return;
+    const bus = (this.flyby ??= route(c, this.effects));
+    const zero = c.currentTime;
+    const seconds = (ms: number) => (ms * scale) / 1000;
+    ramp(this.backingGain, 0.45, 0.033);
+    this.backingGain?.gain.setTargetAtTime(this.bedLevel(), zero + seconds(duckMs), 0.09);
+    const sample = (ms: number, key: Sample, volume: number, rate: number, span: number, pan = 0) =>
+      this.fx(key, volume, rate, bus, pan, seconds(ms), seconds(span));
+    const layer = (
+      ms: number,
+      length: number,
+      from: number,
+      to: number,
+      volume: number,
+      pan = 0,
+      travel?: number,
+    ) => {
+      const start = zero + seconds(ms);
+      const span = seconds(length);
+      const end = start + span;
+      const envelope = c.createGain();
+      const image = c.createStereoPanner?.();
+      if (image) {
+        image.pan.setValueAtTime(pan, start);
+        if (travel !== undefined) image.pan.linearRampToValueAtTime(travel, end);
+        envelope.connect(image);
+        image.connect(bus);
+      } else envelope.connect(bus);
+
+      let source: AudioScheduledSourceNode;
+      let filter: BiquadFilterNode | undefined;
+      let frequency: AudioParam;
+      if (travel !== undefined) {
+        const noise = c.createBufferSource();
+        noise.buffer = (this.air ??= exhaustAir(c));
+        filter = c.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 0.98;
+        frequency = filter.frequency;
+        noise.connect(filter);
+        filter.connect(envelope);
+        source = noise;
+      } else {
+        const tone = c.createOscillator();
+        frequency = tone.frequency;
+        tone.connect(envelope);
+        source = tone;
+      }
+      const rush = travel !== undefined;
+      frequency.setValueAtTime(from, start);
+      frequency.exponentialRampToValueAtTime(to, start + span * (rush ? 0.9 : 0.38));
+      const peak = start + (rush ? span * 0.46 : Math.min(0.005, span * 0.1));
+      envelope.gain.setValueAtTime(0, start);
+      envelope.gain.linearRampToValueAtTime(volume, peak);
+      if (!rush) envelope.gain.exponentialRampToValueAtTime(0.002, end - 0.004);
+      envelope.gain.linearRampToValueAtTime(0, end);
+      source.onended = () => {
+        source.disconnect();
+        filter?.disconnect();
+        envelope.disconnect();
+        image?.disconnect();
+      };
+      source.start(start);
+      source.stop(end);
+    };
+    return { sample, layer };
+  }
+
+  openBoards(ids: RocketId[], boards: number, guaranteed: boolean, turbo = false, still = false) {
+    this.stopFlyby();
+    const score = this.passage(still ? 1 : turbo ? 1650 / 3200 : 1, still ? 200 : 2820);
+    if (!score) return;
+    const { layer, sample } = score;
+    const number = 587.33 * pitch([0, 3, 7][boards - 1] ?? 0);
+    if (still) {
+      layer(0, 290, number, number, 0.12);
+      sample(0, 'coin', 0.28, number / 587.33, 300);
+      return;
+    }
+
+    // Warp, then one tuned intake for each arriving ship.
+    layer(0, 410, 190, 2850, 0.38, -0.43, 0.42);
+    layer(0, 435, 158, 55, 0.23);
+    ids.forEach((id, i) => {
+      const at = 300 + i * 140;
+      const pan = id === 'purple' ? -0.62 : id === 'red' ? 0 : 0.62;
+      const note = [293.66, 440, 587.33][i];
+      layer(at, 210, 2800, 360, 0.38, pan, pan * 0.36);
+      layer(at + 40, 230, note * 1.03, note, 0.148, pan);
+    });
+    // The title bounces up before the heavier medal lands.
+    layer(750, 245, 165, 294, 0.23);
+    sample(750, 'latch', 0.34, 1.42, 180);
+    layer(990, 550, 196, 49, 0.37);
+    sample(990, 'burst', 0.42, 1.17, 510);
+    sample(1000, 'rune', 0.3, 1, 450);
+    if (ids.includes('red') && !guaranteed) {
+      // Eight teeth cross the pointer before the board count locks.
+      [1060, 1115, 1180, 1255, 1340, 1450, 1590, 1760].forEach((ms, i) => {
+        layer(ms, 68, 1150 + 75 * i, 590 + 60 * i, 0.094);
+        sample(ms, 'latch', 0.175, 1.55 - 0.07 * i, 100);
+      });
+    } else {
+      // Sustained intake under a fixed count, with no spinning dial cue.
+      layer(1190, 690, 230, 2690, 0.22, 0.34, -0.32);
+      layer(1370, 485, 440, 440, 0.105, -0.18);
+      layer(1560, 345, 523.25, 523.25, 0.086, 0.18);
+    }
+    layer(1880, 490, 180, 73, 0.3);
+    layer(1880, 540, number, number, 0.14);
+    sample(1880, 'halo', 0.38, 1, 840);
+    sample(1895, 'coin', 0.31, number / 587.33, 690);
+    layer(2610, 300, 320, 4050, 0.3, -0.36, 0.35);
+    layer(2760, 335, 132, 73, 0.22);
+    sample(2760, 'latch', 0.43, 0.85, 300);
+  }
+
+  prismLaunch(turbo: boolean) {
+    this.stopFlyby();
+    const score = this.passage(turbo ? 0.52 : 1, 920);
+    if (!score) return;
+    const { layer, sample } = score;
+    // The turbine catches, crosses the screen and sheds its high end.
+    layer(0, 360, 175, 65, 0.26, -0.28);
+    sample(0, 'rune', 0.22, 1.5, 560, -0.43);
+    layer(0, 490, 230, 1950, 0.47, -0.62, -0.18);
+    layer(255, 620, 2530, 240, 0.35, -0.18, 0.46);
+    layer(410, 460, 110, 73, 0.19, 0.18);
+    layer(695, 225, 640, 3800, 0.27, 0.46, 0);
+  }
+
+  prismStrike(mult: number, board: number, last: boolean, turbo: boolean) {
+    const score = this.passage(turbo ? 0.52 : 1, last ? 390 : 330);
+    if (!score) return;
+    const { layer, sample } = score;
+    const pan = (board - 1) * 0.36;
+    const note = 587.33 * pitch(mult === 4 ? 7 : mult === 3 ? 3 : 0);
+    // The three multiplier values form D–F–A. A short, inharmonic attack
+    // and a softer octave give the coin a glassy ring over the hull thump.
+    layer(0, 220, 178, 82, last ? 0.29 : 0.21, pan);
+    layer(0, 142, note * 2.67, note * 2.67, 0.065, pan);
+    layer(4, last ? 460 : 330, note, note, 0.148, pan);
+    layer(9, last ? 375 : 190, note / 2, note / 2, 0.097, pan);
+    layer(24, 250, note * 2.01, note * 2, 0.07, -pan);
+    layer(0, 94, 4200, 1900, 0.22, pan, pan * 0.6);
+    sample(0, 'latch', 0.27, 1.38, 185, pan);
+    if (last) {
+      sample(24, 'coin', 0.3, 1.5, 490, pan);
+      layer(64, 355, 1174.66, 1174.66, 0.092, -pan);
+    }
+  }
+
+  echoLaunch(turbo: boolean) {
+    this.stopFlyby();
+    const score = this.passage(turbo ? 0.52 : 1, 760);
+    if (!score) return;
+    const { layer } = score;
+    // ECHO enters from the right. Two staggered engine pulses give the
+    // rising wind a distinct double beat before the first counter fills.
+    layer(0, 290, 146.83, 73.42, 0.23, 0.5);
+    layer(130, 310, 220, 110, 0.19, 0.22);
+    layer(0, 495, 185, 2330, 0.44, 0.72, -0.34);
+    layer(290, 460, 450, 3460, 0.25, -0.34, 0.14);
+    layer(390, 310, 282, 293.66, 0.095, -0.25);
+    layer(530, 220, 424, 440, 0.095, 0.12);
+  }
+
+  echoStrike(board: number, last: boolean, turbo: boolean) {
+    const score = this.passage(turbo ? 0.52 : 1, last ? 450 : 360);
+    if (!score) return;
+    const { layer, sample } = score;
+    const pan = (board - 1) * 0.32;
+    const note = 349.23 * pitch([0, 4, 7][board] ?? 0);
+    // The refill answers a rounded impact with a rising fifth, then an
+    // octave. Keep the response inside the gap to the following board.
+    layer(0, 215, 143, 73.42, 0.19, pan);
+    layer(0, 220, note * 0.91, note, 0.143, pan);
+    layer(71, 240, note * 1.47, note * 1.5, 0.11, pan * 0.5);
+    layer(141, last ? 365 : 197, note * 2, note * 2, 0.091, -pan);
+    layer(0, 198, 1800, 4400, 0.13, pan, -pan);
+    if (last) sample(70, 'halo', 0.21, 1.34, 450, pan);
+  }
+
+  boardImpact(frame: FusionFrame, grand: number, echo: boolean, turbo: boolean) {
+    const locks = frame.reduce((sum, b) => sum + b.newCells.length, 0);
+    const speed = turbo ? 0.4 : 1;
+    // During a flyover the caller defers the refill cue to echoStrike.
+    this.fx('latch', locks ? 0.33 : 0.18, locks ? 1.1 : 0.83);
+    if (locks) {
+      this.fx('coin', 0.42, pitch(Math.min(locks, 6) - 2), this.effects, -0.08, 0.035);
+      if (echo) this.fx('halo', 0.18, 1.64, this.effects, 0.47, 0.1 * speed);
+    }
+    if (grand) this.boardGrand();
+  }
+
+  boardGrand() {
+    this.fx('award', 0.55, 1.05);
+    this.sparkle([50, 57, 65, 69, 74, 81, 86], 0.14);
   }
 
   payout() {
@@ -528,6 +761,8 @@ export class NovaSound {
     document.removeEventListener('visibilitychange', this.visibility);
     this.unbind?.();
     this.resolve();
+    this.stopFlyby();
+    this.air = undefined;
     this.drop(-1);
     this.dismiss();
     this.backing?.stop();

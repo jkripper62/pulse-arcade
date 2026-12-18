@@ -1,0 +1,759 @@
+/* Galaxy Blast bonus camera. All motion replays saved frames, never controls the spin clock. */
+.nf-stage {
+  --nf-fx: 1;
+  --nf-intro-rate: 1;
+  --nf-speed: 680ms;
+  --nf-gold: #fff053;
+  --nf-stroke: #101139;
+  --nf-pops: url('/assets/nova-ascent/pops.webp');
+  --nf-metal: linear-gradient(
+    #fff8ab,
+    #ffdb06 14%,
+    #ff9c00 28%,
+    #fff59c 53%,
+    #ffa400 66%,
+    #a53601 92%,
+    #ffc400
+  );
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 20.65%;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: var(--na-width);
+  isolation: isolate;
+  container-type: size;
+  display: grid;
+  grid-template-rows: 17% minmax(0, 1fr);
+  text-align: center;
+  font: italic 900 16px/1 var(--na-display);
+  color: white;
+  letter-spacing: -0.02em;
+  -webkit-text-stroke: 0.126em var(--nf-stroke);
+  paint-order: stroke fill;
+  text-shadow: 0 0.07em var(--nf-stroke);
+  pointer-events: none;
+}
+.nf-stage[data-turbo='true'] {
+  --nf-fx: 0.52;
+  --nf-intro-rate: 0.515625;
+  --nf-speed: 260ms;
+}
+.nf-stage[data-boards='1'] {
+  grid-template-rows: minmax(0, 1fr) min(49%, 78cqw);
+}
+.nf-stage[data-boards='2'] {
+  grid-template-rows: 23% minmax(0, 1fr);
+}
+.nf-stage b,
+.nf-stage strong {
+  font-weight: 900;
+}
+.nf-stage .nf-mint {
+  position: absolute;
+}
+.na-page .nf-stage .nf-skip {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+}
+.nf-sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(transparent 15%, #0522857a 72%, #071445),
+    #0851be url('/assets/nova-ascent/sky.webp?v=blast') center top / cover;
+}
+.nf-sky i,
+.nf-take,
+.nf-burst i::after,
+.nf-frame::after,
+.nf-cell[data-occupied='false']::before {
+  display: block;
+  aspect-ratio: 1;
+  background: var(--nf-pops) 0 0 / 200% 200%;
+  pointer-events: none;
+}
+.nf-sky i {
+  position: absolute;
+  width: 5.7cqw;
+  animation: nf-drift linear infinite;
+}
+.nf-sky i:nth-child(even),
+.nf-frame::after,
+.nf-burst i:nth-child(odd)::after {
+  background-position: left bottom;
+}
+.nf-sky i:nth-child(3n) {
+  width: 15cqw;
+  background-position: right top;
+}
+.nf-fleet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 0;
+  padding-block: 1.1cqh 0.6cqh;
+}
+.nf-logo {
+  width: 80%;
+  height: 36%;
+  object-fit: contain;
+  margin-bottom: 1cqh;
+  animation: nf-hover 4s ease-in-out infinite;
+}
+.nf-formation {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: stretch;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+.nf-formation [data-ship] {
+  flex: 1 1 0;
+  max-width: 48%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+}
+.nf-booster {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  margin-bottom: -1.7cqh;
+  overflow: visible;
+  animation: nf-hover 2.2s ease-in-out infinite;
+}
+[data-ship='purple'] .nf-booster {
+  animation-delay: -0.52s;
+  rotate: -7deg;
+}
+[data-ship='green'] .nf-booster {
+  animation-delay: -1.06s;
+  rotate: 7deg;
+}
+.nf-jet {
+  transform-origin: 0 48px;
+  animation: nf-burn 0.14s ease-in-out infinite alternate;
+}
+.nf-turbine {
+  animation: nf-fan 0.78s linear infinite;
+}
+.nf-plaque {
+  width: 98%;
+  height: min(12.5cqw, 6.15cqh);
+  position: relative;
+  color: var(--nf-gold);
+  display: grid;
+  align-content: center;
+  gap: 0.06em;
+  font-size: min(4.6cqw, 2.9cqh);
+  line-height: 0.98;
+  padding-bottom: 0.32cqh;
+  isolation: isolate;
+  text-shadow:
+    0 0.06em #bb4b05,
+    0 0.13em var(--nf-stroke);
+}
+.nf-plaque::before {
+  content: '';
+  position: absolute;
+  inset: -4% -1%;
+  z-index: -1;
+  background: var(--na-art) 95.6781% 32.549% / 215.0943% 535.8974% no-repeat;
+}
+[data-ship='purple'] .nf-plaque::before {
+  background-position: 5.4734% 32.549%;
+  background-size: 216.955% 535.8974%;
+}
+[data-ship='green'] .nf-plaque::before {
+  background-position: 5.3812% 59.1176%;
+  background-size: 214.359% 535.8974%;
+}
+.nf-plaque span {
+  font-size: 0.77em;
+  color: white;
+  text-shadow: 0 0.09em var(--nf-stroke);
+}
+.nf-stage[data-draw='true'] [data-ship='red'] .nf-plaque span {
+  animation: nf-change calc(1.88s * var(--nf-intro-rate)) step-end both;
+}
+
+.nf-stage[data-boards='1'] .nf-plaque {
+  max-width: 40cqw;
+  height: 8cqh;
+  font-size: min(5.3cqw, 3.65cqh);
+}
+.nf-boards {
+  width: 100%;
+  min-height: 0;
+  padding: 0.2cqh 0.85cqw 0.85cqh;
+  display: grid;
+  gap: 1cqh;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.nf-board {
+  --nf-head: 4.7cqh;
+  align-self: stretch;
+  justify-self: center;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--nf-head) minmax(0, 1fr);
+}
+.nf-stage[data-boards='3'] .nf-board {
+  max-width: 72cqh;
+}
+.nf-stage[data-boards='1'] .nf-board {
+  --nf-head: 6.3cqh;
+}
+.nf-stage[data-boards='2'] .nf-board {
+  --nf-head: 5.55cqh;
+}
+.nf-board header {
+  display: grid;
+  grid-template-columns: 29% 42% 29%;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+  font-size: min(3.7cqw, calc(var(--nf-head) * 0.49));
+  padding: 0 1.3%;
+  margin: 0 2.8% -0.8cqh;
+  isolation: isolate;
+  white-space: nowrap;
+}
+.nf-board header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3% 0 5%;
+  background:
+    linear-gradient(#3199ff, #0c48c8 30%, #051f7a 54%, #081349 88%, #517be8) padding-box,
+    var(--nf-metal) border-box;
+  border: min(0.52cqh, 0.85cqw) solid transparent;
+  border-radius: 2cqh;
+  outline: 0.28cqh solid #14204d;
+}
+.nf-board header > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  height: 100%;
+  padding-bottom: 0.145em;
+}
+.nf-board header b {
+  font-size: 1.28em;
+  color: var(--nf-gold);
+  text-shadow:
+    0 0.06em #bc4810,
+    0 0.12em var(--nf-stroke);
+}
+.nf-board header > strong {
+  position: relative;
+  font-size: 1.26em;
+  gap: 0.14em;
+  color: var(--nf-gold);
+  text-shadow:
+    0 0.055em #ab3e04,
+    0 0.112em #441104;
+}
+.nf-board header > strong::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -3% -3% -4%;
+  background: var(--na-art) 95.6781% 32.549% / 215.0943% 535.8974% no-repeat;
+}
+.nf-board header i {
+  height: 55%;
+  aspect-ratio: 1;
+  background: var(--nf-pops) 0 0 / 200% 200%;
+}
+.nf-board[data-done='true'] header > span:last-child {
+  color: #bbf7ff;
+}
+.nf-board[data-low='true'] header > span:last-child b {
+  animation: nf-last 0.8s ease-in-out infinite;
+}
+.nf-board[data-grand='true'] header > span:last-child {
+  color: var(--nf-gold);
+  font-size: 1.14em;
+}
+.nf-board[data-reset='true'] header > span:last-child {
+  animation: nf-reload calc(0.62s * var(--nf-fx)) both;
+}
+
+.nf-frame {
+  position: relative;
+  background: #08184d;
+  border-radius: 5% / 12%;
+  margin-top: -0.07cqh;
+}
+.nf-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./race-frame.svg') center / 100% 100% no-repeat;
+}
+.nf-frame::after {
+  content: '';
+  position: absolute;
+  width: 4.2%;
+  left: -1%;
+  top: 3%;
+  animation: nf-glint 3.8s ease infinite;
+  animation-delay: calc(-0.97s * var(--board));
+}
+.nf-reels {
+  position: absolute;
+  inset: 4.1% 2.55%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(1px, 0.22cqh, 2px);
+}
+.nf-cell {
+  position: relative;
+  container-type: size;
+  border-radius: min(1.6cqw, 1cqh);
+  background: radial-gradient(ellipse at 50% 60%, #032065 11%, #013897 85%, #218dee);
+  box-shadow:
+    inset 0 0 0 0.17cqh #ffffff52,
+    inset 0 0.5cqh 1cqh #0004;
+  display: grid;
+  place-items: center;
+}
+.nf-cell[data-occupied='false']::before {
+  content: '';
+  width: 39cqmin;
+  opacity: 0.2;
+  background-position: left bottom;
+}
+.nf-cell[data-occupied='true'] {
+  background: radial-gradient(ellipse at 50% 58%, #022484, #0e63cf 68%, #61f5ff);
+}
+.nf-board[data-done='true']:not([data-grand='true']) .nf-cell {
+  background: #0a1c52;
+}
+.nf-board[data-done='true']:not([data-grand='true']) .nf-coin svg {
+  filter: saturate(0.46) brightness(0.83);
+}
+.nf-coin {
+  position: absolute;
+  width: min(100cqw, 132cqh);
+  height: min(100cqh, 108cqw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: -0.04em;
+  text-shadow: 0 0.07em #01012b;
+  font-size: 32cqmin;
+  white-space: nowrap;
+}
+.nf-coin svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nf-coin :is(b, small) {
+  position: relative;
+  -webkit-text-stroke-width: 0.115em;
+}
+.nf-coin small {
+  color: #fff865;
+  font-size: 0.72em;
+}
+.nf-coin[data-face='charged'] b {
+  color: #fffaa2;
+}
+.nf-cell[data-collected='true'] .nf-coin {
+  opacity: 0.4;
+  transform: scale(0.88);
+  transition:
+    transform 0.15s,
+    opacity 0.22s;
+}
+
+.na-world.na-front {
+  z-index: 5;
+}
+.na-page[data-fusion-phase] .na-console {
+  z-index: 6;
+}
+.nf-stage[data-phase='intro'] .nf-board {
+  animation: nf-split calc(420ms * var(--nf-intro-rate)) cubic-bezier(0.16, 0.76, 0.28, 1.14)
+    calc((2700ms + var(--board) * 70ms) * var(--nf-intro-rate)) both;
+}
+.nf-stage[data-phase='intro'] .nf-coin {
+  animation: nf-land calc(210ms * var(--nf-intro-rate)) ease-out
+    calc((2840ms + var(--col) * 40ms) * var(--nf-intro-rate)) both;
+}
+.na-front ~ .nf-stage[data-firing='purple'] .nf-formation [data-ship='purple'] .nf-booster,
+.na-front ~ .nf-stage[data-firing='green'] .nf-formation [data-ship='green'] .nf-booster {
+  opacity: 0;
+}
+.nf-stage[data-aiming='true'] .nf-cell:not([data-aim='true'], [data-prism='true']) {
+  opacity: 0.61;
+  transition: opacity 160ms;
+}
+.nf-cell[data-aim='true'] {
+  z-index: 3;
+  background: radial-gradient(ellipse, #f690ff, #9e24ef 64%, #480eae);
+}
+.nf-cell[data-aim='true']::after,
+.nf-cell[data-prism='true']::after {
+  content: '';
+  position: absolute;
+  width: 108cqmin;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 5cqmin solid #fffbb3;
+  border-block-color: #f891ff;
+  border-radius: 50%;
+  outline: 3cqmin solid #8400f2;
+  animation: nf-lock calc(0.52s * var(--nf-fx)) ease-in-out infinite alternate;
+}
+.nf-cell[data-prism='true']::after {
+  border-color: white;
+  animation: nf-shock calc(0.43s * var(--nf-fx)) ease-out both;
+}
+.nf-cell[data-aim='true'] .nf-coin {
+  transform: scale(1.08);
+}
+@keyframes nf-lock {
+  from {
+    transform: scale(1.22) rotate(-20deg);
+  }
+  to {
+    transform: scale(0.98) rotate(100deg);
+  }
+}
+@keyframes nf-shock {
+  from {
+    opacity: 1;
+    transform: scale(0.53);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.45);
+  }
+}
+.nf-cell[data-land='true'] .nf-coin {
+  animation: nf-land calc(0.36s * var(--nf-fx)) ease-out both;
+}
+.nf-cell[data-prism='true'],
+.nf-cell[data-land='true'] {
+  z-index: 2;
+}
+.nf-cell[data-prism='true'] .nf-coin {
+  animation: nf-boost calc(0.61s * var(--nf-fx)) both;
+}
+.nf-multi {
+  font-size: 67cqmin;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  color: #fffbb0;
+  -webkit-text-stroke: 0.15em #510776;
+  text-shadow:
+    0 0.09em #ff48ff,
+    0 0.18em #410052;
+  animation: nf-multiplier calc(0.78s * var(--nf-fx)) both;
+}
+.nf-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.nf-burst i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 35cqmin;
+  margin: -17.5cqmin;
+}
+.nf-burst i::after {
+  content: '';
+  animation: nf-star calc(0.45s * var(--nf-fx)) ease-out both;
+}
+.nf-cell[data-prism='true'] .nf-burst i::after {
+  animation-duration: calc(0.57s * var(--nf-fx));
+}
+.nf-board[data-roll='true'] .nf-cell[data-occupied='false'] {
+  overflow: hidden;
+}
+.nf-coin-trail {
+  position: absolute;
+  height: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(#0840a2 24%, #0492f8 52%, #ffe731 54%, #ff9718 62%, #fff6a0 68%, #e8750b 70%);
+  animation: nf-rush calc(var(--nf-speed) * 0.78) cubic-bezier(0.22, 0.04, 0.32, 1) both;
+  animation-delay: calc(var(--nf-speed) * 0.04 * var(--col));
+}
+.nf-jackpot {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: min(13cqw, 9cqh);
+  text-shadow:
+    0 0.06em #f07700,
+    0 0.15em #3d0912;
+  color: #fff342;
+  background: radial-gradient(ellipse, #ff9e15dc, transparent 75%);
+  animation: nf-grand calc(1.06s * var(--nf-fx)) ease both;
+}
+.nf-jackpot b {
+  font-size: 0.63em;
+  color: white;
+}
+.nf-stage[data-phase='intro'] .nf-jackpot {
+  animation-delay: calc(2.8s * var(--nf-intro-rate));
+}
+.nf-jackpot .nf-burst i {
+  width: 1em;
+  margin: -0.5em;
+}
+.nf-jackpot .nf-burst i::after {
+  animation-delay: calc(0.32s * var(--nf-fx));
+}
+.nf-take {
+  position: absolute;
+  z-index: 7;
+  width: min(10cqw, 6.5cqh);
+}
+@keyframes nf-drift {
+  from {
+    transform: translateY(-20cqh) rotate(0);
+    opacity: 0.01;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(102cqh) rotate(140deg);
+    opacity: 0.1;
+  }
+}
+@keyframes nf-hover {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.75cqh);
+  }
+}
+@keyframes nf-fan {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes nf-burn {
+  from {
+    transform: scale(0.95, 0.8);
+  }
+  to {
+    transform: scale(1.05, 1.15);
+  }
+}
+@keyframes nf-last {
+  50% {
+    transform: scale(1.2);
+    color: #ff8255;
+  }
+}
+@keyframes nf-reload {
+  0% {
+    transform: scale(0.9);
+  }
+  28% {
+    transform: scale(1.24) rotate(-5deg);
+  }
+  76% {
+    transform: scale(0.95);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes nf-glint {
+  0%,
+  52%,
+  100% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.7) rotate(100deg);
+  }
+}
+@keyframes nf-split {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-82% * var(--board))) scale(0.68);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes nf-land {
+  0% {
+    transform: translateY(-45%) scale(0.6, 1.3);
+    opacity: 0.1;
+  }
+  42% {
+    transform: translateY(10%) scale(1.18, 0.8);
+    opacity: 1;
+  }
+  73% {
+    transform: translateY(-9%) scale(0.91, 1.1);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes nf-boost {
+  0% {
+    transform: scale(0.73) rotate(-12deg);
+    filter: brightness(1.85);
+  }
+  30% {
+    transform: scale(1.34) rotate(5deg);
+    filter: brightness(1.5);
+  }
+  62% {
+    transform: scale(0.94);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes nf-change {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nf-multiplier {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 30%) scale(0.22);
+  }
+  19% {
+    opacity: 1;
+    transform: translate(-50%, -62%) scale(1.28) rotate(-8deg);
+  }
+  38%,
+  79% {
+    opacity: 1;
+    transform: translate(-50%, -51%) scale(0.93);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -122%) scale(0.7);
+  }
+}
+@keyframes nf-star {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  23% {
+    opacity: 1;
+    transform: translateY(-92%) scale(1.1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-216%) scale(0.5);
+  }
+}
+@keyframes nf-rush {
+  0% {
+    transform: translateY(-110%) scaleY(1.3);
+  }
+  1%,
+  16%,
+  31%,
+  48% {
+    opacity: 0.68;
+    transform: translateY(-110%) scaleY(1.56);
+  }
+  15%,
+  30%,
+  47% {
+    opacity: 0.7;
+    transform: translateY(110%) scaleY(1.45);
+  }
+  98%,
+  100% {
+    transform: translateY(116%);
+    opacity: 0;
+  }
+}
+@keyframes nf-grand {
+  0%,
+  18% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.16) rotate(-4deg);
+  }
+  51%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-stage *,
+  .nf-stage *::before,
+  .nf-stage *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .na-front ~ .nf-stage[data-firing='purple'] .nf-formation [data-ship='purple'] .nf-booster,
+  .na-front ~ .nf-stage[data-firing='green'] .nf-formation [data-ship='green'] .nf-booster {
+    opacity: 1;
+  }
+  .nf-coin-trail,
+  .nf-burst,
+  .nf-sky i,
+  .nf-multi {
+    display: none;
+  }
+  .nf-jackpot {
+    background: #04074570;
+  }
+}

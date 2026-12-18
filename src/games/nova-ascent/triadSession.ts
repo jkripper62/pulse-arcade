@@ -126,7 +126,7 @@ export class TriadSession {
     this.rehearsal = r;
   }
 
-  private current() {
+  assertCurrent() {
     if (this.storage && load(this.storage).revision !== this.saved.revision)
       throw new Error('NOVA round changed in another tab');
     const legacy = this.storage?.getItem('pulse_nova_ascent_hold_v1');
@@ -155,17 +155,17 @@ export class TriadSession {
     return locked(async () => {
       if (this.storage) this.saved = load(this.storage);
       if (this.saved.pending && this.rehearsal) this.saveDemo(null);
-      this.current();
+      this.assertCurrent();
       await this.debit();
       if (this.saved.phase === 'settling') await this.settle();
       return this.pending;
     });
   }
 
-  async start(bet: number, request: TriadRequest = {}): Promise<TriadRound> {
+  async start(bet: number, request: TriadRequest = {}, retiring = false): Promise<TriadRound> {
     const id = idFor(request.idempotencyKey);
     return locked(async () => {
-      this.current();
+      this.assertCurrent();
       if (this.pending) {
         if (this.pending.id !== id || this.pending.bet !== bet) throw new Error('NOVA round in progress');
         await this.debit();
@@ -188,7 +188,15 @@ export class TriadSession {
         if (balance < cost) throw new InsufficientFundsError(cost, balance);
       }
       const rng = fixture ? createRocketMulberry32(fixture.seed ?? 20261230) : this.rng;
+      // During migration only already claimable rewards belong to V2. Keep
+      // surplus out of the three-badge reset so it transfers to V3 intact.
+      const carry = retiring && claim ? v.reserve.slice() : undefined;
+      if (carry) v.reserve.fill(0);
       const r = createTriadRunner(this.params, bet, rng, v).play(id, request);
+      if (carry) {
+        r.before.reserve = carry;
+        r.after.reserve = r.after.reserve.map((n, i) => n + carry[i]);
+      }
       if (fixture) this.saveDemo(r);
       else {
         this.save({ pending: r, phase: r.cost ? 'debit' : 'play' });
@@ -201,7 +209,7 @@ export class TriadSession {
   private transition(update: (round: TriadRound) => TriadRound) {
     const expected = this.pending;
     return locked(async () => {
-      this.current();
+      this.assertCurrent();
       const r = this.pending;
       if (
         !expected ||
@@ -276,7 +284,7 @@ export class TriadSession {
 
   async finish(): Promise<void> {
     return locked(async () => {
-      this.current();
+      this.assertCurrent();
       const r = this.pending;
       if (!r) return;
       if (r.events[r.cursor].kind !== 'total') throw new Error('NOVA round incomplete');
