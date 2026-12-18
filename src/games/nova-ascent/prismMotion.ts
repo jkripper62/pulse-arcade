@@ -4,6 +4,7 @@ import { smooth } from './director';
 export type Point = { x: number; y: number };
 type PassClock = {
   start: number;
+  awaitingFrame?: boolean;
   rate: number;
   duration: number;
 };
@@ -16,6 +17,15 @@ export type EchoPass = PassClock & {
   hits: { board: number; at: number }[];
 };
 export type RocketPass = PrismPass | EchoPass;
+
+// The first 3D frame sets the shared visual and audio origin. Subsequent
+// frames (including a resize) must never restart the flight.
+export function startFlyby(pass: RocketPass, time: number) {
+  if (!pass.awaitingFrame) return;
+  pass.start = time;
+  pass.awaitingFrame = false;
+}
+
 export type Flyby = {
   pass: RocketPass;
   width: number;

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { makeShip } from './ships';
 import { exhaust } from './particles';
-import { prismPose, type Flyby } from './prismMotion';
+import { prismPose, startFlyby, type Flyby } from './prismMotion';
 
 // The board is HTML. Cut a transparent window in the existing WebGL canvas
 // above it, keeping the deck and peripheral sky in the regular camera pass.
@@ -59,6 +59,7 @@ export function makePrismFlight(gl: T.WebGLRenderer, fleet: T.Group, pops: T.Tex
   let raised = false;
   function render(flight: Flyby | undefined, width: number, height: number) {
     const time = performance.now();
+    if (flight) startFlyby(flight.pass, time);
     const pose = flight && prismPose(flight, time - flight.pass.start);
     const show = !!pose?.visible;
     if (show !== raised) {

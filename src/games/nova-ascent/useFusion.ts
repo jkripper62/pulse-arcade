@@ -6,7 +6,7 @@ import { reduceMotion, type Director } from './director';
 import type { FusionOutcome, FusionVault } from './fusion';
 import type { FusionRequest, FusionSession } from './fusionSession';
 import type { NovaSound } from './sound';
-import { echoPass, prismPass, type RocketPass } from './prismMotion';
+import { echoPass, prismPass, startFlyby, type RocketPass } from './prismMotion';
 
 export function fleet(vault: FusionVault) {
   function ship(i: number) {
@@ -78,7 +78,13 @@ export function useFusion(p: Props) {
     // Replay one ship at a time. Absolute deadlines keep camera, score and
     // counter reveals together on a slow frame or after resuming a tab.
     const fly = async (pass: RocketPass, quick: boolean) => {
+      pass.awaitingFrame = true;
       show('impact', 0, pass);
+      // Heavy board layout can consume a whole Turbo pass before WebGL
+      // paints. Bound the wait if rendering is suspended or unavailable.
+      await cancellableSleep(1200, () => interrupted() || !pass.awaitingFrame);
+      if (interrupted()) return;
+      startFlyby(pass, performance.now());
       if (pass.ship === 'green') sound.echoLaunch(quick);
       else sound.prismLaunch(quick);
       for (const [i, hit] of pass.hits.entries()) {

@@ -1,7 +1,7 @@
 import { Euler, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { FusionBoard, FusionFrame } from './fusion';
-import { echoPass, prismPass, prismPose, type Flyby } from './prismMotion';
+import { echoPass, prismPass, prismPose, startFlyby, type Flyby } from './prismMotion';
 
 function board(...boosts: FusionBoard['boosts']): FusionBoard {
   const cells: FusionBoard['cells'] = Array(15).fill(null);
@@ -37,6 +37,20 @@ function flight(turbo: boolean): Flyby {
     ],
   };
 }
+
+it('starts both Turbo flights on the first visible frame even after a slow board mount', () => {
+  for (const pass of [echoPass(saved(), true, 0)!, prismPass(saved(), true, 0)!]) {
+    pass.awaitingFrame = true;
+    const scene = { ...flight(true), pass };
+    const first = 1100;
+    startFlyby(pass, first);
+    expect(pass.awaitingFrame).toBe(false);
+    expect(prismPose(scene, first - pass.start).visible).toBe(true);
+    startFlyby(pass, first + 250);
+    expect(pass.start).toBe(first);
+    expect(pass.start + pass.hits[0].at).toBeGreaterThan(first + 250);
+  }
+});
 
 describe('PRISM flight', () => {
   it('skips a frame with only new locks', () => {
