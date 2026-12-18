@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { number } from './Results';
+import { number } from './format';
 import type { Counters } from './comparison';
 
 const rates = [

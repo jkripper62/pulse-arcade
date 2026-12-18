@@ -1,4 +1,5 @@
 import { build } from 'esbuild';
+import { buildUI } from './build-ui.mjs';
 import { pathToFileURL } from 'node:url';
 
 // Private entry points stay out of Vite's public assets and Cloudflare's dist.
@@ -13,15 +14,7 @@ const [backend, frontend] = await Promise.all([
     outdir: 'node_modules/.cache/pulse-math',
     metafile: true,
   }),
-  build({
-    entryPoints: ['tools/game-math/ui.tsx'],
-    bundle: true,
-    minify: true,
-    jsx: 'automatic',
-    target: 'es2022',
-    outfile: 'app.js',
-    write: false,
-  }),
+  buildUI(),
 ]);
 
 const file = Object.keys(backend.metafile.outputs)[0];

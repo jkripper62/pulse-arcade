@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { rtp, type Comparison, type Result } from './model';
 
-export function number(value: number, digits = 0) {
-  return value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-}
+import { number } from './format';
 
 function delta(value: number) {
   const change = Math.round(value * 100) / 100;

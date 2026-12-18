@@ -4,8 +4,11 @@ import { ApiError, createMathApi, type Job } from '../core';
 import { sameParams, type Input, type Result } from '../model';
 import { games } from '../registry';
 import { HostedStore } from './store';
-import { files, previewHash } from './private.generated.js';
-import { createPreview, previewRead, previewSchema, previewWrite, runPair } from '../preview';
+import { StudioJobs, StudioSessions } from './studioStorage';
+import { jobProgress } from '../progress';
+import { createFusion, runFusion, type FusionBlock, type FusionPair } from '../v3/service';
+import { files, previewHash, fusionHash } from './private.generated.js';
+import { createPreview, runPair } from '../preview';
 import type { Block } from '../comparison';
 
 const sessionSeconds = 4 * 60 * 60;
@@ -45,17 +48,17 @@ function decodeCover() {
 }
 
 function asset(path: string) {
-  const type: Record<string, string> = {
-    '/login.html': 'text/html; charset=utf-8',
-    '/index.html': 'text/html; charset=utf-8',
-    '/login.css': 'text/css; charset=utf-8',
-    '/app.css': 'text/css; charset=utf-8',
-    '/app.js': 'text/javascript; charset=utf-8',
-    '/cover.jpg': 'image/jpeg',
-  };
-  if (!Object.hasOwn(type, path)) throw new ApiError(404, 'ไม่พบหน้า');
+  // Only exact paths from the private build manifest can be served.
+  if (!Object.hasOwn(files, path)) throw new ApiError(404, 'ไม่พบหน้า');
+  const type = path.endsWith('.js')
+    ? 'text/javascript; charset=utf-8'
+    : path.endsWith('.css')
+      ? 'text/css; charset=utf-8'
+      : path === '/cover.jpg'
+        ? 'image/jpeg'
+        : 'text/html; charset=utf-8';
   const content = path === '/cover.jpg' ? decodeCover() : files[path];
-  return new Response(content, { headers: { 'Content-Type': type[path] } });
+  return new Response(content, { headers: { 'Content-Type': type } });
 }
 
 async function body(req: Request, type: string) {
@@ -85,6 +88,10 @@ async function body(req: Request, type: string) {
 export class MathRunner extends DurableObject<Env> {
   private stream?: Generator<void, Result, void>;
 
+  fusion(block: FusionBlock): FusionPair {
+    return runFusion(block);
+  }
+
   pair(block: Block) {
     return runPair(block);
   }
@@ -104,31 +111,33 @@ export class MathRunner extends DurableObject<Env> {
 
 export class MathStudio extends DurableObject<Env> {
   private api: ReturnType<typeof createMathApi>;
+  private fusion: ReturnType<typeof createFusion>;
   private preview: ReturnType<typeof createPreview>;
+  private readonly jobs: StudioJobs;
+  private readonly sessions: StudioSessions;
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    ctx.storage.sql.exec(
-      'CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL) STRICT',
-    );
+    this.sessions = new StudioSessions(ctx.storage);
+    this.jobs = new StudioJobs(ctx.storage.sql);
     this.api = createMathApi({ games, store: new HostedStore(ctx.storage), run: (job) => this.compare(job) });
-    const sql = ctx.storage.sql;
-    sql.exec(previewSchema);
+    this.fusion = createFusion({
+      engineHash: fusionHash,
+      read: (key) => this.jobs.read(key),
+      save: (key, data) => this.jobs.save(key, data),
+      run: async (block) => env.RUNNERS.getByName('private-fusion').fusion(block),
+      schedule: () => ctx.storage.setAlarm(Date.now() + 150),
+    });
     this.preview = createPreview({
       engineHash: previewHash,
-      read: () => {
-        const row = sql.exec<{ job: string }>(previewRead).toArray()[0];
-        return row && JSON.parse(row.job);
-      },
-      save: (job) => {
-        sql.exec(previewWrite, JSON.stringify(job));
-      },
+      read: () => this.jobs.read('triad'),
+      save: (job) => this.jobs.save('triad', job),
       run: async (block) => env.RUNNERS.getByName('private-triad').pair(block),
       schedule: () => ctx.storage.setAlarm(Date.now() + 150),
     });
   }
 
   async alarm() {
-    await this.preview.tick();
+    await Promise.all([this.preview.tick(), this.fusion.tick()]);
   }
 
   private async compare({ game, params, spins, seed, bet, baseline }: Job) {
@@ -145,7 +154,6 @@ export class MathStudio extends DurableObject<Env> {
 
   private async route(req: Request) {
     const path = new URL(req.url).pathname;
-    const sql = this.ctx.storage.sql;
     const secret = this.env.ADMIN_KEY_SHA256;
     const digest = async (id: string) => hex(await sha256(secret + ':' + id));
     const token = req.headers
@@ -165,20 +173,14 @@ export class MathStudio extends DurableObject<Env> {
       if (!subtle.timingSafeEqual(candidate, expected)) return redirect('/login?error=1');
       const id = hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
       const hashed = await digest(id);
-      sql.exec('DELETE FROM sessions WHERE expires<=? OR digest=?', Date.now(), old);
-      sql.exec(
-        'INSERT INTO sessions(digest,expires) VALUES (?,?)',
-        hashed,
-        Date.now() + 1000 * sessionSeconds,
-      );
+      const now = Date.now();
+      this.sessions.rotate(old, hashed, now + 1000 * sessionSeconds, now);
       const previewHost = new URL(req.url).hostname.startsWith('pulse-arcade-math-preview.');
       const res = redirect(previewHost ? '/#triad' : '/');
       res.headers.set('Set-Cookie', setCookie(id, sessionSeconds));
       return res;
     }
-    const signedIn = () =>
-      old &&
-      sql.exec('SELECT 1 FROM sessions WHERE digest=? AND expires>?', old, Date.now()).toArray().length;
+    const signedIn = () => this.sessions.valid(old, Date.now());
     if (!signedIn()) {
       if (req.method === 'GET' && path === '/') return redirect('/login');
       throw new ApiError(401, 'กรุณาเข้าสู่ระบบอีกครั้ง');
@@ -194,10 +196,15 @@ export class MathStudio extends DurableObject<Env> {
         throw new ApiError(400, 'ข้อมูล JSON ไม่ถูกต้อง');
       }
       if (path === '/api/logout') {
-        sql.exec('DELETE FROM sessions WHERE digest=?', old);
+        this.sessions.revoke(old);
         return Response.json({ ok: true }, { headers: { 'Set-Cookie': setCookie('', 0) } });
       }
     }
+    if (req.method === 'GET' && path === '/api/fusion/progress')
+      return Response.json(jobProgress(this.jobs.read('job'), fusionHash));
+    if (req.method === 'GET' && path === '/api/triad/progress')
+      return Response.json(jobProgress(this.jobs.read('triad'), previewHash));
+    if (path.startsWith('/api/fusion')) return Response.json(await this.fusion.api(path, req.method, data));
     if (path.startsWith('/api/triad')) return Response.json(await this.preview.api(path, req.method, data));
     return Response.json(await this.api(path, req.method === 'POST' ? 'POST' : 'GET', data));
   }

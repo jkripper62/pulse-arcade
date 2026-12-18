@@ -24,7 +24,7 @@ export const games = new Map<string, GameAdapter>([
   [
     'nova-ascent',
     {
-      title: 'NOVA ASCENT',
+      title: 'To The Moon',
       file: 'src/games/nova-ascent/approved.json',
       fields: novaFields,
       defaults: novaDefaults,

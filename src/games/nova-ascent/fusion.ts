@@ -85,7 +85,40 @@ export function crystalChance(countAfterLanding: number): number {
   return (1 + ((level - 1) * 2) / 9) / 100;
 }
 
-function passGrid(active: RocketId[]): RocketGrid {
+// Live rounds always use these defaults. The private math studio can pass
+// an isolated set of rules for a trial without mutating the game profile.
+export const fusionDefaults = {
+  weights: fusionWeights,
+  paytable: NOVA_RULES.paytable,
+  coins: NOVA_RULES.coinTable.entries,
+  buyCoins: BASE_HOLD_COIN_TABLE,
+  chances: ROCKET_IDS.map(() => Array.from({ length: 10 }, (_, i) => crystalChance(i + 1))),
+  spark: Number(HOLD_MATH_TUNING.purpleExtraBoostSparkProb),
+  secondary: Number(HOLD_MATH_TUNING.purpleBoostCoinProb),
+  targets: HOLD_TOTAL_CELLS,
+  cap: Number(MAX_SINGLE_COIN_MULT),
+  boostWeights: [1, 1, 1],
+  boardWeights: [20, 50, 30],
+  turns: 3,
+  echo: 4,
+  resetAt: 1,
+  land: Number(HOLD_MATH_TUNING.baseCellLandProb),
+  taper: [0.008, 0.24, 0.6],
+  grand: JACKPOT_MULTS.GRAND,
+  passes: {
+    SINGLE_ROCKET: { ships: 1, seeds: 1, boards: 0 },
+    TRIPLE_POP: { ships: 3, seeds: 3, boards: 3 },
+  },
+};
+export type FusionRules = typeof fusionDefaults;
+
+function pickThree(roll: number, weights: number[]) {
+  const [first, second, third] = weights;
+  const total = first + second + third;
+  return roll < first / total ? 0 : roll < (first + second) / total ? 1 : 2;
+}
+
+function passGrid(active: RocketId[], seeds = active.length): RocketGrid {
   // Disjoint symbols on the first two reels keep purchase reveals free of
   // apparent line wins. Only the purchased crystals become starting coins.
   const grid: RocketGrid = [
@@ -99,11 +132,19 @@ function passGrid(active: RocketId[]): RocketGrid {
     const col = active.length === 1 ? 2 : i === 0 ? 0 : i === active.length - 1 ? 4 : 2;
     grid[col][1] = ROCKET_TO_TOKEN[id];
   });
+  let remaining = seeds - active.length;
+  for (let i = 0; remaining > 0 && i < HOLD_TOTAL_CELLS; i++) {
+    const col = i % ROCKET_GRID_COLS,
+      row = Math.floor(i / ROCKET_GRID_COLS);
+    if (!isRocketTokenSymbol(grid[col][row])) {
+      grid[col][row] = ROCKET_TO_TOKEN[active[remaining % active.length]];
+      remaining--;
+    }
+  }
   return grid;
 }
 
-function coinPicker(rng: RocketRngFn, bet: number, buy?: RocketBuyPassTier) {
-  const table = buy ? BASE_HOLD_COIN_TABLE : NOVA_RULES.coinTable.entries;
+function coinPicker(rng: RocketRngFn, bet: number, table: FusionRules['coins']) {
   const weight = table.reduce((sum, coin) => sum + coin.weight, 0);
   return (): FusionCoin => {
     let roll = rng() * weight;
@@ -123,7 +164,8 @@ function charge(
   counts: number[],
   rng: RocketRngFn,
   buy?: RocketBuyPassTier,
-  forced?: RocketId[],
+  forced: RocketId[] | undefined = undefined,
+  rules = fusionDefaults,
 ) {
   const flyEvents: RocketFlyEvent[] = [];
   const triggered = new Set<RocketId>();
@@ -137,7 +179,9 @@ function charge(
       if (!buy) counts[slot]++;
       // One roll for each matching crystal until this color has launched.
       // Later crystals still fly up and seed coins, but cannot launch it twice.
-      const pop = !triggered.has(id) && (forced ? forced.includes(id) : rng() < crystalChance(counts[slot]));
+      const pop =
+        !triggered.has(id) &&
+        (forced ? forced.includes(id) : rng() < rules.chances[slot][Math.min(counts[slot], 10) - 1]);
       if (pop) triggered.add(id);
       flyEvents.push({
         col,
@@ -154,21 +198,21 @@ function charge(
   return { active, flyEvents };
 }
 
-function finalizeBoard(board: FusionBoard, bet: number): FusionBoard {
+function finalizeBoard(board: FusionBoard, bet: number, rules: FusionRules): FusionBoard {
   board.grand = board.cells.every((cell) => cell !== null);
   if (board.grand) board.left = 0;
-  const grandCents = board.grand ? JACKPOT_MULTS.GRAND * bet * 100 : 0;
+  const grandCents = board.grand ? rules.grand * bet * 100 : 0;
   // Cumulative snapshots, never incremental credits. Only the final frame
   // contributes to settlement, including boards which stopped earlier.
   board.totalCents = board.cells.reduce((sum, cell) => sum + (cell?.cents ?? 0), grandCents);
   return board;
 }
 
-function prism(previous: FusionBoard, next: FusionBoard, bet: number, rng: RocketRngFn) {
+function prism(previous: FusionBoard, next: FusionBoard, bet: number, rng: RocketRngFn, rules: FusionRules) {
   // PRISM can fire even on the last miss. Select distinct, previously locked
   // cash coins so new coins always arrive at their displayed value first.
-  if (rng() >= HOLD_MATH_TUNING.purpleExtraBoostSparkProb) return;
-  const cap = MAX_SINGLE_COIN_MULT * bet * 100;
+  if (rng() >= rules.spark) return;
+  const cap = rules.cap * bet * 100;
   const eligible: number[] = [];
   previous.cells.forEach((coin, index) => {
     if (coin?.kind === 'cash' && coin.cents < cap) eligible.push(index);
@@ -176,18 +220,22 @@ function prism(previous: FusionBoard, next: FusionBoard, bet: number, rng: Rocke
   if (!eligible.length) return;
   const primary = eligible[Math.floor(rng() * eligible.length)];
   for (const index of eligible) {
-    if (index !== primary && rng() >= HOLD_MATH_TUNING.purpleBoostCoinProb) continue;
-    const mult = 2 + Math.floor(rng() * 3);
+    if (index !== primary) {
+      // Reserve one slot for the primary even when it appears last.
+      const reserved = index < primary ? 1 : 0;
+      if (next.boosts.length + reserved >= rules.targets || rng() >= rules.secondary) continue;
+    }
+    const mult = 2 + pickThree(rng(), rules.boostWeights);
     next.cells[index] = { kind: 'cash', cents: Math.min(cap, previous.cells[index]!.cents * mult) };
     next.boosts.push({ index, mult });
   }
 }
 
-function landChance(empty: number) {
+function landChance(empty: number, rules: FusionRules) {
   // Keep the base game's near-full taper. ECHO changes the number of attempts
   // only. A successful final cell is always honoured, including simultaneous hits.
-  const taper = empty === 1 ? 0.008 : empty === 2 ? 0.24 : empty <= 4 ? 0.6 : 1;
-  return HOLD_MATH_TUNING.baseCellLandProb * taper;
+  const taper = empty <= 2 ? rules.taper[empty - 1] : empty <= 4 ? rules.taper[2] : 1;
+  return rules.land * taper;
 }
 
 function bonusFrames(
@@ -198,15 +246,16 @@ function bonusFrames(
   pick: () => FusionCoin,
   buy?: RocketBuyPassTier,
   fixture?: FusionFixture,
+  rules = fusionDefaults,
 ): FusionFrame[] {
   if (!active.length) return [];
-  const turns = active.includes('green') ? 4 : 3;
+  const turns = active.includes('green') ? rules.echo : rules.turns;
   const purple = active.includes('purple');
   let count = 1;
-  if (buy === 'TRIPLE_POP') count = 3;
+  if (buy && rules.passes[buy].boards) count = rules.passes[buy].boards;
   else if (active.includes('red')) {
     const roll = rng();
-    count = fixture?.boards ?? (roll < 0.2 ? 1 : roll < 0.7 ? 2 : 3);
+    count = fixture?.boards ?? 1 + pickThree(roll, rules.boardWeights);
   }
   if (!Number.isInteger(count) || count < 1 || count > 3) throw new RangeError('Invalid NOVA board count');
 
@@ -221,6 +270,7 @@ function bonusFrames(
         totalCents: 0,
       },
       bet,
+      rules,
     ),
   );
   const frames = [initial];
@@ -232,7 +282,7 @@ function bonusFrames(
       if (!previous.left) return next;
       next.cells = previous.cells.slice();
       const empty = previous.cells.flatMap((coin, index) => (coin ? [] : [index]));
-      const probability = landChance(empty.length);
+      const probability = landChance(empty.length, rules);
       for (const index of empty) {
         const land = fixture?.grand ? frames.length > 1 || index !== empty.at(-1) : rng() < probability;
         if (land) {
@@ -240,9 +290,9 @@ function bonusFrames(
           next.newCells.push(index);
         }
       }
-      if (purple) prism(previous, next, bet, rng);
-      next.left = next.newCells.length ? turns : previous.left - 1;
-      return finalizeBoard(next, bet);
+      if (purple) prism(previous, next, bet, rng, rules);
+      next.left = next.newCells.length >= rules.resetAt ? turns : previous.left - 1;
+      return finalizeBoard(next, bet, rules);
     });
     frames.push(frame);
   }
@@ -257,6 +307,7 @@ export function playFusion(
   rng: RocketRngFn,
   buy?: RocketBuyPassTier,
   fixture?: FusionFixture,
+  rules = fusionDefaults,
 ): FusionOutcome {
   if (
     !BET_LEVELS.some((value) => value === bet) ||
@@ -268,25 +319,30 @@ export function playFusion(
     throw new RangeError('Invalid NOVA crystal counts');
 
   const after = { counts: before.counts.slice(), purple: before.purple.slice() };
-  const forced =
-    buy === 'TRIPLE_POP'
-      ? [...ROCKET_IDS]
-      : buy === 'SINGLE_ROCKET'
-        ? [ROCKET_IDS[Math.floor(rng() * ROCKET_IDS.length)]]
-        : fixture?.active;
-  const grid = fixture?.grid ?? (forced ? passGrid(forced) : generateRocketBaseGrid(rng, fusionWeights));
-  const winLines = buy ? [] : evaluateRocketPaylines(grid, bet, NOVA_RULES.paytable);
+  const pass = buy && rules.passes[buy];
+  let forced = fixture?.active;
+  if (pass) {
+    const ids = [...ROCKET_IDS];
+    if (pass.ships === 3) forced = ids;
+    else {
+      forced = [];
+      while (forced.length < pass.ships) forced.push(ids.splice(Math.floor(rng() * ids.length), 1)[0]);
+    }
+  }
+  const grid =
+    fixture?.grid ?? (forced ? passGrid(forced, pass?.seeds) : generateRocketBaseGrid(rng, rules.weights));
+  const winLines = buy ? [] : evaluateRocketPaylines(grid, bet, rules.paytable);
   const lineCents = winLines.reduce((sum, line) => sum + Math.round(line.payout * 100), 0);
   // Only unconsumed V2 PRISMs can affect a base win. Never multiply a bonus.
   const mult = lineCents > 0 ? (after.purple.shift()?.mult ?? 1) : 1;
   const baseCents = lineCents * mult;
-  const { active, flyEvents } = charge(grid, after.counts, rng, buy, forced);
+  const { active, flyEvents } = charge(grid, after.counts, rng, buy, forced, rules);
 
-  const pick = coinPicker(rng, bet, buy);
+  const pick = coinPicker(rng, bet, buy ? rules.buyCoins : rules.coins);
   const starting = Array<FusionCoin | null>(HOLD_TOTAL_CELLS).fill(null);
   for (const { col, row } of flyEvents) starting[row * ROCKET_GRID_COLS + col] = pick();
   const values = starting.map((coin) => coin?.cents ?? 0);
-  const frames = bonusFrames(active, starting, bet, rng, pick, buy, fixture);
+  const frames = bonusFrames(active, starting, bet, rng, pick, buy, fixture, rules);
   const totalCents = frames.at(-1)?.reduce((sum, board) => sum + board.totalCents, baseCents) ?? baseCents;
   return { bet, buy, grid, winLines, flyEvents, values, baseCents, mult, active, frames, totalCents, after };
 }

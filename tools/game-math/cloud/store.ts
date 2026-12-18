@@ -4,10 +4,15 @@ import type { Profile, Revision } from '../model';
 import { games } from '../registry';
 import { engineHash } from './private.generated.js';
 
+type HistoryRow = { id: number; fingerprint: string; data: string };
+
 // Only the first start seeds the hosted profile. Redeploying code must never
 // overwrite an operator's approvals, nor let another title read their history.
 export class HostedStore implements MathStore {
   private sql: SqlStorage;
+  // Keep only the most recently opened game's 50 rows. Read the actual
+  // profile and approval target from SQLite on every version check.
+  private recent?: { game: string; rows: HistoryRow[] };
   constructor(private storage: DurableObjectStorage) {
     this.sql = storage.sql;
     this.sql.exec(`
@@ -31,17 +36,20 @@ export class HostedStore implements MathStore {
   }
 
   history(game: string, fingerprint: string): Revision[] {
-    return this.sql
-      .exec<{ id: number; fingerprint: string; data: string }>(
-        'SELECT id,fingerprint,data FROM revisions WHERE game=? ORDER BY id DESC LIMIT 50',
-        game,
-      )
-      .toArray()
-      .map((row) => ({
-        ...JSON.parse(row.data),
-        id: row.id,
-        current: row.fingerprint === fingerprint,
-      }));
+    if (this.recent?.game !== game) {
+      const rows = this.sql
+        .exec<HistoryRow>(
+          'SELECT id,fingerprint,data FROM revisions WHERE game=? ORDER BY id DESC LIMIT 50',
+          game,
+        )
+        .toArray();
+      this.recent = { game, rows };
+    }
+    return this.recent.rows.map((row) => ({
+      ...JSON.parse(row.data),
+      id: row.id,
+      current: row.fingerprint === fingerprint,
+    }));
   }
 
   find(game: string, fingerprint: string, id: number): StoredRevision | undefined {
@@ -58,6 +66,7 @@ export class HostedStore implements MathStore {
 
   save(game: string, fingerprint: string, data: StoredRevision) {
     checkCurrent(this.read(game).fingerprint, fingerprint);
+    if (this.recent?.game === game) this.recent = undefined;
     return this.sql
       .exec<{ id: number }>(
         'INSERT INTO revisions(game,fingerprint,data) VALUES (?,?,?) RETURNING id',

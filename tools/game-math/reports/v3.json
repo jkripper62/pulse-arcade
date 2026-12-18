@@ -1,0 +1,3570 @@
+{
+  "engineHash": "34b826927f6a2a032ff9e0685ed93687f17b7979839dd1b0ddb0fb3917c77010",
+  "revision": "9c5e665fe844a7ac2e803a9cf2436bef822e11e4",
+  "sources": {
+    "src/games/nova-ascent/approved.json": "2f70be2ceaa41a03a28967fe4498627ff3ad8a444eb296c85d414767f0c616d4",
+    "src/games/nova-ascent/fusion.ts": "3073ef67d8e30b201fd0d5c379e6db79e4ead081b283faf7dec15d8a812fab89",
+    "src/games/nova-ascent/math.ts": "6a43e6c8a1ddeb8bb56b6d474e17fdacd1260f70542964c85348f9012dc8f833",
+    "src/games/nova-ascent/tuning.ts": "ef0c1e62c4785659279344cd2094e6958e616ed51b9fc5e069654faec42d7952",
+    "src/games/triple-rocket/math/holdAndWin.ts": "19ce37315d474eae31ce9e76148cec86f202f79a08f3d46ff39256dd40d7f539",
+    "src/games/triple-rocket/math/index.ts": "fdf06df67b5a1fb4a84f632f977ccb432f4d0016391c96457c9c04d16ca4ae90",
+    "src/games/triple-rocket/math/paytable.ts": "79ac444c531c5ee7318e2f253cf88bfbbd2fc53780ade1c4fba20c5835b3d781",
+    "src/games/triple-rocket/math/rngEngine.ts": "1e3d00e7cac0d3942a423adcb11a6bc18ec00b09486c9719a00cb4665dff3d46",
+    "src/games/triple-rocket/math/rocketEngine.ts": "cbfa8d93165ef691540cacb9a2750409713a841e047f1c0628bda6751785a54a",
+    "tools/game-math/comparison.ts": "4eeeebdaeb50c9be6a350e46fa479125bb4b5a1780d11d3a682d68066534d978",
+    "tools/game-math/v3/meter.ts": "97e488cac47767f83f166602011961d40b0451ce3fd4e2802fa255198ecb6121",
+    "tools/game-math/v3/production.ts": "677fb5f4d16b67b2ea9abdebae608524247aef97ca78cd571ad2def6edb8342c"
+  },
+  "bet": 10,
+  "studies": {
+    "base": {
+      "seed": 20261230,
+      "blockSize": 10000000,
+      "streams": [
+        {
+          "seed": 20261230,
+          "spins": 10000000,
+          "draws": 199609057,
+          "counts": [
+            10,
+            45,
+            54
+          ],
+          "totalCents": 20837867420,
+          "totals": {
+            "spins": 10000000,
+            "draws": 199609057,
+            "costCents": 10000000000,
+            "totalCents": 20837867420,
+            "baseCents": 5066550920,
+            "bonusCents": 15771316500,
+            "extraBoardCents": 2629787000,
+            "prismCents": 5899833000,
+            "grandCents": 240000000,
+            "maxCents": 5776500,
+            "sumSquaredX": 4806221853.459071,
+            "paid": 4157257,
+            "above": 1935197,
+            "equal": 19738,
+            "lineHit": 4015210,
+            "combo": 2270156,
+            "fourPlus": 578299,
+            "fiveBet": 282049,
+            "entries": 216022,
+            "boards": 296180,
+            "full": 48,
+            "turns": 3416105,
+            "echoRefills": 442139,
+            "sparks": 225525,
+            "boosted": 477861,
+            "masks": [
+              0,
+              71072,
+              71823,
+              481,
+              71682,
+              464,
+              499,
+              1
+            ],
+            "maskCents": [
+              0,
+              7996369000,
+              4844240000,
+              107936500,
+              2695037000,
+              83141500,
+              44256500,
+              336000
+            ],
+            "boardCounts": [
+              157916,
+              36054,
+              22052
+            ],
+            "grandCounts": [
+              215974,
+              48,
+              0,
+              0
+            ],
+            "boostCounts": [
+              159100,
+              159597,
+              159164
+            ],
+            "jackpots": [
+              88289,
+              18053,
+              383
+            ],
+            "jackpotCents": [
+              1765780000,
+              1805300000,
+              383000000
+            ],
+            "lineCounts": [
+              6936503,
+              1341516,
+              330204
+            ],
+            "lineCents": [
+              3274957960,
+              1062876520,
+              728716440
+            ],
+            "crystals": [
+              2665594,
+              2664946,
+              2666647
+            ],
+            "histogram": [
+              5842743,
+              2202322,
+              1084779,
+              588107,
+              100886,
+              140652,
+              40511
+            ]
+          }
+        },
+        {
+          "seed": 209811931,
+          "spins": 10000000,
+          "draws": 199834664,
+          "counts": [
+            62,
+            29,
+            5
+          ],
+          "totalCents": 20969240180,
+          "totals": {
+            "spins": 10000000,
+            "draws": 199834664,
+            "costCents": 10000000000,
+            "totalCents": 20969240180,
+            "baseCents": 5063747680,
+            "bonusCents": 15905492500,
+            "extraBoardCents": 2606319000,
+            "prismCents": 5966501500,
+            "grandCents": 260000000,
+            "maxCents": 6024000,
+            "sumSquaredX": 4940700907.410307,
+            "paid": 4156148,
+            "above": 1935529,
+            "equal": 19598,
+            "lineHit": 4013442,
+            "combo": 2269206,
+            "fourPlus": 578045,
+            "fiveBet": 283559,
+            "entries": 217554,
+            "boards": 298056,
+            "full": 52,
+            "turns": 3436607,
+            "echoRefills": 446228,
+            "sparks": 228092,
+            "boosted": 483038,
+            "masks": [
+              0,
+              71855,
+              72069,
+              516,
+              72087,
+              472,
+              551,
+              4
+            ],
+            "maskCents": [
+              0,
+              8066566000,
+              4801056000,
+              113770000,
+              2783322000,
+              90361500,
+              49264000,
+              1153000
+            ],
+            "boardCounts": [
+              158954,
+              36698,
+              21902
+            ],
+            "grandCounts": [
+              217502,
+              52,
+              0,
+              0
+            ],
+            "boostCounts": [
+              160495,
+              161508,
+              161035
+            ],
+            "jackpots": [
+              88829,
+              18157,
+              376
+            ],
+            "jackpotCents": [
+              1776580000,
+              1815700000,
+              376000000
+            ],
+            "lineCounts": [
+              6935769,
+              1339876,
+              330818
+            ],
+            "lineCents": [
+              3273837120,
+              1060922840,
+              728987720
+            ],
+            "crystals": [
+              2664904,
+              2667758,
+              2671240
+            ],
+            "histogram": [
+              5843852,
+              2201021,
+              1083376,
+              588192,
+              100806,
+              141878,
+              40875
+            ]
+          }
+        },
+        {
+          "seed": 399362632,
+          "spins": 10000000,
+          "draws": 199785082,
+          "counts": [
+            75,
+            3,
+            96
+          ],
+          "totalCents": 20882296960,
+          "totals": {
+            "spins": 10000000,
+            "draws": 199785082,
+            "costCents": 10000000000,
+            "totalCents": 20882296960,
+            "baseCents": 5058117960,
+            "bonusCents": 15824179000,
+            "extraBoardCents": 2587731000,
+            "prismCents": 5947963500,
+            "grandCents": 195000000,
+            "maxCents": 5425000,
+            "sumSquaredX": 4615455969.32028,
+            "paid": 4156079,
+            "above": 1932977,
+            "equal": 19843,
+            "lineHit": 4013184,
+            "combo": 2268389,
+            "fourPlus": 575613,
+            "fiveBet": 283243,
+            "entries": 216834,
+            "boards": 297391,
+            "full": 39,
+            "turns": 3431016,
+            "echoRefills": 441575,
+            "sparks": 227642,
+            "boosted": 482761,
+            "masks": [
+              0,
+              71548,
+              72323,
+              486,
+              71518,
+              507,
+              452,
+              0
+            ],
+            "maskCents": [
+              0,
+              8068304000,
+              4801587000,
+              104562500,
+              2728583000,
+              88978000,
+              32164500,
+              0
+            ],
+            "boardCounts": [
+              158233,
+              36645,
+              21956
+            ],
+            "grandCounts": [
+              216795,
+              39,
+              0,
+              0
+            ],
+            "boostCounts": [
+              161084,
+              160779,
+              160898
+            ],
+            "jackpots": [
+              89207,
+              17934,
+              400
+            ],
+            "jackpotCents": [
+              1784140000,
+              1793400000,
+              400000000
+            ],
+            "lineCounts": [
+              6928988,
+              1337410,
+              329746
+            ],
+            "lineCents": [
+              3271158120,
+              1058966680,
+              727993160
+            ],
+            "crystals": [
+              2668277,
+              2666200,
+              2669650
+            ],
+            "histogram": [
+              5843921,
+              2203259,
+              1085301,
+              584276,
+              101146,
+              141393,
+              40704
+            ]
+          }
+        },
+        {
+          "seed": 588913333,
+          "spins": 10000000,
+          "draws": 199713640,
+          "counts": [
+            41,
+            12,
+            27
+          ],
+          "totalCents": 20940650340,
+          "totals": {
+            "spins": 10000000,
+            "draws": 199713640,
+            "costCents": 10000000000,
+            "totalCents": 20940650340,
+            "baseCents": 5074907840,
+            "bonusCents": 15865742500,
+            "extraBoardCents": 2601813500,
+            "prismCents": 5955643500,
+            "grandCents": 270000000,
+            "maxCents": 5726560,
+            "sumSquaredX": 5006437677.142324,
+            "paid": 4161920,
+            "above": 1937055,
+            "equal": 19607,
+            "lineHit": 4019969,
+            "combo": 2271932,
+            "fourPlus": 578853,
+            "fiveBet": 283214,
+            "entries": 216566,
+            "boards": 296721,
+            "full": 54,
+            "turns": 3425188,
+            "echoRefills": 443349,
+            "sparks": 227659,
+            "boosted": 481836,
+            "masks": [
+              0,
+              71586,
+              71815,
+              494,
+              71661,
+              507,
+              501,
+              2
+            ],
+            "maskCents": [
+              0,
+              8049798500,
+              4815700000,
+              111273000,
+              2755596000,
+              87686000,
+              45052500,
+              636500
+            ],
+            "boardCounts": [
+              158341,
+              36295,
+              21930
+            ],
+            "grandCounts": [
+              216512,
+              54,
+              0,
+              0
+            ],
+            "boostCounts": [
+              160908,
+              160019,
+              160909
+            ],
+            "jackpots": [
+              88281,
+              17914,
+              395
+            ],
+            "jackpotCents": [
+              1765620000,
+              1791400000,
+              395000000
+            ],
+            "lineCounts": [
+              6942752,
+              1343070,
+              331700
+            ],
+            "lineCents": [
+              3277789920,
+              1064779320,
+              732338600
+            ],
+            "crystals": [
+              2664504,
+              2666334,
+              2666433
+            ],
+            "histogram": [
+              5838080,
+              2205258,
+              1084665,
+              588783,
+              101218,
+              141389,
+              40607
+            ]
+          }
+        },
+        {
+          "seed": 778464034,
+          "spins": 10000000,
+          "draws": 199878641,
+          "counts": [
+            42,
+            59,
+            124
+          ],
+          "totalCents": 21000635600,
+          "totals": {
+            "spins": 10000000,
+            "draws": 199878641,
+            "costCents": 10000000000,
+            "totalCents": 21000635600,
+            "baseCents": 5066305600,
+            "bonusCents": 15934330000,
+            "extraBoardCents": 2614997000,
+            "prismCents": 5964906500,
+            "grandCents": 245000000,
+            "maxCents": 5821500,
+            "sumSquaredX": 4928049371.393821,
+            "paid": 4160185,
+            "above": 1935829,
+            "equal": 19572,
+            "lineHit": 4016988,
+            "combo": 2269088,
+            "fourPlus": 577389,
+            "fiveBet": 283723,
+            "entries": 217558,
+            "boards": 298287,
+            "full": 49,
+            "turns": 3439641,
+            "echoRefills": 443365,
+            "sparks": 228283,
+            "boosted": 483936,
+            "masks": [
+              0,
+              72023,
+              72158,
+              511,
+              71920,
+              499,
+              443,
+              4
+            ],
+            "maskCents": [
+              0,
+              8080777500,
+              4841253500,
+              112767500,
+              2775276500,
+              89409500,
+              34127000,
+              718500
+            ],
+            "boardCounts": [
+              158979,
+              36429,
+              22150
+            ],
+            "grandCounts": [
+              217509,
+              49,
+              0,
+              0
+            ],
+            "boostCounts": [
+              161317,
+              160811,
+              161808
+            ],
+            "jackpots": [
+              89019,
+              18059,
+              428
+            ],
+            "jackpotCents": [
+              1780380000,
+              1805900000,
+              428000000
+            ],
+            "lineCounts": [
+              6935503,
+              1341380,
+              330329
+            ],
+            "lineCents": [
+              3274456400,
+              1063123360,
+              728725840
+            ],
+            "crystals": [
+              2667001,
+              2663429,
+              2669951
+            ],
+            "histogram": [
+              5839815,
+              2204784,
+              1084889,
+              586789,
+              101013,
+              141813,
+              40897
+            ]
+          }
+        },
+        {
+          "seed": 968014735,
+          "spins": 10000000,
+          "draws": 199646705,
+          "counts": [
+            24,
+            45,
+            5
+          ],
+          "totalCents": 20880201400,
+          "totals": {
+            "spins": 10000000,
+            "draws": 199646705,
+            "costCents": 10000000000,
+            "totalCents": 20880201400,
+            "baseCents": 5067388400,
+            "bonusCents": 15812813000,
+            "extraBoardCents": 2607631500,
+            "prismCents": 5908644000,
+            "grandCents": 240000000,
+            "maxCents": 6041000,
+            "sumSquaredX": 4843470723.305081,
+            "paid": 4158948,
+            "above": 1935145,
+            "equal": 19431,
+            "lineHit": 4016996,
+            "combo": 2269986,
+            "fourPlus": 576821,
+            "fiveBet": 283007,
+            "entries": 216321,
+            "boards": 296277,
+            "full": 48,
+            "turns": 3421082,
+            "echoRefills": 445829,
+            "sparks": 226767,
+            "boosted": 480616,
+            "masks": [
+              0,
+              71509,
+              71439,
+              460,
+              71941,
+              477,
+              487,
+              8
+            ],
+            "maskCents": [
+              0,
+              8016907000,
+              4806411500,
+              102685000,
+              2764840500,
+              81113500,
+              38238000,
+              2617500
+            ],
+            "boardCounts": [
+              158296,
+              36094,
+              21931
+            ],
+            "grandCounts": [
+              216273,
+              48,
+              0,
+              0
+            ],
+            "boostCounts": [
+              160257,
+              160286,
+              160073
+            ],
+            "jackpots": [
+              88350,
+              18066,
+              409
+            ],
+            "jackpotCents": [
+              1767000000,
+              1806600000,
+              409000000
+            ],
+            "lineCounts": [
+              6936870,
+              1339218,
+              331514
+            ],
+            "lineCents": [
+              3274810480,
+              1061649840,
+              730928080
+            ],
+            "crystals": [
+              2665032,
+              2665670,
+              2669977
+            ],
+            "histogram": [
+              5841052,
+              2204372,
+              1085343,
+              586226,
+              101502,
+              140873,
+              40632
+            ]
+          }
+        },
+        {
+          "seed": 1157565436,
+          "spins": 10000000,
+          "draws": 199539826,
+          "counts": [
+            12,
+            3,
+            25
+          ],
+          "totalCents": 20649132940,
+          "totals": {
+            "spins": 10000000,
+            "draws": 199539826,
+            "costCents": 10000000000,
+            "totalCents": 20649132940,
+            "baseCents": 5069908440,
+            "bonusCents": 15579224500,
+            "extraBoardCents": 2529291500,
+            "prismCents": 5822118000,
+            "grandCents": 185000000,
+            "maxCents": 5834000,
+            "sumSquaredX": 4469173979.489414,
+            "paid": 4157822,
+            "above": 1935496,
+            "equal": 19691,
+            "lineHit": 4016139,
+            "combo": 2270677,
+            "fourPlus": 578810,
+            "fiveBet": 282586,
+            "entries": 216310,
+            "boards": 295843,
+            "full": 37,
+            "turns": 3407092,
+            "echoRefills": 442768,
+            "sparks": 225594,
+            "boosted": 476751,
+            "masks": [
+              0,
+              71456,
+              71524,
+              484,
+              71848,
+              511,
+              486,
+              1
+            ],
+            "maskCents": [
+              0,
+              7939963500,
+              4696505000,
+              100459000,
+              2717489500,
+              83430500,
+              41308000,
+              69000
+            ],
+            "boardCounts": [
+              158242,
+              36603,
+              21465
+            ],
+            "grandCounts": [
+              216273,
+              37,
+              0,
+              0
+            ],
+            "boostCounts": [
+              159352,
+              158625,
+              158774
+            ],
+            "jackpots": [
+              88249,
+              17748,
+              375
+            ],
+            "jackpotCents": [
+              1764980000,
+              1774800000,
+              375000000
+            ],
+            "lineCounts": [
+              6942720,
+              1339320,
+              331816
+            ],
+            "lineCents": [
+              3277227400,
+              1061357840,
+              731323200
+            ],
+            "crystals": [
+              2662975,
+              2663187,
+              2667198
+            ],
+            "histogram": [
+              5842178,
+              2202635,
+              1084137,
+              588464,
+              101385,
+              141013,
+              40188
+            ]
+          }
+        },
+        {
+          "seed": 1347116137,
+          "spins": 10000000,
+          "draws": 199683277,
+          "counts": [
+            16,
+            124,
+            0
+          ],
+          "totalCents": 20923358580,
+          "totals": {
+            "spins": 10000000,
+            "draws": 199683277,
+            "costCents": 10000000000,
+            "totalCents": 20923358580,
+            "baseCents": 5076141080,
+            "bonusCents": 15847217500,
+            "extraBoardCents": 2609345000,
+            "prismCents": 5942525000,
+            "grandCents": 280000000,
+            "maxCents": 5374500,
+            "sumSquaredX": 5010653965.2319355,
+            "paid": 4161681,
+            "above": 1937816,
+            "equal": 19618,
+            "lineHit": 4020111,
+            "combo": 2272842,
+            "fourPlus": 579056,
+            "fiveBet": 283159,
+            "entries": 216680,
+            "boards": 296622,
+            "full": 56,
+            "turns": 3421525,
+            "echoRefills": 442157,
+            "sparks": 227297,
+            "boosted": 481649,
+            "masks": [
+              0,
+              71677,
+              71851,
+              483,
+              71695,
+              487,
+              484,
+              3
+            ],
+            "maskCents": [
+              0,
+              8053499000,
+              4805936500,
+              113151500,
+              2743015000,
+              91442500,
+              39763000,
+              410000
+            ],
+            "boardCounts": [
+              158597,
+              36224,
+              21859
+            ],
+            "grandCounts": [
+              216624,
+              56,
+              0,
+              0
+            ],
+            "boostCounts": [
+              160354,
+              160921,
+              160374
+            ],
+            "jackpots": [
+              88405,
+              17975,
+              373
+            ],
+            "jackpotCents": [
+              1768100000,
+              1797500000,
+              373000000
+            ],
+            "lineCounts": [
+              6948658,
+              1340777,
+              332080
+            ],
+            "lineCents": [
+              3279643640,
+              1062844880,
+              733652560
+            ],
+            "crystals": [
+              2668553,
+              2664597,
+              2665825
+            ],
+            "histogram": [
+              5838319,
+              2204247,
+              1085542,
+              588733,
+              101531,
+              141043,
+              40585
+            ]
+          }
+        },
+        {
+          "seed": 1536666838,
+          "spins": 10000000,
+          "draws": 199729072,
+          "counts": [
+            49,
+            49,
+            6
+          ],
+          "totalCents": 20923360360,
+          "totals": {
+            "spins": 10000000,
+            "draws": 199729072,
+            "costCents": 10000000000,
+            "totalCents": 20923360360,
+            "baseCents": 5071782360,
+            "bonusCents": 15851578000,
+            "extraBoardCents": 2561662000,
+            "prismCents": 5946577500,
+            "grandCents": 280000000,
+            "maxCents": 6147000,
+            "sumSquaredX": 5006268176.722655,
+            "paid": 4159763,
+            "above": 1936316,
+            "equal": 19696,
+            "lineHit": 4017935,
+            "combo": 2270579,
+            "fourPlus": 578866,
+            "fiveBet": 283164,
+            "entries": 216854,
+            "boards": 296969,
+            "full": 56,
+            "turns": 3426309,
+            "echoRefills": 443341,
+            "sparks": 227639,
+            "boosted": 483236,
+            "masks": [
+              0,
+              71628,
+              71834,
+              496,
+              71895,
+              488,
+              513,
+              0
+            ],
+            "maskCents": [
+              0,
+              8089524000,
+              4734157500,
+              107338500,
+              2782507000,
+              96025000,
+              42026000,
+              0
+            ],
+            "boardCounts": [
+              158538,
+              36517,
+              21799
+            ],
+            "grandCounts": [
+              216798,
+              56,
+              0,
+              0
+            ],
+            "boostCounts": [
+              161542,
+              160162,
+              161532
+            ],
+            "jackpots": [
+              88254,
+              17798,
+              383
+            ],
+            "jackpotCents": [
+              1765080000,
+              1779800000,
+              383000000
+            ],
+            "lineCounts": [
+              6941954,
+              1340299,
+              331677
+            ],
+            "lineCents": [
+              3277448280,
+              1063083320,
+              731250760
+            ],
+            "crystals": [
+              2666114,
+              2664450,
+              2668446
+            ],
+            "histogram": [
+              5840237,
+              2203751,
+              1084167,
+              588681,
+              101198,
+              141304,
+              40662
+            ]
+          }
+        },
+        {
+          "seed": 1726217539,
+          "spins": 10000000,
+          "draws": 199641585,
+          "counts": [
+            7,
+            144,
+            18
+          ],
+          "totalCents": 20867624240,
+          "totals": {
+            "spins": 10000000,
+            "draws": 199641585,
+            "costCents": 10000000000,
+            "totalCents": 20867624240,
+            "baseCents": 5067132240,
+            "bonusCents": 15800492000,
+            "extraBoardCents": 2599908500,
+            "prismCents": 5939893500,
+            "grandCents": 215000000,
+            "maxCents": 5205000,
+            "sumSquaredX": 4721389185.853098,
+            "paid": 4159511,
+            "above": 1935737,
+            "equal": 19598,
+            "lineHit": 4017193,
+            "combo": 2270916,
+            "fourPlus": 577217,
+            "fiveBet": 282409,
+            "entries": 216407,
+            "boards": 296318,
+            "full": 43,
+            "turns": 3415680,
+            "echoRefills": 440417,
+            "sparks": 228446,
+            "boosted": 483127,
+            "masks": [
+              0,
+              71964,
+              71671,
+              478,
+              71322,
+              479,
+              491,
+              2
+            ],
+            "maskCents": [
+              0,
+              8072788000,
+              4808682000,
+              105011500,
+              2683950000,
+              84927000,
+              44108500,
+              1025000
+            ],
+            "boardCounts": [
+              158357,
+              36189,
+              21861
+            ],
+            "grandCounts": [
+              216364,
+              43,
+              0,
+              0
+            ],
+            "boostCounts": [
+              160894,
+              160995,
+              161238
+            ],
+            "jackpots": [
+              88440,
+              17825,
+              418
+            ],
+            "jackpotCents": [
+              1768800000,
+              1782500000,
+              418000000
+            ],
+            "lineCounts": [
+              6936555,
+              1341540,
+              330040
+            ],
+            "lineCents": [
+              3275456120,
+              1063224760,
+              728451360
+            ],
+            "crystals": [
+              2662917,
+              2668767,
+              2667876
+            ],
+            "histogram": [
+              5840489,
+              2204176,
+              1085249,
+              587677,
+              100833,
+              141067,
+              40509
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "spins": 100000000,
+        "draws": 1997061549,
+        "costCents": 100000000000,
+        "totalCents": 208874368020,
+        "baseCents": 50681982520,
+        "bonusCents": 158192385500,
+        "extraBoardCents": 25948486000,
+        "prismCents": 59294606000,
+        "grandCents": 2410000000,
+        "maxCents": 6147000,
+        "sumSquaredX": 48347821809.32799,
+        "paid": 41589314,
+        "above": 19357097,
+        "equal": 196392,
+        "lineHit": 40167167,
+        "combo": 22703771,
+        "fourPlus": 5778969,
+        "fiveBet": 2830113,
+        "entries": 2167106,
+        "boards": 2968664,
+        "full": 482,
+        "turns": 34240245,
+        "echoRefills": 4431168,
+        "sparks": 2272944,
+        "boosted": 4814811,
+        "masks": [
+          0,
+          716318,
+          718507,
+          4889,
+          717569,
+          4891,
+          4907,
+          25
+        ],
+        "maskCents": [
+          0,
+          80434496500,
+          47955529000,
+          1078955000,
+          27429616500,
+          876515000,
+          410308000,
+          6965500
+        ],
+        "boardCounts": [
+          1584453,
+          363748,
+          218905
+        ],
+        "grandCounts": [
+          2166624,
+          482,
+          0,
+          0
+        ],
+        "boostCounts": [
+          1605303,
+          1603703,
+          1605805
+        ],
+        "jackpots": [
+          885323,
+          179529,
+          3940
+        ],
+        "jackpotCents": [
+          17706460000,
+          17952900000,
+          3940000000
+        ],
+        "lineCounts": [
+          69386272,
+          13404406,
+          3309924
+        ],
+        "lineCents": [
+          32756785440,
+          10622829360,
+          7302367720
+        ],
+        "crystals": [
+          26655871,
+          26655338,
+          26683243
+        ],
+        "histogram": [
+          58410686,
+          22035825,
+          10847448,
+          5875928,
+          1011518,
+          1412425,
+          406170
+        ]
+      }
+    },
+    "SINGLE_ROCKET": {
+      "seed": 328490127,
+      "blockSize": 100000,
+      "streams": [
+        {
+          "seed": 328490127,
+          "spins": 100000,
+          "draws": 16911357,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 12547623000,
+          "totals": {
+            "spins": 100000,
+            "draws": 16911357,
+            "costCents": 8000000000,
+            "totalCents": 12547623000,
+            "baseCents": 0,
+            "bonusCents": 12547623000,
+            "extraBoardCents": 1857573000,
+            "prismCents": 5247489500,
+            "grandCents": 95000000,
+            "maxCents": 6678000,
+            "sumSquaredX": 727005.2767187433,
+            "paid": 100000,
+            "above": 46928,
+            "equal": 370,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 4904,
+            "entries": 100000,
+            "boards": 136355,
+            "full": 19,
+            "turns": 1644022,
+            "echoRefills": 217256,
+            "sparks": 107684,
+            "boosted": 219893,
+            "masks": [
+              0,
+              33329,
+              33152,
+              0,
+              33519,
+              0,
+              0,
+              0
+            ],
+            "maskCents": [
+              0,
+              6931336500,
+              3543286500,
+              0,
+              2073000000,
+              0,
+              0,
+              0
+            ],
+            "boardCounts": [
+              73451,
+              16743,
+              9806
+            ],
+            "grandCounts": [
+              99981,
+              19,
+              0,
+              0
+            ],
+            "boostCounts": [
+              73186,
+              73396,
+              73311
+            ],
+            "jackpots": [
+              40124,
+              8157,
+              193
+            ],
+            "jackpotCents": [
+              802480000,
+              815700000,
+              193000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              33329,
+              33152,
+              33519
+            ],
+            "histogram": [
+              0,
+              52702,
+              27814,
+              14580,
+              4815,
+              89,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 518040828,
+          "spins": 100000,
+          "draws": 16966802,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 12504410500,
+          "totals": {
+            "spins": 100000,
+            "draws": 16966802,
+            "costCents": 8000000000,
+            "totalCents": 12504410500,
+            "baseCents": 0,
+            "bonusCents": 12504410500,
+            "extraBoardCents": 1885333500,
+            "prismCents": 5199607000,
+            "grandCents": 100000000,
+            "maxCents": 5535000,
+            "sumSquaredX": 715893.4933203189,
+            "paid": 100000,
+            "above": 47044,
+            "equal": 345,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 4787,
+            "entries": 100000,
+            "boards": 137093,
+            "full": 20,
+            "turns": 1650177,
+            "echoRefills": 215751,
+            "sparks": 107001,
+            "boosted": 217773,
+            "masks": [
+              0,
+              33089,
+              33518,
+              0,
+              33393,
+              0,
+              0,
+              0
+            ],
+            "maskCents": [
+              0,
+              6868067500,
+              3586334500,
+              0,
+              2050008500,
+              0,
+              0,
+              0
+            ],
+            "boardCounts": [
+              73081,
+              16745,
+              10174
+            ],
+            "grandCounts": [
+              99980,
+              20,
+              0,
+              0
+            ],
+            "boostCounts": [
+              72576,
+              72580,
+              72617
+            ],
+            "jackpots": [
+              40447,
+              8184,
+              172
+            ],
+            "jackpotCents": [
+              808940000,
+              818400000,
+              172000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              33089,
+              33518,
+              33393
+            ],
+            "histogram": [
+              0,
+              52611,
+              27868,
+              14734,
+              4698,
+              89,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 707591529,
+          "spins": 100000,
+          "draws": 16937657,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 12489823500,
+          "totals": {
+            "spins": 100000,
+            "draws": 16937657,
+            "costCents": 8000000000,
+            "totalCents": 12489823500,
+            "baseCents": 0,
+            "bonusCents": 12489823500,
+            "extraBoardCents": 1863998500,
+            "prismCents": 5225440500,
+            "grandCents": 105000000,
+            "maxCents": 5289500,
+            "sumSquaredX": 719876.9380078141,
+            "paid": 100000,
+            "above": 46963,
+            "equal": 335,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 4852,
+            "entries": 100000,
+            "boards": 136567,
+            "full": 21,
+            "turns": 1646060,
+            "echoRefills": 216103,
+            "sparks": 107073,
+            "boosted": 219201,
+            "masks": [
+              0,
+              33323,
+              33349,
+              0,
+              33328,
+              0,
+              0,
+              0
+            ],
+            "maskCents": [
+              0,
+              6900126500,
+              3558695000,
+              0,
+              2031002000,
+              0,
+              0,
+              0
+            ],
+            "boardCounts": [
+              73335,
+              16763,
+              9902
+            ],
+            "grandCounts": [
+              99979,
+              21,
+              0,
+              0
+            ],
+            "boostCounts": [
+              73187,
+              73035,
+              72979
+            ],
+            "jackpots": [
+              40165,
+              7946,
+              156
+            ],
+            "jackpotCents": [
+              803300000,
+              794600000,
+              156000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              33323,
+              33349,
+              33328
+            ],
+            "histogram": [
+              0,
+              52702,
+              28020,
+              14426,
+              4765,
+              87,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 897142230,
+          "spins": 100000,
+          "draws": 16968050,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 12521681500,
+          "totals": {
+            "spins": 100000,
+            "draws": 16968050,
+            "costCents": 8000000000,
+            "totalCents": 12521681500,
+            "baseCents": 0,
+            "bonusCents": 12521681500,
+            "extraBoardCents": 1860587000,
+            "prismCents": 5238520000,
+            "grandCents": 80000000,
+            "maxCents": 5400000,
+            "sumSquaredX": 711248.1362109384,
+            "paid": 100000,
+            "above": 46967,
+            "equal": 361,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 4839,
+            "entries": 100000,
+            "boards": 136907,
+            "full": 16,
+            "turns": 1648107,
+            "echoRefills": 215649,
+            "sparks": 107458,
+            "boosted": 219414,
+            "masks": [
+              0,
+              33247,
+              33374,
+              0,
+              33379,
+              0,
+              0,
+              0
+            ],
+            "maskCents": [
+              0,
+              6932190500,
+              3567068500,
+              0,
+              2022422500,
+              0,
+              0,
+              0
+            ],
+            "boardCounts": [
+              73305,
+              16483,
+              10212
+            ],
+            "grandCounts": [
+              99984,
+              16,
+              0,
+              0
+            ],
+            "boostCounts": [
+              73254,
+              72945,
+              73215
+            ],
+            "jackpots": [
+              40182,
+              8183,
+              174
+            ],
+            "jackpotCents": [
+              803640000,
+              818300000,
+              174000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              33247,
+              33374,
+              33379
+            ],
+            "histogram": [
+              0,
+              52672,
+              27894,
+              14595,
+              4755,
+              84,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 1086692931,
+          "spins": 100000,
+          "draws": 16962984,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 12617643000,
+          "totals": {
+            "spins": 100000,
+            "draws": 16962984,
+            "costCents": 8000000000,
+            "totalCents": 12617643000,
+            "baseCents": 0,
+            "bonusCents": 12617643000,
+            "extraBoardCents": 1873659500,
+            "prismCents": 5320810500,
+            "grandCents": 95000000,
+            "maxCents": 5679000,
+            "sumSquaredX": 731520.6966406187,
+            "paid": 100000,
+            "above": 47402,
+            "equal": 387,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 4878,
+            "entries": 100000,
+            "boards": 136780,
+            "full": 19,
+            "turns": 1646317,
+            "echoRefills": 212812,
+            "sparks": 108909,
+            "boosted": 223228,
+            "masks": [
+              0,
+              33602,
+              33495,
+              0,
+              32903,
+              0,
+              0,
+              0
+            ],
+            "maskCents": [
+              0,
+              7019523500,
+              3565611500,
+              0,
+              2032508000,
+              0,
+              0,
+              0
+            ],
+            "boardCounts": [
+              73205,
+              16810,
+              9985
+            ],
+            "grandCounts": [
+              99981,
+              19,
+              0,
+              0
+            ],
+            "boostCounts": [
+              74432,
+              74403,
+              74393
+            ],
+            "jackpots": [
+              40226,
+              8035,
+              184
+            ],
+            "jackpotCents": [
+              804520000,
+              803500000,
+              184000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              33602,
+              33495,
+              32903
+            ],
+            "histogram": [
+              0,
+              52211,
+              28183,
+              14728,
+              4792,
+              86,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 1276243632,
+          "spins": 100000,
+          "draws": 16969970,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 12657275500,
+          "totals": {
+            "spins": 100000,
+            "draws": 16969970,
+            "costCents": 8000000000,
+            "totalCents": 12657275500,
+            "baseCents": 0,
+            "bonusCents": 12657275500,
+            "extraBoardCents": 1874431500,
+            "prismCents": 5305267000,
+            "grandCents": 135000000,
+            "maxCents": 5248000,
+            "sumSquaredX": 771029.0293359468,
+            "paid": 100000,
+            "above": 47161,
+            "equal": 352,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 4937,
+            "entries": 100000,
+            "boards": 136664,
+            "full": 27,
+            "turns": 1649481,
+            "echoRefills": 216973,
+            "sparks": 107916,
+            "boosted": 220402,
+            "masks": [
+              0,
+              33219,
+              33296,
+              0,
+              33485,
+              0,
+              0,
+              0
+            ],
+            "maskCents": [
+              0,
+              6984994500,
+              3588540000,
+              0,
+              2083741000,
+              0,
+              0,
+              0
+            ],
+            "boardCounts": [
+              73332,
+              16672,
+              9996
+            ],
+            "grandCounts": [
+              99973,
+              27,
+              0,
+              0
+            ],
+            "boostCounts": [
+              73777,
+              73143,
+              73482
+            ],
+            "jackpots": [
+              40060,
+              8132,
+              194
+            ],
+            "jackpotCents": [
+              801200000,
+              813200000,
+              194000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              33219,
+              33296,
+              33485
+            ],
+            "histogram": [
+              0,
+              52487,
+              28087,
+              14489,
+              4839,
+              98,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 1465794333,
+          "spins": 100000,
+          "draws": 16968784,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 12626792500,
+          "totals": {
+            "spins": 100000,
+            "draws": 16968784,
+            "costCents": 8000000000,
+            "totalCents": 12626792500,
+            "baseCents": 0,
+            "bonusCents": 12626792500,
+            "extraBoardCents": 1867203500,
+            "prismCents": 5307378000,
+            "grandCents": 110000000,
+            "maxCents": 5467500,
+            "sumSquaredX": 750526.9169140672,
+            "paid": 100000,
+            "above": 47149,
+            "equal": 362,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 4946,
+            "entries": 100000,
+            "boards": 136941,
+            "full": 22,
+            "turns": 1647692,
+            "echoRefills": 215191,
+            "sparks": 107503,
+            "boosted": 219739,
+            "masks": [
+              0,
+              33239,
+              33501,
+              0,
+              33260,
+              0,
+              0,
+              0
+            ],
+            "maskCents": [
+              0,
+              7000267500,
+              3561674500,
+              0,
+              2064850500,
+              0,
+              0,
+              0
+            ],
+            "boardCounts": [
+              73114,
+              16831,
+              10055
+            ],
+            "grandCounts": [
+              99978,
+              22,
+              0,
+              0
+            ],
+            "boostCounts": [
+              73247,
+              73369,
+              73123
+            ],
+            "jackpots": [
+              40215,
+              8211,
+              177
+            ],
+            "jackpotCents": [
+              804300000,
+              821100000,
+              177000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              33239,
+              33501,
+              33260
+            ],
+            "histogram": [
+              0,
+              52489,
+              27976,
+              14589,
+              4844,
+              102,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 1655345034,
+          "spins": 100000,
+          "draws": 16940412,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 12575205500,
+          "totals": {
+            "spins": 100000,
+            "draws": 16940412,
+            "costCents": 8000000000,
+            "totalCents": 12575205500,
+            "baseCents": 0,
+            "bonusCents": 12575205500,
+            "extraBoardCents": 1851519500,
+            "prismCents": 5296210000,
+            "grandCents": 90000000,
+            "maxCents": 5295500,
+            "sumSquaredX": 727503.4174609272,
+            "paid": 100000,
+            "above": 47115,
+            "equal": 379,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 4908,
+            "entries": 100000,
+            "boards": 136585,
+            "full": 18,
+            "turns": 1645654,
+            "echoRefills": 215522,
+            "sparks": 107782,
+            "boosted": 221064,
+            "masks": [
+              0,
+              33304,
+              33372,
+              0,
+              33324,
+              0,
+              0,
+              0
+            ],
+            "maskCents": [
+              0,
+              6989155500,
+              3543907500,
+              0,
+              2042142500,
+              0,
+              0,
+              0
+            ],
+            "boardCounts": [
+              73303,
+              16809,
+              9888
+            ],
+            "grandCounts": [
+              99982,
+              18,
+              0,
+              0
+            ],
+            "boostCounts": [
+              73574,
+              73516,
+              73974
+            ],
+            "jackpots": [
+              40026,
+              8187,
+              170
+            ],
+            "jackpotCents": [
+              800520000,
+              818700000,
+              170000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              33304,
+              33372,
+              33324
+            ],
+            "histogram": [
+              0,
+              52506,
+              28006,
+              14580,
+              4806,
+              102,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 1844895735,
+          "spins": 100000,
+          "draws": 16931752,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 12512792000,
+          "totals": {
+            "spins": 100000,
+            "draws": 16931752,
+            "costCents": 8000000000,
+            "totalCents": 12512792000,
+            "baseCents": 0,
+            "bonusCents": 12512792000,
+            "extraBoardCents": 1853461500,
+            "prismCents": 5216324500,
+            "grandCents": 105000000,
+            "maxCents": 5754000,
+            "sumSquaredX": 730555.48070313,
+            "paid": 100000,
+            "above": 46932,
+            "equal": 372,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 4834,
+            "entries": 100000,
+            "boards": 136627,
+            "full": 21,
+            "turns": 1645663,
+            "echoRefills": 217505,
+            "sparks": 107112,
+            "boosted": 218806,
+            "masks": [
+              0,
+              33176,
+              33282,
+              0,
+              33542,
+              0,
+              0,
+              0
+            ],
+            "maskCents": [
+              0,
+              6903831500,
+              3538483000,
+              0,
+              2070477500,
+              0,
+              0,
+              0
+            ],
+            "boardCounts": [
+              73317,
+              16739,
+              9944
+            ],
+            "grandCounts": [
+              99979,
+              21,
+              0,
+              0
+            ],
+            "boostCounts": [
+              73081,
+              73170,
+              72555
+            ],
+            "jackpots": [
+              40607,
+              8069,
+              169
+            ],
+            "jackpotCents": [
+              812140000,
+              806900000,
+              169000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              33176,
+              33282,
+              33542
+            ],
+            "histogram": [
+              0,
+              52696,
+              27995,
+              14475,
+              4736,
+              98,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 2034446436,
+          "spins": 100000,
+          "draws": 16977425,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 12611709000,
+          "totals": {
+            "spins": 100000,
+            "draws": 16977425,
+            "costCents": 8000000000,
+            "totalCents": 12611709000,
+            "baseCents": 0,
+            "bonusCents": 12611709000,
+            "extraBoardCents": 1862921500,
+            "prismCents": 5302860500,
+            "grandCents": 100000000,
+            "maxCents": 5764500,
+            "sumSquaredX": 737887.956093745,
+            "paid": 100000,
+            "above": 47211,
+            "equal": 374,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 4888,
+            "entries": 100000,
+            "boards": 136840,
+            "full": 20,
+            "turns": 1649268,
+            "echoRefills": 215985,
+            "sparks": 108576,
+            "boosted": 221879,
+            "masks": [
+              0,
+              33420,
+              33373,
+              0,
+              33207,
+              0,
+              0,
+              0
+            ],
+            "maskCents": [
+              0,
+              7014782500,
+              3562000000,
+              0,
+              2034926500,
+              0,
+              0,
+              0
+            ],
+            "boardCounts": [
+              73194,
+              16772,
+              10034
+            ],
+            "grandCounts": [
+              99980,
+              20,
+              0,
+              0
+            ],
+            "boostCounts": [
+              73802,
+              74076,
+              74001
+            ],
+            "jackpots": [
+              40447,
+              7971,
+              192
+            ],
+            "jackpotCents": [
+              808940000,
+              797100000,
+              192000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              33420,
+              33373,
+              33207
+            ],
+            "histogram": [
+              0,
+              52415,
+              28164,
+              14533,
+              4799,
+              89,
+              0
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "spins": 1000000,
+        "draws": 169535193,
+        "costCents": 80000000000,
+        "totalCents": 125664956000,
+        "baseCents": 0,
+        "bonusCents": 125664956000,
+        "extraBoardCents": 18650689000,
+        "prismCents": 52659907500,
+        "grandCents": 1015000000,
+        "maxCents": 6678000,
+        "sumSquaredX": 7323047.341406249,
+        "paid": 1000000,
+        "above": 470872,
+        "equal": 3637,
+        "lineHit": 0,
+        "combo": 0,
+        "fourPlus": 0,
+        "fiveBet": 48773,
+        "entries": 1000000,
+        "boards": 1367359,
+        "full": 203,
+        "turns": 16472441,
+        "echoRefills": 2158747,
+        "sparks": 1077014,
+        "boosted": 2201399,
+        "masks": [
+          0,
+          332948,
+          333712,
+          0,
+          333340,
+          0,
+          0,
+          0
+        ],
+        "maskCents": [
+          0,
+          69544276000,
+          35615601000,
+          0,
+          20505079000,
+          0,
+          0,
+          0
+        ],
+        "boardCounts": [
+          732637,
+          167367,
+          99996
+        ],
+        "grandCounts": [
+          999797,
+          203,
+          0,
+          0
+        ],
+        "boostCounts": [
+          734116,
+          733633,
+          733650
+        ],
+        "jackpots": [
+          402499,
+          81075,
+          1781
+        ],
+        "jackpotCents": [
+          8049980000,
+          8107500000,
+          1781000000
+        ],
+        "lineCounts": [
+          0,
+          0,
+          0
+        ],
+        "lineCents": [
+          0,
+          0,
+          0
+        ],
+        "crystals": [
+          332948,
+          333712,
+          333340
+        ],
+        "histogram": [
+          0,
+          525491,
+          280007,
+          145729,
+          47849,
+          924,
+          0
+        ]
+      }
+    },
+    "TRIPLE_POP": {
+      "seed": 613904259,
+      "blockSize": 100000,
+      "streams": [
+        {
+          "seed": 613904259,
+          "spins": 100000,
+          "draws": 47781658,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 95804557500,
+          "totals": {
+            "spins": 100000,
+            "draws": 47781658,
+            "costCents": 20000000000,
+            "totalCents": 95804557500,
+            "baseCents": 0,
+            "bonusCents": 95804557500,
+            "extraBoardCents": 63837502000,
+            "prismCents": 77177614000,
+            "grandCents": 400000000,
+            "maxCents": 8311500,
+            "sumSquaredX": 3217349.0837062346,
+            "paid": 100000,
+            "above": 98549,
+            "equal": 20,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 37610,
+            "entries": 100000,
+            "boards": 300000,
+            "full": 80,
+            "turns": 4056345,
+            "echoRefills": 1595669,
+            "sparks": 1197758,
+            "boosted": 2885408,
+            "masks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100000
+            ],
+            "maskCents": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              95804557500
+            ],
+            "boardCounts": [
+              0,
+              0,
+              100000
+            ],
+            "grandCounts": [
+              99920,
+              80,
+              0,
+              0
+            ],
+            "boostCounts": [
+              962131,
+              962098,
+              961179
+            ],
+            "jackpots": [
+              101861,
+              20814,
+              427
+            ],
+            "jackpotCents": [
+              2037220000,
+              2081400000,
+              427000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              100000,
+              100000,
+              100000
+            ],
+            "histogram": [
+              0,
+              1431,
+              12769,
+              48190,
+              37461,
+              149,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 803454960,
+          "spins": 100000,
+          "draws": 47724552,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 95700774500,
+          "totals": {
+            "spins": 100000,
+            "draws": 47724552,
+            "costCents": 20000000000,
+            "totalCents": 95700774500,
+            "baseCents": 0,
+            "bonusCents": 95700774500,
+            "extraBoardCents": 63752111500,
+            "prismCents": 77022982000,
+            "grandCents": 465000000,
+            "maxCents": 7795000,
+            "sumSquaredX": 3219288.45779371,
+            "paid": 100000,
+            "above": 98524,
+            "equal": 18,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 37692,
+            "entries": 100000,
+            "boards": 300000,
+            "full": 93,
+            "turns": 4051816,
+            "echoRefills": 1594739,
+            "sparks": 1195126,
+            "boosted": 2879340,
+            "masks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100000
+            ],
+            "maskCents": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              95700774500
+            ],
+            "boardCounts": [
+              0,
+              0,
+              100000
+            ],
+            "grandCounts": [
+              99907,
+              93,
+              0,
+              0
+            ],
+            "boostCounts": [
+              960394,
+              958788,
+              960158
+            ],
+            "jackpots": [
+              101385,
+              20660,
+              436
+            ],
+            "jackpotCents": [
+              2027700000,
+              2066000000,
+              436000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              100000,
+              100000,
+              100000
+            ],
+            "histogram": [
+              0,
+              1458,
+              12809,
+              48041,
+              37517,
+              175,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 993005661,
+          "spins": 100000,
+          "draws": 47733657,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 95851891000,
+          "totals": {
+            "spins": 100000,
+            "draws": 47733657,
+            "costCents": 20000000000,
+            "totalCents": 95851891000,
+            "baseCents": 0,
+            "bonusCents": 95851891000,
+            "extraBoardCents": 63892349000,
+            "prismCents": 77111843000,
+            "grandCents": 530000000,
+            "maxCents": 7530000,
+            "sumSquaredX": 3239486.999900014,
+            "paid": 100000,
+            "above": 98471,
+            "equal": 16,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 37937,
+            "entries": 100000,
+            "boards": 300000,
+            "full": 106,
+            "turns": 4051876,
+            "echoRefills": 1593640,
+            "sparks": 1195809,
+            "boosted": 2877323,
+            "masks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100000
+            ],
+            "maskCents": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              95851891000
+            ],
+            "boardCounts": [
+              0,
+              0,
+              100000
+            ],
+            "grandCounts": [
+              99894,
+              106,
+              0,
+              0
+            ],
+            "boostCounts": [
+              958590,
+              958972,
+              959761
+            ],
+            "jackpots": [
+              102268,
+              20517,
+              456
+            ],
+            "jackpotCents": [
+              2045360000,
+              2051700000,
+              456000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              100000,
+              100000,
+              100000
+            ],
+            "histogram": [
+              0,
+              1513,
+              13021,
+              47529,
+              37748,
+              189,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 1182556362,
+          "spins": 100000,
+          "draws": 47746556,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 95869616500,
+          "totals": {
+            "spins": 100000,
+            "draws": 47746556,
+            "costCents": 20000000000,
+            "totalCents": 95869616500,
+            "baseCents": 0,
+            "bonusCents": 95869616500,
+            "extraBoardCents": 63780594500,
+            "prismCents": 77198128500,
+            "grandCents": 440000000,
+            "maxCents": 9195500,
+            "sumSquaredX": 3224853.1796312323,
+            "paid": 100000,
+            "above": 98575,
+            "equal": 18,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 37786,
+            "entries": 100000,
+            "boards": 300000,
+            "full": 88,
+            "turns": 4054942,
+            "echoRefills": 1595298,
+            "sparks": 1195586,
+            "boosted": 2879815,
+            "masks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100000
+            ],
+            "maskCents": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              95869616500
+            ],
+            "boardCounts": [
+              0,
+              0,
+              100000
+            ],
+            "grandCounts": [
+              99912,
+              88,
+              0,
+              0
+            ],
+            "boostCounts": [
+              959301,
+              961463,
+              959051
+            ],
+            "jackpots": [
+              102037,
+              20492,
+              463
+            ],
+            "jackpotCents": [
+              2040740000,
+              2049200000,
+              463000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              100000,
+              100000,
+              100000
+            ],
+            "histogram": [
+              0,
+              1407,
+              12945,
+              47862,
+              37625,
+              161,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 1372107063,
+          "spins": 100000,
+          "draws": 47739432,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 95861945500,
+          "totals": {
+            "spins": 100000,
+            "draws": 47739432,
+            "costCents": 20000000000,
+            "totalCents": 95861945500,
+            "baseCents": 0,
+            "bonusCents": 95861945500,
+            "extraBoardCents": 63855524500,
+            "prismCents": 77200329000,
+            "grandCents": 420000000,
+            "maxCents": 8906000,
+            "sumSquaredX": 3230430.047981222,
+            "paid": 100000,
+            "above": 98445,
+            "equal": 30,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 37788,
+            "entries": 100000,
+            "boards": 300000,
+            "full": 84,
+            "turns": 4053736,
+            "echoRefills": 1595322,
+            "sparks": 1196531,
+            "boosted": 2880000,
+            "masks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100000
+            ],
+            "maskCents": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              95861945500
+            ],
+            "boardCounts": [
+              0,
+              0,
+              100000
+            ],
+            "grandCounts": [
+              99916,
+              84,
+              0,
+              0
+            ],
+            "boostCounts": [
+              959557,
+              959822,
+              960621
+            ],
+            "jackpots": [
+              101643,
+              20905,
+              435
+            ],
+            "jackpotCents": [
+              2032860000,
+              2090500000,
+              435000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              100000,
+              100000,
+              100000
+            ],
+            "histogram": [
+              0,
+              1525,
+              12795,
+              47892,
+              37622,
+              166,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 1561657764,
+          "spins": 100000,
+          "draws": 47742216,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 95769613500,
+          "totals": {
+            "spins": 100000,
+            "draws": 47742216,
+            "costCents": 20000000000,
+            "totalCents": 95769613500,
+            "baseCents": 0,
+            "bonusCents": 95769613500,
+            "extraBoardCents": 63830881500,
+            "prismCents": 77045024500,
+            "grandCents": 490000000,
+            "maxCents": 9109000,
+            "sumSquaredX": 3227980.0956812613,
+            "paid": 100000,
+            "above": 98479,
+            "equal": 12,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 37819,
+            "entries": 100000,
+            "boards": 300000,
+            "full": 98,
+            "turns": 4054044,
+            "echoRefills": 1594884,
+            "sparks": 1195701,
+            "boosted": 2882382,
+            "masks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100000
+            ],
+            "maskCents": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              95769613500
+            ],
+            "boardCounts": [
+              0,
+              0,
+              100000
+            ],
+            "grandCounts": [
+              99902,
+              98,
+              0,
+              0
+            ],
+            "boostCounts": [
+              961179,
+              960203,
+              961000
+            ],
+            "jackpots": [
+              102193,
+              20488,
+              464
+            ],
+            "jackpotCents": [
+              2043860000,
+              2048800000,
+              464000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              100000,
+              100000,
+              100000
+            ],
+            "histogram": [
+              0,
+              1509,
+              12869,
+              47803,
+              37651,
+              168,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 1751208465,
+          "spins": 100000,
+          "draws": 47730489,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 95933868500,
+          "totals": {
+            "spins": 100000,
+            "draws": 47730489,
+            "costCents": 20000000000,
+            "totalCents": 95933868500,
+            "baseCents": 0,
+            "bonusCents": 95933868500,
+            "extraBoardCents": 63894697000,
+            "prismCents": 77260233000,
+            "grandCents": 485000000,
+            "maxCents": 8564500,
+            "sumSquaredX": 3234343.665093728,
+            "paid": 100000,
+            "above": 98542,
+            "equal": 14,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 37831,
+            "entries": 100000,
+            "boards": 300000,
+            "full": 97,
+            "turns": 4051526,
+            "echoRefills": 1594727,
+            "sparks": 1195890,
+            "boosted": 2882367,
+            "masks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100000
+            ],
+            "maskCents": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              95933868500
+            ],
+            "boardCounts": [
+              0,
+              0,
+              100000
+            ],
+            "grandCounts": [
+              99903,
+              97,
+              0,
+              0
+            ],
+            "boostCounts": [
+              960203,
+              961795,
+              960369
+            ],
+            "jackpots": [
+              101921,
+              20233,
+              440
+            ],
+            "jackpotCents": [
+              2038420000,
+              2023300000,
+              440000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              100000,
+              100000,
+              100000
+            ],
+            "histogram": [
+              0,
+              1444,
+              12903,
+              47822,
+              37661,
+              170,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 1940759166,
+          "spins": 100000,
+          "draws": 47811661,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 96416078500,
+          "totals": {
+            "spins": 100000,
+            "draws": 47811661,
+            "costCents": 20000000000,
+            "totalCents": 96416078500,
+            "baseCents": 0,
+            "bonusCents": 96416078500,
+            "extraBoardCents": 64099726500,
+            "prismCents": 77626130000,
+            "grandCents": 530000000,
+            "maxCents": 8376500,
+            "sumSquaredX": 3270483.481818728,
+            "paid": 100000,
+            "above": 98531,
+            "equal": 13,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 38178,
+            "entries": 100000,
+            "boards": 300000,
+            "full": 106,
+            "turns": 4058703,
+            "echoRefills": 1596783,
+            "sparks": 1199289,
+            "boosted": 2890546,
+            "masks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100000
+            ],
+            "maskCents": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              96416078500
+            ],
+            "boardCounts": [
+              0,
+              0,
+              100000
+            ],
+            "grandCounts": [
+              99894,
+              106,
+              0,
+              0
+            ],
+            "boostCounts": [
+              963478,
+              963300,
+              963768
+            ],
+            "jackpots": [
+              101804,
+              20658,
+              440
+            ],
+            "jackpotCents": [
+              2036080000,
+              2065800000,
+              440000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              100000,
+              100000,
+              100000
+            ],
+            "histogram": [
+              0,
+              1456,
+              12708,
+              47658,
+              38002,
+              176,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 2130309867,
+          "spins": 100000,
+          "draws": 47727460,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 95681060500,
+          "totals": {
+            "spins": 100000,
+            "draws": 47727460,
+            "costCents": 20000000000,
+            "totalCents": 95681060500,
+            "baseCents": 0,
+            "bonusCents": 95681060500,
+            "extraBoardCents": 63475965000,
+            "prismCents": 76889186500,
+            "grandCents": 575000000,
+            "maxCents": 8417500,
+            "sumSquaredX": 3238032.486506251,
+            "paid": 100000,
+            "above": 98562,
+            "equal": 16,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 37599,
+            "entries": 100000,
+            "boards": 300000,
+            "full": 115,
+            "turns": 4052016,
+            "echoRefills": 1594604,
+            "sparks": 1195098,
+            "boosted": 2879749,
+            "masks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100000
+            ],
+            "maskCents": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              95681060500
+            ],
+            "boardCounts": [
+              0,
+              0,
+              100000
+            ],
+            "grandCounts": [
+              99885,
+              115,
+              0,
+              0
+            ],
+            "boostCounts": [
+              959849,
+              959067,
+              960833
+            ],
+            "jackpots": [
+              101715,
+              20298,
+              466
+            ],
+            "jackpotCents": [
+              2034300000,
+              2029800000,
+              466000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              100000,
+              100000,
+              100000
+            ],
+            "histogram": [
+              0,
+              1422,
+              13066,
+              47913,
+              37415,
+              184,
+              0
+            ]
+          }
+        },
+        {
+          "seed": 2319860568,
+          "spins": 100000,
+          "draws": 47790043,
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "totalCents": 95918801500,
+          "totals": {
+            "spins": 100000,
+            "draws": 47790043,
+            "costCents": 20000000000,
+            "totalCents": 95918801500,
+            "baseCents": 0,
+            "bonusCents": 95918801500,
+            "extraBoardCents": 63846462000,
+            "prismCents": 77191176500,
+            "grandCents": 485000000,
+            "maxCents": 8249500,
+            "sumSquaredX": 3233067.398206282,
+            "paid": 100000,
+            "above": 98565,
+            "equal": 16,
+            "lineHit": 0,
+            "combo": 0,
+            "fourPlus": 0,
+            "fiveBet": 37759,
+            "entries": 100000,
+            "boards": 300000,
+            "full": 97,
+            "turns": 4057332,
+            "echoRefills": 1596276,
+            "sparks": 1197166,
+            "boosted": 2886395,
+            "masks": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              100000
+            ],
+            "maskCents": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              95918801500
+            ],
+            "boardCounts": [
+              0,
+              0,
+              100000
+            ],
+            "grandCounts": [
+              99903,
+              97,
+              0,
+              0
+            ],
+            "boostCounts": [
+              962612,
+              961088,
+              962695
+            ],
+            "jackpots": [
+              101633,
+              20594,
+              461
+            ],
+            "jackpotCents": [
+              2032660000,
+              2059400000,
+              461000000
+            ],
+            "lineCounts": [
+              0,
+              0,
+              0
+            ],
+            "lineCents": [
+              0,
+              0,
+              0
+            ],
+            "crystals": [
+              100000,
+              100000,
+              100000
+            ],
+            "histogram": [
+              0,
+              1419,
+              12803,
+              48019,
+              37591,
+              168,
+              0
+            ]
+          }
+        }
+      ],
+      "totals": {
+        "spins": 1000000,
+        "draws": 477527724,
+        "costCents": 200000000000,
+        "totalCents": 958808207500,
+        "baseCents": 0,
+        "bonusCents": 958808207500,
+        "extraBoardCents": 638265813500,
+        "prismCents": 771722647000,
+        "grandCents": 4820000000,
+        "maxCents": 9195500,
+        "sumSquaredX": 32335314.896318663,
+        "paid": 1000000,
+        "above": 985243,
+        "equal": 173,
+        "lineHit": 0,
+        "combo": 0,
+        "fourPlus": 0,
+        "fiveBet": 377999,
+        "entries": 1000000,
+        "boards": 3000000,
+        "full": 964,
+        "turns": 40542336,
+        "echoRefills": 15951942,
+        "sparks": 11963954,
+        "boosted": 28823325,
+        "masks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1000000
+        ],
+        "maskCents": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          958808207500
+        ],
+        "boardCounts": [
+          0,
+          0,
+          1000000
+        ],
+        "grandCounts": [
+          999036,
+          964,
+          0,
+          0
+        ],
+        "boostCounts": [
+          9607294,
+          9606596,
+          9609435
+        ],
+        "jackpots": [
+          1018460,
+          205659,
+          4488
+        ],
+        "jackpotCents": [
+          20369200000,
+          20565900000,
+          4488000000
+        ],
+        "lineCounts": [
+          0,
+          0,
+          0
+        ],
+        "lineCents": [
+          0,
+          0,
+          0
+        ],
+        "crystals": [
+          1000000,
+          1000000,
+          1000000
+        ],
+        "histogram": [
+          0,
+          14584,
+          128688,
+          478729,
+          376293,
+          1706,
+          0
+        ]
+      }
+    }
+  }
+}

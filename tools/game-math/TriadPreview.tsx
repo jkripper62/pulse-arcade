@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { initialRun, sameInput, sameParams, type Input } from './model';
-import { number } from './Results';
+import { number } from './format';
 import { TriadResults } from './TriadResults';
 import type { PreviewData } from './preview';
-import './triad.css';
+import { message, request } from './api';
+import { useJobProgress } from './useJobProgress';
 
-type Props = {
-  request: <T>(path: string, data?: unknown) => Promise<T>;
-  message: (error: unknown) => string;
-};
 const groups = [
   ['prism', 'PRISM · ตัวคูณม่วง'],
   ['boards', 'VORTEX · จำนวนกระดาน'],
@@ -32,7 +29,7 @@ function setup(data: PreviewData): Input {
   return { ...initialRun, spins: data.archive.trial.totals.spins, bet: 10, params: data.defaults };
 }
 
-export function TriadPreview({ request, message }: Props) {
+export default function TriadPreview() {
   const [data, setData] = useState<PreviewData>();
   const [form, setForm] = useState<Input>();
   const [section, setSection] = useState('prism');
@@ -70,11 +67,14 @@ export function TriadPreview({ request, message }: Props) {
       serial.current++;
     };
   }, []);
-  useEffect(() => {
-    if (busy || job?.status !== 'running') return;
-    const timer = setTimeout(() => void load(), 2500);
-    return () => clearTimeout(timer);
-  }, [busy, data, error]);
+  const completed = useJobProgress<PreviewData>(
+    'triad',
+    job?.status === 'running' ? job.id : undefined,
+    job?.v1.spins ?? 0,
+    busy,
+    setData,
+    setError,
+  );
 
   if (!data || !form)
     return (
@@ -129,7 +129,7 @@ export function TriadPreview({ request, message }: Props) {
         <div className="wrap row">
           <strong className="brand">PULSE ARCADE</strong>
           <nav>
-            <button onClick={() => (location.hash = '')}>กลับหน้าหลัก</button>
+            <button onClick={() => (location.hash = 'triad')}>Fusion V3</button>
             <button
               onClick={() =>
                 request('logout', {})
@@ -144,7 +144,7 @@ export function TriadPreview({ request, message }: Props) {
       </header>
       <main className="wrap triad">
         <div className="row heading">
-          <h1>NOVA ASCENT · V1 กับ V2</h1>
+          <h1>To The Moon · V1 กับ V2</h1>
           <span className="private">ทดลองสำหรับแอดมินเท่านั้น · ไม่มีผลต่อเกมที่เผยแพร่</span>
         </div>
         <div className="toolbar">
@@ -197,7 +197,7 @@ export function TriadPreview({ request, message }: Props) {
           <div className="triad-progress">
             <div className="row">
               <span role="status">
-                {statuses[job.status]} · {number(job.v1.spins)} / {number(job.spins)} รอบต่อรุ่น
+                {statuses[job.status]} · {number(completed)} / {number(job.spins)} รอบต่อรุ่น
               </span>
               <div className="row">
                 {job.status === 'running' && (
@@ -224,7 +224,7 @@ export function TriadPreview({ request, message }: Props) {
             </div>
             {locked && (
               <>
-                <progress aria-label="ความคืบหน้า" max={job.spins} value={job.v1.spins} />
+                <progress aria-label="ความคืบหน้า" max={job.spins} value={completed} />
                 <small>กลับมาดูได้เมื่อเข้าสู่ระบบอีกครั้ง เซิร์ฟเวอร์บันทึกผลทุก 100,000 รอบ</small>
               </>
             )}
@@ -300,7 +300,7 @@ export function TriadPreview({ request, message }: Props) {
               )}
             </div>
             <small>
-              {number(v1.spins)} รอบต่อรุ่น · เดิมพัน {target.bet} · Seed {target.seed} ·{' '}
+              {number(showJob ? completed : v1.spins)} รอบต่อรุ่น · เดิมพัน {target.bet} · Seed {target.seed} ·{' '}
               {showJob ? statuses[job.status] : 'อ่านอย่างเดียว'}
             </small>
             {stale && (
@@ -311,7 +311,9 @@ export function TriadPreview({ request, message }: Props) {
                 </button>
               </div>
             )}
-            {v1.spins > 0 ? (
+            {showJob && job.status === 'running' ? (
+              <p role="status">ผลเปรียบเทียบจะอัปเดตเมื่อจำลองเสร็จ กดพักเพื่อดูผลระหว่างทาง</p>
+            ) : v1.spins > 0 ? (
               <TriadResults v1={v1} v2={v2} bet={target.bet} />
             ) : (
               <p className="notice">ยังไม่มีผลที่บันทึกไว้</p>
@@ -322,7 +324,7 @@ export function TriadPreview({ request, message }: Props) {
                 เริ่มสะสมใหม่ทุก {number(showJob ? data.blockSize : archive.trial.blockSize)} รอบต่อสาย
                 ใช้จุดเริ่มสุ่มเดียวกันทั้งคู่ เล่นโบนัสให้จบทุกครั้ง ยอดจ่ายคำนวณเป็นหน่วยย่อยก่อนรวม
               </small>
-              <small>เดิมพันรวมต่อรุ่น {number(v1.spins * target.bet)} เครดิต</small>
+              <small>เดิมพันรวมต่อรุ่น {number((showJob ? completed : v1.spins) * target.bet)} เครดิต</small>
               <small>V1 · ชุดอ้างอิงจากไฟล์เกม</small>
               <small>
                 {Object.entries(showJob ? data.profile.params : archive.original.params)

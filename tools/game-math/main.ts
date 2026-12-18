@@ -6,13 +6,26 @@ import { DatabaseSync } from 'node:sqlite';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import type { OutputFile } from 'esbuild';
 import { createAdminServer } from './http';
+import { jobProgress } from './progress';
 import { type Comparison, sameParams } from './model';
 import { games } from './registry';
 import { createService, type Job } from './service';
 import { createPreview, previewRead, previewSchema, previewWrite, runPair, type Pair } from './preview';
 import type { Block } from './comparison';
 
-if (!isMainThread && !('game' in workerData)) {
+import {
+  createFusion,
+  fusionSchema,
+  fusionRead,
+  fusionWrite,
+  runFusion,
+  type FusionBlock,
+  type FusionPair,
+} from './v3/service';
+
+if (!isMainThread && 'mode' in workerData) {
+  parentPort!.postMessage(runFusion(workerData));
+} else if (!isMainThread && !('game' in workerData)) {
   parentPort!.postMessage(runPair(workerData));
 } else if (!isMainThread) {
   const { game, baseline, params, spins, seed, bet }: Job = workerData;
@@ -24,7 +37,8 @@ if (!isMainThread && !('game' in workerData)) {
 
 function run(job: Job): Promise<Comparison>;
 function run(job: Block): Promise<Pair>;
-function run(job: Job | Block): Promise<Comparison | Pair> {
+function run(job: FusionBlock): Promise<FusionPair>;
+function run(job: Job | Block | FusionBlock): Promise<Comparison | Pair | FusionPair> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL(import.meta.url), { workerData: job, env: {} });
     const timer = setTimeout(() => void worker.terminate(), 180_000);
@@ -111,15 +125,51 @@ export function start(files: OutputFile[]) {
       put.run(JSON.stringify(job));
     },
   });
+  db.exec(fusionSchema);
+  const readFusion = db.prepare(fusionRead);
+  const writeFusion = db.prepare(fusionWrite);
+  let fusionTimer: ReturnType<typeof setTimeout> | undefined;
+  function scheduleFusion() {
+    clearTimeout(fusionTimer);
+    fusionTimer = setTimeout(
+      () => void fusion.tick().catch(() => console.error('Fusion checkpoint unavailable')),
+      10,
+    );
+  }
+  const fusion = createFusion({
+    engineHash,
+    run,
+    schedule: scheduleFusion,
+    read: (key) => {
+      const row = !closed && readFusion.get(key);
+      return row ? JSON.parse(String(row.data)) : undefined;
+    },
+    save: (key, data) => {
+      writeFusion.run(key, JSON.stringify(data));
+    },
+  });
   const server = createAdminServer({
     assets: assets(files),
     password,
-    api: (path, method, body) =>
-      path.startsWith('/api/triad') ? preview.api(path, method, body) : service.api(path, method, body),
+    api: async (path, method, body) => {
+      if (method === 'GET' && path === '/api/fusion/progress') {
+        const row = readFusion.get('job');
+        return jobProgress(row && JSON.parse(String(row.data)), engineHash);
+      }
+      if (method === 'GET' && path === '/api/triad/progress') {
+        const row = get.get();
+        return jobProgress(row && JSON.parse(String(row.job)), engineHash);
+      }
+      if (path.startsWith('/api/fusion')) return fusion.api(path, method, body);
+      if (path.startsWith('/api/triad')) return preview.api(path, method, body);
+      return service.api(path, method, body);
+    },
   });
   server.once('listening', schedule);
+  server.once('listening', scheduleFusion);
   server.once('close', () => {
     closed = true;
+    clearTimeout(fusionTimer);
     clearTimeout(timer);
     db.close();
     service.close();
