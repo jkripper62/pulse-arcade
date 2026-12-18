@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "params": {
+    "rankPct": 100,
+    "wildPct": 100,
+    "threePayPct": 100,
+    "crystalPct": 2.2,
+    "longPayPct": 100,
+    "bonusPct": 100
+  },
+  "sample": {
+    "spins": 6000000,
+    "bet": 10,
+    "rtpPct": 147.2162,
+    "spinsPerEntry": 53.92
+  }
+}

@@ -242,6 +242,8 @@ export interface RocketBaseRules {
   readonly weights: RocketReelStripWeights;
   readonly paytable: typeof ROCKET_PAYTABLE;
   readonly coinTable: HoldCoinTable;
+  /** Recover the original cash distribution when a saved bonus predates the current rules. */
+  readonly resolveCoinTable?: (id: string) => HoldCoinTable | undefined;
 }
 
 /**
@@ -568,7 +570,11 @@ export class TripleRocketOutcomeProvider {
     state: HoldAndWinState,
     forceMode: HoldForceMode = 'NONE',
   ): HoldRespinStepResult {
-    return stepManualHoldRespin(state, this.rng, forceMode, this.rules?.coinTable);
+    const current = this.rules?.coinTable;
+    const table = state.coinTableId && state.coinTableId !== current?.id
+      ? this.rules?.resolveCoinTable?.(state.coinTableId)
+      : current;
+    return stepManualHoldRespin(state, this.rng, forceMode, table);
   }
 
   /** Convenience wrapper spinning the Grand Firework Wheel once manually. */

@@ -1,4 +1,5 @@
 import type { GameCatalogEntry } from './contracts';
+import { sample as novaSample } from '../games/nova-ascent/approved.json';
 
 export const SANTA_COUNTDOWN_URL = 'https://santa-countdown-2027.thebizinside-6552.chatgpt.site';
 
@@ -443,7 +444,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     maxMultiplier: '5,000× GRAND',
     volatility: 'High',
     volatilityTh: 'สูง',
-    rtp: '≈147% (Demo)',
+    rtp: `≈${Math.round(novaSample.rtpPct)}% (Demo)`,
     accentColor: '#ffbc21',
     thumbnail: '/assets/thumbnails/nova-ascent.jpg',
     routePath: '/play/nova-ascent',

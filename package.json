@@ -6,6 +6,10 @@
   "description": "PULSE ARCADE — Modular white-label EDM festival arcade platform anchored by AETHERLAND: MAIN STAGE.",
   "scripts": {
     "dev": "vite",
+    "math:admin": "node tools/game-math/start.mjs",
+    "math:sync": "vite-node tools/game-math/pull.ts",
+    "math:check": "tsc --noEmit -p tools/game-math/cloud/tsconfig.json",
+    "math:test-cloud": "node tools/game-math/cloud/build.mjs && node --test tools/game-math/cloud/worker.test.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
@@ -21,11 +25,14 @@
     "three": "^0.175.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261208.1",
     "@types/node": "^22.13.10",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@types/three": "^0.175.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "^0.25.12",
+    "miniflare": "5.20261208.1",
     "typescript": "^5.8.2",
     "vite": "^6.2.0",
     "vitest": "^3.1.0",

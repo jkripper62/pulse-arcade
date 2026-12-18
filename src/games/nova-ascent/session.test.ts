@@ -16,6 +16,13 @@ import {
 import { NOVA_CRYSTAL_CHANCE, NOVA_RULES } from './math';
 import { NovaSession } from './session';
 
+// These exact payouts and RNG seeds describe Galaxy Blast 71e58cb, even after
+// a later calibration is approved. The build profile is tested in approved.test.ts.
+vi.mock('./approved.json', async () => {
+  const { novaDefaults } = await import('./tuning');
+  return { default: { params: novaDefaults } };
+});
+
 beforeEach(() => {
   const saved = new Map<string, string>();
   vi.stubGlobal('localStorage', {
@@ -245,7 +252,12 @@ describe('NOVA ASCENT · outcome and save compatibility', () => {
     expect(new NovaSession(wallet).hold).toBeNull();
     while (nova.hold?.pendingWheelSpins) await nova.wheel();
     expect((await nova.respin()).step.state.lockedCount).toBe(14);
+    // Either forced landing can still draw a wheel. Resolve it as the game does
+    // before requesting another respin or leaving the Director round.
+    while (nova.hold?.pendingWheelSpins) await nova.wheel();
     expect((await nova.respin()).step.grandHit).toBe(true);
+    while (nova.hold?.pendingWheelSpins) await nova.wheel();
+    expect(nova.hold).toBeNull();
     expect(wallet.getSnapshot()).toEqual(before);
     expect(new SiamSession(wallet).hold).toEqual(siam.hold);
     const engine = new TripleRocketOutcomeProvider(createRocketMulberry32(6), NOVA_RULES);

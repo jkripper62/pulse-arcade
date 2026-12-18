@@ -12,6 +12,9 @@ Thumbs.db
 # Environment & local secrets
 .env
 .env.*
+.dev.vars
+.dev.vars.*
+tools/game-math/cloud/private.generated.js
 
 # Impeccable temporary review/mock/question artifacts (keep config.json, surfaces/, design.json)
 .impeccable/review/

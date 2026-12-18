@@ -13,11 +13,15 @@ import { wheelAngle, bonusBeat } from '../triple-rocket/presentation';
 import { reduceMotion, now, wheelState, fmt, type Director } from './director';
 import type { NovaSound } from './sound';
 import type { NovaSession } from './session';
+import { sample } from './approved.json';
 import { NOVA_CRYSTAL_CHANCE, NOVA_RULES } from './math';
 import { FlightTitle } from './WinShow';
 import './blastRewards.css';
 
 const chance = (100 * NOVA_CRYSTAL_CHANCE).toFixed(2) + '%';
+const spinCount = sample.spins.toLocaleString('en-US');
+const bonusInterval = Math.round(sample.spinsPerEntry);
+const demoRtp = Math.round(sample.rtpPct);
 const payRows = ROCKET_ALL_SYMBOLS.map((id) => ({ id, payouts: NOVA_RULES.paytable[id] })).filter(
   ({ payouts }) => payouts[3] > 0,
 );
@@ -194,8 +198,8 @@ export function Rules({ th, growth }: { th: boolean; growth: Record<RocketId, Ro
       </p>
       <p>
         {th
-          ? 'เครดิตทดลอง · ความผันผวนสูง · จำลองการหมุนปกติ 6 ล้านรอบ รวมรีสปินและวงล้อ ไม่รวมการซื้อโบนัส เข้าโบนัสเฉลี่ย 1 ใน 54 รอบ อัตราจ่ายคืน (RTP) ประมาณ 147% ผลแต่ละครั้งอาจต่างกัน'
-          : 'Demo credits · High volatility · In 6 million simulated base spins including respins and wheels, bonuses averaged once every 54 spins and RTP was about 147%. Excludes Buy Pass. Individual results vary.'}
+          ? `เครดิตทดลอง · ความผันผวนสูง · จำลองการหมุนปกติ ${spinCount} รอบ เดิมพันรอบละ ${sample.bet} เครดิต รวมรีสปินและวงล้อ ไม่รวมการซื้อโบนัส เข้าโบนัสเฉลี่ย 1 ใน ${bonusInterval} รอบ อัตราจ่ายคืน (RTP) ประมาณ ${demoRtp}% ผลแต่ละครั้งอาจต่างกัน`
+          : `Demo credits · High volatility · In ${spinCount} simulated base spins with a bet of ${sample.bet}, bonuses averaged once every ${bonusInterval} spins and RTP was about ${demoRtp}%. Includes respins and wheels. Excludes Buy Pass. Individual results vary.`}
       </p>
     </div>
   );

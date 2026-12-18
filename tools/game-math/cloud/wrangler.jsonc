@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../node_modules/wrangler/config-schema.json",
+  "name": "pulse-arcade-math",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-18",
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": { "command": "node tools/game-math/cloud/build.mjs" },
+  "secrets": { "required": ["ADMIN_KEY_SHA256"] },
+  "ratelimits": [
+    { "name": "SIGNIN", "namespace_id": "971405290", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "STUDIO", "class_name": "MathStudio" },
+      { "name": "RUNNERS", "class_name": "MathRunner" }
+    ]
+  },
+  "exports": {
+    "MathStudio": { "type": "durable-object", "storage": "sqlite" },
+    "MathRunner": { "type": "durable-object", "storage": "sqlite" }
+  }
+}

@@ -21,6 +21,15 @@
         ],
         "createdAt": "2026-12-16T10:41:44.920Z",
         "reason": "Codex review: .director-pyro-btn and the dialog .btn-gold use a bottom inset paired with a top highlight to sculpt the buttons."
+      },
+      {
+        "rule": "design-system-font",
+        "value": "sans thai\",system-ui,sans-serif",
+        "files": [
+          "tools/game-math/login.html"
+        ],
+        "createdAt": "2026-12-18T07:32:22.359Z",
+        "reason": "Codex review: login.css uses Sora, Noto Sans Thai, system-ui, sans-serif exactly as DESIGN.md lines 59 and 215 specify. The detector parsed only the tail of the quoted Thai fallback."
       }
     ]
   }
