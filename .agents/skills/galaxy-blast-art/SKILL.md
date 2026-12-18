@@ -6,7 +6,7 @@ description: >-
   user's required NOVA ASCENT Galaxy Blast linework to concepts, characters,
   environments, symbols, HUD, effects and animation. Includes สร้างเกมใหม่,
   ออกแบบกราฟิกเกม, ปรับลายเส้น, แบบ B and คอมโบเด้งกลางจอ. Includes the
-  NOVA ASCENT Fusion V3 bonus, ECHO and PRISM flyovers, จรวดบินโฉบ and ฉากเข้าโบนัส.
+  To The Moon (NOVA ASCENT) Fusion V3 bonus, ECHO and PRISM flyovers, จรวดบินโฉบ and ฉากเข้าโบนัส.
 ---
 
 # Galaxy Blast · art direction for every game
@@ -29,7 +29,7 @@ For example, an underwater game can use a round turquoise submarine, a blue glas
 ## What makes the style recognizable
 
 - **Color.** Match the contrast of the sunlit cobalt sky, orange highlights, royal blue panels, gold bevels and warm ivory cells. Anchor lettering with navy `#041448` and yellow `#FFE134`. Separate jewel-colored icons from their ground. Keep night scenes colorful and legible.
-- **Lettering.** Use heavy, forward-leaning display letters, a dark offset edge and a clean bright face. Give each title an original accent. NOVA pairs a gold logo with blue depth and a red lightning underline. Use its local Thai and Latin `Nova Kanit` faces at 900 italic for display and 800 upright for labels. Keep amounts, levels and translated text live on clear plaques. Check Thai vowel and tone marks at the smallest size.
+- **Lettering.** Use heavy, forward-leaning display letters, a dark offset edge and a clean bright face. Give each title an original accent. To The Moon uses an ice-blue face, navy depth and a shooting-star underline. The older gold NOVA logo is a historical example. Use its local Thai and Latin `Nova Kanit` faces at 900 italic for display and 800 upright for labels. Keep amounts, levels and translated text live on clear plaques. Check Thai vowel and tone marks at the smallest size.
 - **Motion.** Anticipate, spring into action, overshoot briefly and settle. Use stars, crisp colored flares, soft puffs and rhythmic glints. Adapt their shapes to the theme. Maintain legibility through the peak and retain meaningful state changes with reduced motion.
 - **Review.** Compare the first hero, one small icon and one control side by side with the reference at phone size before expanding the set. Compare the assembled scene again at rest, on impact and during a reward. If the palette matches but the outlines, highlights or volume differ, redraw the forms before adding more effects.
 
@@ -39,17 +39,19 @@ Use the [Classic combo guide](references/nova-rates-combo.md) for the bouncing c
 
 ## Fusion V3 bonus motion for future games
 
-Read the [production playbook](references/nova-fusion-v3.md) and watch the [10-second motion reference](references/nova-flyovers.mp4) when planning a bonus, character flyover or NOVA-style game. Use the approved fleet entrance, winged medal, sequential ECHO counter refills and PRISM coin strikes. Fly a large articulated actor all the way to its target. Coordinate the value change, star burst and sound at contact. Start the clock on the first rendered frame, including Turbo. Keep each game's own rules and identity unless NOVA mechanics are requested.
+Read the [production playbook](references/nova-fusion-v3.md) and watch the [To The Moon bonus reference](references/to-the-moon-fusion.mp4) when planning a bonus, character flyover or NOVA-style game. Use the approved fleet entrance, winged medal, sequential ECHO counter refills and PRISM coin strikes. Fly a large articulated actor all the way to its target. Coordinate the value change, star burst and sound at contact. Start the clock on the first rendered frame, including Turbo. Keep each game's own rules and identity unless NOVA mechanics are requested.
 
-## NOVA ASCENT and its specific layout
+Use the longer To The Moon timing for this title. Compared with `725c963`, allow 20% more time from takeoff through the last coin, count-up and payout effects. In normal play allow 4.8 s for the board intro, 1.02 s per respin and 1.14 / 1.56 s until first ECHO / PRISM contact. See the playbook for Turbo, frame timing, collection and the finale. Keep other games' pacing independent.
+
+## To The Moon (NOVA ASCENT) and its specific layout
 
 The final centered green SPIN supersedes the earlier right-hand mockup. For new slots, favor a centered main action with a theme-specific shape. Apply the following dimensions, ships and game-specific checks to NOVA.
 
 | Region | Landmarks on the approved portrait screen |
 | --- | --- |
 | Top 12% | Back and language on the left, history and sound on the right. Center a winged red GRAND between MINI/MINOR and MAJOR plaques. The older SUPER plaque in the art reference is Classic-only. Keep wings clear of six-digit values. |
-| Sky and fleet, roughly 12–46% | Place the logo over an orange ringed planet, sun rays, puffy clouds and a canyon. Float three front-facing rockets above separate pads. From left to right use purple PRISM, red VORTEX and green ECHO. Keep the blue canopies, white racing stripes, gold turbines, wings and color-matched nameplates visible. Give the rising center ship extra clearance under the logo. |
-| Reels, roughly 46–80% | Show every cell of the 5×3 ivory grid, with narrow blue dividers and a chamfered gold frame. Let the polished crown, compass, ringed ruby, hourglass, crystals, bold letters and eclipse WILD nearly fill their cells. |
+| Sky and fleet, roughly 12–46% | Use the cyan To The Moon logo over a blue moon, bright orbit, puffy clouds and cool canyon from `725c963`. Float three front-facing rockets above separate pads. From left to right use purple PRISM, red VORTEX and green ECHO. Keep the blue canopies, white racing stripes, gold turbines, wings and color-matched nameplates visible. Give the rising center ship extra clearance under the logo. |
+| Reels, roughly 46–80% | Show every cell of the 5×3 pale blue grid, with narrow blue dividers and a chamfered ice-blue frame. Let the polished crown, compass, ringed ruby, hourglass, crystals, bold letters and eclipse WILD nearly fill their cells. |
 | Lower 20% | Put the slim Director, Turbo and Info row above credit, bet and win. Use one row of **BUY · − · SPIN · + · AUTO**. Give SPIN the middle third, a raised green face and gold rim. Align its hit area at the exact center. STOP occupies the same place during play. |
 
 On wide displays, center one cabinet and extend only the landscape. NOVA caps the cabinet width at 63.5% of the safe viewport height. Keep the cover, loading screen, bonus, rules and results consistent with the game.
