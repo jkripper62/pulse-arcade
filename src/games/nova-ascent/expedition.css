@@ -1,3 +1,6 @@
+.na-page[data-nova='triad'] .na-note {
+  box-shadow: none;
+}
 .na-console .na-triad {
   top: 40.15%;
   height: 6.66%;

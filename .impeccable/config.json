@@ -30,6 +30,15 @@
         ],
         "createdAt": "2026-12-18T07:32:22.359Z",
         "reason": "Codex review: login.css uses Sora, Noto Sans Thai, system-ui, sans-serif exactly as DESIGN.md lines 59 and 215 specify. The detector parsed only the tail of the quoted Thai fallback."
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "dist-nova-preview/index.html"
+        ],
+        "createdAt": "2026-12-18T09:18:57.923Z",
+        "reason": "Codex review: both symbol-sheen animations move an empty gradient pseudo-element over WILD and SCATTER symbols in cabinet.css and drift.css. No text or content scrolls."
       }
     ]
   }
