@@ -173,7 +173,7 @@ export function BuyPass({
 function LinePayouts({ th }: { th: boolean }) {
   return (
     <>
-      <h3>NOVA ASCENT · 5×3</h3>
+      <h3>To The Moon · 5×3</h3>
       <p>
         {th
           ? '25 เส้นจ่ายจากซ้าย คูณตามเดิมพันต่อเส้น (เดิมพันรวม ÷ 25) WILD แทนตัวจ่ายปกติ'

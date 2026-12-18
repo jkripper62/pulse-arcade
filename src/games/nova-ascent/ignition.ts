@@ -25,7 +25,7 @@ export function makeIgnition(atlas: T.Texture) {
         float slot=abs(p.y-.042);
         float ramp=p.x-.37-.41*(p.y-.04);
         float slats=strip(ramp,.012)+strip(ramp-.036,.012)+strip(ramp-.072,.012);
-        col=mix(col,vec3(1.,.54+.37*p.y,.009),slats*strip(slot,.028));
+        col=mix(col,vec3(.08,.60+.36*p.y,1.),slats*strip(slot,.028));
         col=mix(col,ink,.76*smoothstep(.68,.87,v.y));
         float rail=abs(p.y-.982);
         col+=vec3(.0,.34,.94)*strip(rail,.009);

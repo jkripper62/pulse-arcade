@@ -28,6 +28,8 @@
 }
 .na-page {
   --na-gold: #ffe134;
+  --na-ice: #8dfaff;
+  --na-edge: linear-gradient(168deg, #f6ffff 6%, #7dfbff 21%, #0b5ed4 48%, #8beeff 57%, #1680f7 81%, #81faff);
   --na-ink: #041448;
   --na-display: 'Nova Kanit', 'Arial Black', system-ui, sans-serif;
   --na-art: url('/assets/nova-ascent/cockpit.webp');
@@ -39,7 +41,7 @@
   overflow: hidden;
   color: white;
   isolation: isolate;
-  background: #004bce url('/assets/nova-ascent/sky.webp?v=blast') center top / cover;
+  background: #004bce url('/assets/nova-ascent/sky.webp?v=moon1') center top / cover;
   font:
     600 15px/1.12 system-ui,
     sans-serif;
@@ -122,7 +124,7 @@
   display: grid;
   place-items: center;
   font: 800 min(3.25cqw, 2dvh)/1 var(--na-display);
-  color: #fff2c0;
+  color: #ecfdff;
   text-shadow: 0 2px #031342;
   isolation: isolate;
 }
@@ -132,7 +134,13 @@
   width: min(9cqw, 4.5dvh);
   aspect-ratio: 1.07;
   z-index: -1;
-  background: var(--na-art) 86.1233% 94.7368% / 362.4277% 388.2353% no-repeat;
+}
+.na-header button::before,
+.na-buttons .na-plaque:nth-child(2n) .na-bezel {
+  border: min(.55cqw,.3dvh) solid transparent;
+  border-radius: 24%;
+  background: linear-gradient(#7becff, #2999ff 17%, #074bce 44%, #062893 52%, #1583ff 92%, #53ecff) padding-box, var(--na-edge) border-box;
+  box-shadow: inset 0 1px 1px #fff, 0 2px 0 #061441;
 }
 .na-header button svg {
   width: min(5.4cqw, 2.56dvh);
@@ -141,11 +149,11 @@
 .na-header h1 {
   grid-column: 3;
   grid-row: 1;
-  margin: calc(var(--na-height) * 0.11) 0 0;
+  margin: calc(var(--na-height) * 0.121) 0 0;
   align-self: start;
   justify-self: center;
-  width: 109%;
-  height: calc(var(--na-height) * 0.129);
+  width: 103%;
+  height: calc(var(--na-height) * 0.117);
   position: relative;
   z-index: -1;
 }
@@ -162,10 +170,10 @@
   --logo-size: 96%;
 }
 .na-header:is([data-throttle='7'], [data-throttle='8']) {
-  --logo-size: 84%;
+  --logo-size: 79%;
 }
 .na-header:is([data-throttle='9'], [data-throttle='10']) {
-  --logo-size: 74%;
+  --logo-size: 66%;
 }
 .na-prizes {
   position: absolute;
@@ -241,7 +249,7 @@
   font-size: min(4.19cqw, 2.38dvh);
   font-weight: 900;
   letter-spacing: -0.048em;
-  color: var(--na-gold);
+  color: var(--na-ice);
 }
 .na-prizes [data-digits='6'] b {
   font-size: min(3.75cqw, 2.13dvh);
@@ -315,13 +323,13 @@
   padding-bottom: 0.26dvh;
   position: relative;
   isolation: isolate;
-  color: #ffe81f;
+  color: #e6fcff;
   font: italic 900 min(4.96cqw, 2.72dvh)/0.92 var(--na-display);
   letter-spacing: -0.018em;
   -webkit-text-stroke: 0.145em #130d23;
   paint-order: stroke fill;
   text-shadow:
-    0 0.075em #d36904,
+    0 0.075em #2582cd,
     0 0.14em #130d23;
 }
 .na-hangar > div::before {
@@ -420,7 +428,7 @@
   height: auto;
   z-index: 5;
   background: linear-gradient(90deg, transparent, rgba(0, 7, 24, 0.84) 12% 88%, transparent);
-  color: #fff0c9;
+  color: #d3f5ff;
   animation: na-enter 0.18s ease-out;
   pointer-events: none;
   line-height: 1.3;
@@ -450,7 +458,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #ffe777;
+  color: #7cefff;
   padding: 0 1.5%;
 }
 .na-trim button {
@@ -618,7 +626,7 @@
 .na-stats::before {
   inset: 0;
   background: linear-gradient(100deg, #081555, #0937a4 45%, #06123e);
-  border: 0.44cqw solid #ffcd2a;
+  border: 0.44cqw solid #58d6ff;
   box-shadow:
     inset 0 0.45cqw rgba(255, 255, 255, 0.27),
     0 0.55cqw rgba(0, 0, 0, 0.6);
@@ -711,8 +719,23 @@
   color: #fff;
   font-style: normal;
 }
-.na-buttons .na-plaque:nth-child(2n) .na-bezel {
-  background: var(--na-art) 86.1233% 94.7368% / 362.4277% 388.2353% no-repeat;
+.na-buttons .na-bezel {
+  inset-inline: min(.46cqw, .28dvh);
+}
+.na-buttons .na-plaque:nth-child(odd):not(.na-bright) .na-bezel {
+  border: min(.75cqw, .4dvh) solid transparent;
+  border-radius: 15% / 27%;
+  background:
+    linear-gradient(112deg, transparent 17%, #fff8 22%, transparent 30%) padding-box,
+    linear-gradient(#f2ffff 0%, #83ffff 12%, #31ddff 47%, #07b6ff 49%, #69faff 90%, #046bd7 92%) padding-box,
+    var(--na-edge) border-box;
+  box-shadow: inset 0 2px 0 #fff, inset 0 -2px 1px #0003, 0 3px 0 #051140;
+}
+.na-buttons .na-plaque:nth-child(odd):not(.na-bright) span {
+  text-shadow: 0 1px #ceffff;
+}
+.na-stats > div:not(:last-child) b {
+  color: var(--na-ice);
 }
 .na-buttons .na-plaque:nth-child(2n) span {
   padding-bottom: 0.52dvh;
@@ -723,14 +746,14 @@
   width: 100%;
   display: grid;
   place-items: center;
-  color: #ffea20;
+  color: #f8ffff;
   font: italic 900 min(9.2cqw, 5.2dvh)/1 var(--na-display);
   letter-spacing: -0.045em;
   transition: transform 0.17s cubic-bezier(0.2, 0.85, 0.35, 1.52);
 }
 .na-spin span {
   text-shadow:
-    0 0.068em #e77e00,
+    0 0.068em #2a91da,
     0 0.135em #1a1228;
   paint-order: stroke fill;
   -webkit-text-stroke: 0.145em #14102b;
@@ -783,14 +806,14 @@
   right: 0;
   bottom: 12%;
   font-size: 9cqw;
-  animation: na-launch 0.58s cubic-bezier(0.16, 0.9, 0.22, 1.14) both;
+  animation: na-launch calc(0.58s * var(--na-bonus-time)) cubic-bezier(0.16, 0.9, 0.22, 1.14) both;
 }
 .na-flight span,
 .na-win-footer small,
 .na-wheel small,
 .na-win-body small {
   font-size: clamp(11px, 2.83cqw, 17px);
-  color: #ffeabd;
+  color: #defbff;
   letter-spacing: 0.16em;
   text-shadow: 0 2px 5px black;
 }
@@ -835,7 +858,7 @@
 }
 .na-wheel footer strong {
   font: 700 min(5cqw, 3dvh) var(--na-display);
-  color: #fff3d2;
+  color: #edfdff;
   text-shadow: 0 2px 3px #21090c;
 }
 .na-wheel footer button {
@@ -871,7 +894,7 @@
 }
 .na-grand .na-win-body > b {
   font: 700 min(6cqw, 3.55dvh)/1.1 var(--na-display);
-  color: #fff1ba;
+  color: #c6faff;
   letter-spacing: 0.37em;
   text-indent: 0.37em;
   margin-top: 0.45dvh;

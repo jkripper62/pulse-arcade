@@ -724,7 +724,7 @@ export function OrbitSummary(props: SummaryProps) {
     <div className="ob-layer ob-summary" role="dialog" aria-modal="true" aria-label={title}>
       <div className="ob-stage">
         <Cosmos />
-        <Banner name="NOVA ASCENT" title={title} />
+        <Banner name="To The Moon" title={title} />
         <button
           className="ob-sum"
           onClick={() => {

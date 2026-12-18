@@ -1,3 +1,4 @@
+import { BONUS_TIME, flybyRate, introMs, respinMs } from './fusionTiming';
 import { memo, useId, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { fmt, reduceMotion, type Director } from './director';
 import type { FusionCoin } from './fusion';
@@ -10,7 +11,6 @@ import './fusionEcho.css';
 type Props = FusionScene & {
   dir: Director;
   th: boolean;
-  turbo: boolean;
   skip: () => void;
 };
 
@@ -27,7 +27,7 @@ function Fleet({ round, th }: Pick<Props, 'round' | 'th'>) {
   return (
     <div className="nf-fleet">
       {boards === 1 && (
-        <img className="nf-logo" src="/assets/nova-ascent/blast-logo.webp" alt="NOVA ASCENT" />
+        <img className="nf-logo" src="/assets/nova-ascent/blast-logo.webp?v=moon1" alt="To The Moon" />
       )}
       <div className="nf-formation">
         {round.active.map((id) => (
@@ -156,7 +156,7 @@ export function FusionStage({ round, index, phase, collected, th, turbo, skip, d
         },
         { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(250deg) scale(.3)', opacity: 0 },
       ],
-      { duration: turbo ? 170 : 350, easing: 'ease-in' },
+      { duration: BONUS_TIME * (turbo ? 170 : 350), easing: 'ease-in' },
     );
     flight.onfinish = () => star.remove();
   }, [phase, collected, turbo]);
@@ -172,6 +172,14 @@ export function FusionStage({ round, index, phase, collected, th, turbo, skip, d
       data-aiming={!!target}
 
       data-turbo={turbo}
+      style={
+        {
+          '--nf-fx': flybyRate(turbo),
+          '--nf-intro-rate': introMs(turbo) / 3200,
+          '--ni-duration': introMs(turbo) + 'ms',
+          '--nf-speed': respinMs(turbo) + 'ms',
+        } as CSSProperties
+      }
       aria-label={th ? 'โบนัสล็อกเหรียญ' : 'Hold & Win'}
     >
       <Mint prefix={mint} />
@@ -181,8 +189,8 @@ export function FusionStage({ round, index, phase, collected, th, turbo, skip, d
             key={i}
             style={{
               left: ((i * 37) % 101) + '%',
-              animationDelay: -i * 0.47 + 's',
-              animationDuration: 3 + (i % 4) + 's',
+              animationDelay: -i * 0.47 * BONUS_TIME + 's',
+              animationDuration: BONUS_TIME * (3 + (i % 4)) + 's',
             }}
           />
         ))}

@@ -1,3 +1,4 @@
+import { BONUS_TIME, introMs, respinMs } from './fusionTiming';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { cancellableSleep } from '../../core/anticipation';
 import { classifyRocketWinTier, ROCKET_IDS, streakToRocketStage, type RocketId } from '../triple-rocket/math';
@@ -23,6 +24,7 @@ export type FusionScene = {
   collected: number;
   pass?: RocketPass;
   strikes: number;
+  turbo: boolean;
 };
 
 interface Props {
@@ -71,9 +73,12 @@ export function useFusion(p: Props) {
     const still = reduceMotion();
     const interrupted = () => gone.current || skip.current;
     const wait = (ms: number) => cancellableSleep(ms, interrupted);
+    // Flyby deadlines already include the scale and use absolute timestamps.
+    const beat = (ms: number) => wait(ms * BONUS_TIME);
     const bonus = round.frames.length > 0;
     const show = (phase: FusionScene['phase'], collected = 0, pass?: RocketPass, strikes = 0) => {
-      if (!gone.current) setScene({ round, index: r!.cursor, phase, collected, pass, strikes });
+      if (!gone.current)
+        setScene({ round, index: r!.cursor, phase, collected, pass, strikes, turbo: fast.current });
     };
     // Replay one ship at a time. Absolute deadlines keep camera, score and
     // counter reveals together on a slow frame or after resuming a tab.
@@ -101,7 +106,7 @@ export function useFusion(p: Props) {
     const ready = async () => {
       show('ready');
       if (auto.current) {
-        await cancellableSleep(fast.current ? 100 : 300, () => gone.current || !auto.current);
+        await cancellableSleep(BONUS_TIME * (fast.current ? 100 : 300), () => gone.current || !auto.current);
       }
       if (!auto.current && !gone.current) {
         await new Promise<void>((resolve) => {
@@ -148,7 +153,7 @@ export function useFusion(p: Props) {
               fast.current,
               still,
             );
-          await wait(still ? 350 : fast.current ? 1650 : 3200);
+          await wait(still ? 350 : introMs(fast.current));
           if (echo && !still && !interrupted()) {
             const opening = echoPass(round.frames[0], fast.current, performance.now());
             if (opening) await fly(opening, fast.current);
@@ -165,7 +170,7 @@ export function useFusion(p: Props) {
           const quick = fast.current;
           show('spin');
           sound.spin();
-          await wait(still ? 85 : quick ? 260 : 680);
+          await wait(still ? 85 : respinMs(quick));
           if (gone.current) return;
           r = await session.advance(r);
           if (gone.current) return;
@@ -180,7 +185,7 @@ export function useFusion(p: Props) {
           if (((!green && !purple) || newlyFull) && !interrupted()) {
             show('impact');
             if (newlyFull) sound.boardGrand();
-            await wait(still ? 120 : quick ? (newlyFull ? 480 : 300) : newlyFull ? 1100 : 650);
+            await wait(still ? 120 : BONUS_TIME * (quick ? (newlyFull ? 480 : 300) : newlyFull ? 1100 : 650));
           }
         }
         if (gone.current) return;
@@ -192,7 +197,7 @@ export function useFusion(p: Props) {
         let tally = r.baseCents;
         if (!still) {
           p.win(tally / 100);
-          await wait(250);
+          await beat(250);
           for (const board of last) {
             for (const cell of board.cells) {
               if (interrupted()) break;
@@ -201,7 +206,7 @@ export function useFusion(p: Props) {
               show('collect', ++collected);
               p.win(tally / 100);
               sound.orbit('coin', collected);
-              await wait(fast.current ? 50 : 110);
+              await beat(fast.current ? 50 : 110);
             }
             if (interrupted()) break;
             if (board.grand) {
@@ -209,7 +214,7 @@ export function useFusion(p: Props) {
               sound.orbit('wheelWin');
               p.win(tally / 100);
             }
-            await wait(fast.current ? 60 : 190);
+            await beat(fast.current ? 60 : 190);
           }
         }
         if (gone.current) return;
@@ -218,7 +223,7 @@ export function useFusion(p: Props) {
           last.reduce((n, board) => n + board.cells.filter(Boolean).length, 0),
         );
         p.win(round.totalCents / 100);
-        await wait(still || fast.current ? 180 : 480);
+        await wait(still ? 180 : BONUS_TIME * (fast.current ? 180 : 480));
       }
       if (gone.current) return;
       await session.finish(r);

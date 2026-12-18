@@ -1,3 +1,4 @@
+import { BONUS_TIME } from './fusionTiming';
 import { JACKPOT_MULTS } from '../triple-rocket/math';
 import { useEffect, useId, useRef, useState } from 'react';
 import { countAmount, prizeCues, type Award } from '../triple-rocket/presentation';
@@ -45,10 +46,10 @@ export function FlightTitle({ text }: { text: string }) {
         </text>
         <linearGradient id={id + '-foil'} x2="0" y2="1">
           <stop stopColor="#fffdee" />
-          <stop offset=".28" stopColor="#ffffa1" />
-          <stop offset=".53" stopColor="#ffed17" />
-          <stop offset=".54" stopColor="#ffb000" />
-          <stop offset=".83" stopColor="#ffdc06" />
+          <stop offset=".28" stopColor="#e4ffff" />
+          <stop offset=".53" stopColor="#b4f5ff" />
+          <stop offset=".54" stopColor="#30adff" />
+          <stop offset=".83" stopColor="#69ebff" />
           <stop offset="1" stopColor="#fff68c" />
         </linearGradient>
         <clipPath id={id + '-cut'}>
@@ -58,9 +59,9 @@ export function FlightTitle({ text }: { text: string }) {
       <use href={letters} y="12" fill="#030a32" stroke="#030a32" strokeWidth="26" />
       <use href={letters} y="8" fill="#1051bb" stroke="#1051bb" strokeWidth="24" />
       <use href={letters} y="3" fill="#0a0d39" stroke="#0a0d39" strokeWidth="23" />
-      <use href={letters} y="7" fill="#ac3305" stroke="#ac3305" strokeWidth="7" />
-      <use href={letters} y="4" fill="#ff8800" stroke="#ff8800" strokeWidth="5" />
-      <use href={letters} fill={`url(#${id}-foil)`} stroke="#fff68a" strokeWidth="3" />
+      <use href={letters} y="7" fill="#0c419e" stroke="#0c419e" strokeWidth="7" />
+      <use href={letters} y="4" fill="#168ffd" stroke="#168ffd" strokeWidth="5" />
+      <use href={letters} fill={`url(#${id}-foil)`} stroke="#cbffff" strokeWidth="3" />
       <g clipPath={`url(#${id}-cut)`}>
         <path className="na-title-flash" d="M0 0h42L-8 118h-42zM54 0h10L14 118H4Z" fill="#fff" />
       </g>
@@ -101,7 +102,8 @@ export function WinShow({
   const places = fmt(Math.floor(headline)).length + (Number.isInteger(headline) ? 0 : 3);
   const hint = done ? (th ? 'แตะเพื่อเล่นต่อ' : 'TAP TO CONTINUE') : th ? 'แตะเพื่อดูยอดรวม' : 'TAP TO REVEAL';
   useEffect(() => {
-    const { duration, major, quiet } = prizeCues(grands ? 'grand' : award, win, bet);
+    const { duration: baseDuration, major, quiet } = prizeCues(grands ? 'grand' : award, win, bet);
+    const duration = baseDuration * (summary ? BONUS_TIME : 1);
     const start = performance.now(),
       still = reduceMotion();
     let frame = 0;
@@ -117,7 +119,7 @@ export function WinShow({
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [award, bet, win, sound, headline, grands]);
+  }, [award, bet, win, sound, headline, grands, summary]);
   return (
     <button
       aria-label={labels[award] + ' ' + total + ' · ' + hint}

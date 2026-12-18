@@ -432,7 +432,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
   {
     id: 'nova-ascent',
     code: 'PLS-014',
-    title: 'NOVA ASCENT',
+    title: 'To The Moon',
     subtitle: 'Three ships · One Hold & Win',
     subtitleTh: 'สามยานรวมพลังในโบนัสเดียว',
     status: 'live',
@@ -444,7 +444,7 @@ export const GAME_CATALOG: readonly GameCatalogEntry[] = [
     volatility: 'High',
     volatilityTh: 'สูง',
     rtp: 'Demo',
-    accentColor: '#ffbc21',
+    accentColor: '#35cfff',
     thumbnail: '/assets/thumbnails/nova-ascent.jpg',
     routePath: '/play/nova-ascent',
     features: ['PRISM ×2 / ×3 / ×4', 'VORTEX · 1–3 boards', 'ECHO · 4 respins', 'GRAND on each full board'],

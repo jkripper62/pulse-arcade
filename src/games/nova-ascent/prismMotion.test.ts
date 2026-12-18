@@ -1,3 +1,4 @@
+import { introMs, respinMs } from './fusionTiming';
 import { Euler, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { FusionBoard, FusionFrame } from './fusion';
@@ -96,13 +97,20 @@ describe('PRISM flight', () => {
   it('shortens the entire clock in Turbo, including the return after the last hit', () => {
     const normal = flight(false).pass;
     const turbo = flight(true).pass;
-    expect(normal.rate).toBe(1);
+    expect(normal.rate).toBe(1.25);
+    expect(normal.hits[0].at).toBe(1300);
+    expect(echoPass(saved(), false, 0)!.hits[0].at).toBe(950);
+    expect(introMs(false)).toBe(4000);
+    expect(introMs(true)).toBe(2062.5);
+    expect(respinMs(false)).toBe(850);
+    expect(respinMs(true)).toBe(325);
+    expect(turbo.rate / normal.rate).toBeCloseTo(0.52);
     expect(turbo.start).toBe(normal.start);
     expect(turbo.rate).toBeGreaterThan(0);
     expect(turbo.rate).toBeLessThan(normal.rate);
     expect(turbo.hits).toHaveLength(normal.hits.length);
-    normal.hits.forEach((hit, i) => expect(turbo.hits[i].at).toBeCloseTo(hit.at * turbo.rate));
-    expect(turbo.duration).toBeCloseTo(normal.duration * turbo.rate);
+    normal.hits.forEach((hit, i) => expect(turbo.hits[i].at).toBeCloseTo(hit.at * 0.52));
+    expect(turbo.duration).toBeCloseTo(normal.duration * 0.52);
   });
 });
 

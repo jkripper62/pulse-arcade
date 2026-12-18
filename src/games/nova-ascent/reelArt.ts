@@ -633,7 +633,7 @@ export function reelWell() {
         vec3 gold=vec3(1.,.52,.075);
         vec3 tint=fx.y==1.?vec3(.66,.023,1.):fx.y==2.?vec3(1.,.028,.03):fx.y==3.?vec3(.025,.89,.23):gold;
         float sparkle=.55+.32*sin(4.*time+v.x+v.y*6.);
-        // Rounded ivory enamel wells. Recess the outer edge, then light
+        // Frosted blue enamel wells. Recess the outer edge, then light
         // the beveled navy rails with glints at the four-way intersections.
         vec2 d=.5-abs(p);
         vec2 q=vec2(.095,.086)-d;
@@ -645,7 +645,7 @@ export function reelWell() {
         vec3 rail=vec3(.002,.01,.059)+vec3(.006,.041,.118)*smoothstep(.35,.7,length(p));
         rail+=ice*point*(.28+.7*sparkle);
         float daylight=1.-smoothstep(.08,.76,length(p-vec2(-.05,.08)));
-        vec3 color=mix(vec3(1.,.635,.255),vec3(1.,.964,.816),daylight);
+        vec3 color=mix(vec3(.21,.57,1.),vec3(.88,.978,1.),daylight);
         color+=vec3(.0,.042,.06)*smoothstep(.0,.4,p.y);
         if(hold){
           vec3 inset=vec3(.003,.013,.078);
@@ -655,11 +655,11 @@ export function reelWell() {
           rail*=1.73;
         } else {
           float undercut=exp(-abs(sdf)*45.)*smoothstep(.3,.49,p.y);
-          color*=vec3(1.)-vec3(.048,.17,.21)*undercut;
+          color*=vec3(1.)-vec3(.22,.16,.05)*undercut;
           color+=edge*vec3(.02,.17,.23)*smoothstep(.0,.49,-p.y);
         }
         if (halo.x>0.) {
-          // Reuse each gem's traced silhouette for the amber contact
+          // Reuse each gem's traced silhouette for the cool contact
           // shadow and pulsing colored aura. Follow actual icon aspect fit.
           float tile=halo.x-1.;
           vec2 uv=vec2(mod(tile,4.),floor(tile*.25));
@@ -674,7 +674,7 @@ export function reelWell() {
           float theta=atan(g.y,g.x+.0001);
           float focus=halo.z;
           float power=.19+.11*crest+.43*fx.z+.46*focus;
-          color=mix(color,vec3(.69,.225,.038),shade*.72);
+          color=mix(color,vec3(.022,.104,.44),shade*.61);
           color+=veil*power*(glow.rgb-.85*glow.a*color);
           float a=phase*.49;
           vec2 orbit=vec2(cos(a),sin(a));

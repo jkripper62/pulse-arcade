@@ -1,24 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" preserveAspectRatio="none">
   <defs>
     <linearGradient id="rail" x2=".22" y2="1">
-      <stop stop-color="#fff398"/><stop offset=".05" stop-color="#ffdf00"/><stop offset=".14" stop-color="#f78102"/>
-      <stop offset=".29" stop-color="#fff4a4"/><stop offset=".45" stop-color="#ffb10c"/><stop offset=".63" stop-color="#de4d00"/>
-      <stop offset=".84" stop-color="#ffb600"/><stop offset=".91" stop-color="#fff96c"/><stop offset="1" stop-color="#f59a01"/>
+      <stop stop-color="#e6feff"/><stop offset=".05" stop-color="#7aeaff"/><stop offset=".14" stop-color="#0981f9"/>
+      <stop offset=".29" stop-color="#efffff"/><stop offset=".45" stop-color="#2dbaff"/><stop offset=".63" stop-color="#103cbd"/>
+      <stop offset=".84" stop-color="#16b5fe"/><stop offset=".91" stop-color="#dbffff"/><stop offset="1" stop-color="#5986e8"/>
     </linearGradient>
     <linearGradient id="gloss">
-      <stop stop-color="#ffad07"/><stop offset=".07" stop-color="#ffed53"/><stop offset=".1" stop-color="#fff"/>
-      <stop offset=".17" stop-color="#ffcc12"/><stop offset=".46" stop-color="#ffae06"/><stop offset=".5" stop-color="#fffdab"/>
-      <stop offset=".63" stop-color="#ffb201"/><stop offset=".86" stop-color="#fffbd5"/><stop offset=".91" stop-color="#ffffa0"/><stop offset="1" stop-color="#ed6f02"/>
+      <stop stop-color="#5bd5ff"/><stop offset=".07" stop-color="#e4ffff"/><stop offset=".1" stop-color="#fff"/>
+      <stop offset=".17" stop-color="#5cbbff"/><stop offset=".46" stop-color="#1685ff"/><stop offset=".5" stop-color="#e3ffff"/>
+      <stop offset=".63" stop-color="#2589ff"/><stop offset=".86" stop-color="#ffffff"/><stop offset=".91" stop-color="#9bf7ff"/><stop offset="1" stop-color="#2742ba"/>
     </linearGradient>
     <path id="rim" d="M42 12 H878 L908 42 V518 L878 548 H42 L12 518 V42Z"/>
   </defs>
   <g fill="none" stroke-linejoin="round">
     <use href="#rim" stroke="#091449" stroke-width="25"/>
     <use href="#rim" stroke="url(#rail)" stroke-width="21"/>
-    <use href="#rim" stroke="#a53b02" stroke-width="12"/>
+    <use href="#rim" stroke="#052e82" stroke-width="12"/>
     <use href="#rim" stroke="url(#gloss)" stroke-width="11"/>
-    <path stroke="#fff6b3" stroke-width="3" d="M4 210V39L39 4H881L916 39V186M8 518l32 33h841l32-33"/>
-    <path stroke="#fb6d00" stroke-width="4" d="M19 44L44 19H876L901 44M19 515L44 540H876L901 515"/>
+    <path stroke="#d7ffff" stroke-width="3" d="M4 210V39L39 4H881L916 39V186M8 518l32 33h841l32-33"/>
+    <path stroke="#245cc7" stroke-width="4" d="M19 44L44 19H876L901 44M19 515L44 540H876L901 515"/>
     <path stroke="white" stroke-width="2" d="M27 29l12-12h77M803 17h74l13 13M6 371v142M914 301v212"/>
   </g>
 </svg>

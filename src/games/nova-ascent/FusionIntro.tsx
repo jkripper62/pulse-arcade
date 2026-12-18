@@ -1,3 +1,4 @@
+import { BONUS_TIME } from './fusionTiming';
 import { memo, useId, type CSSProperties } from 'react';
 import type { FusionOutcome } from './fusion';
 import { Booster } from './FusionArt';
@@ -33,24 +34,24 @@ function Medal() {
         <Bands
           id={id + 'gold'}
           colors={[
-            '#fffed0',
-            '#ffed2d',
-            '#ff9200',
-            '#ffe448',
-            '#fff78f',
-            '#ffb900',
-            '#de4c00',
-            '#ffaf02',
-            '#fff05d',
+            '#f0ffff',
+            '#78f1ff',
+            '#288cfa',
+            '#8df9ff',
+            '#f5ffff',
+            '#47c6ff',
+            '#133acb',
+            '#148fef',
+            '#89faff',
           ]}
         />
-        <Bands id={id + 'rim'} colors={['#fef47a', '#ff9e00', '#a42600', '#9d2901', '#ffb000', '#762005']} />
+        <Bands id={id + 'rim'} colors={['#aaffff', '#339bfc', '#06148c', '#0a3395', '#47cfff', '#070c5e']} />
         <Bands id={id + 'glass'} colors={['#3cfaff', '#0075ff', '#0c2ebf', '#080e52', '#004ed3']} />
         <Bands id={id + 'gem'} colors={['#ffb886', '#ff173c', '#b00005', '#ff6163']} />
         <radialGradient id={id + 'lamp'} cx=".38" cy=".39" r=".65">
           <stop stopColor="white" />
-          <stop offset=".55" stopColor="#fffc85" />
-          <stop offset="1" stopColor="#ff8500" />
+          <stop offset=".55" stopColor="#b4faff" />
+          <stop offset="1" stopColor="#47baff" />
         </radialGradient>
         <g id={id + 'wing'}>
           <path
@@ -66,7 +67,7 @@ function Medal() {
           <path
             d="M94 -62Q151 -60 212 -94Q189 -64 94 -57ZM122 -9Q149 -13 189 -32Q167 -14 122 -7M106 29L155 18L110 33Z"
             stroke="none"
-            fill="#fffdd5"
+            fill="#eaffff"
           />
           <path
             d="M96 -33Q141 -34 181 -61Q167 -36 103 -24Z"
@@ -83,7 +84,7 @@ function Medal() {
       </g>
       <circle r="107" cy="4" fill={paint('rim')} />
       <circle r="106" fill={paint('gold')} stroke="#982900" strokeWidth="2" />
-      <circle r="102" fill="none" stroke="#fffd9f" strokeWidth="3" />
+      <circle r="102" fill="none" stroke="#ebffff" strokeWidth="3" />
       <circle r="97" fill="#a73504" stroke="#fb8700" strokeWidth="2" />
       <g className="ni-lights">
         {Array.from({ length: 24 }, (_, i) => (
@@ -92,7 +93,7 @@ function Medal() {
             r="6"
             transform={'rotate(' + i * 15 + ') translate(0 -89)'}
             fill={paint('lamp')}
-            stroke="#ffeb19"
+            stroke="#6bfbff"
             strokeWidth="1.6"
           />
         ))}
@@ -126,7 +127,7 @@ function Warp() {
         <i
           key={i}
           className="ni-streak"
-          style={{ rotate: i * 11.25 + 'deg', animationDelay: -0.035 * ((i * 13) % 19) + 's' }}
+          style={{ rotate: i * 11.25 + 'deg', animationDelay: -0.035 * BONUS_TIME * ((i * 13) % 19) + 's' }}
         />
       ))}
       {Array.from({ length: 14 }, (_, i) => (

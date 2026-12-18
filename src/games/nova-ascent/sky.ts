@@ -47,16 +47,16 @@ export function makeSky(plate: T.Texture) {
  // The illustration crops the planet's upper limb. Complete the curve
  // against the stratosphere as the camera climbs past the top of the plate.
  float altitude=max(0.,uv.y-1.);
- float arc=length((uv-vec2(.49,.796))*vec2(5.39,4.21));
+ float arc=length((uv-vec2(.486,.782))*vec2(5.70,4.09));
  float limb=1.-smoothstep(.986,1.004,arc);
  vec3 sky=mix(vec3(.002,.047,.50),vec3(.002,.004,.055),smoothstep(.0,.4,altitude));
- vec3 cap=mix(vec3(1.,.103,.005),vec3(1.,.72,.075),smoothstep(.398,.593,uv.x));
- cap=mix(cap,vec3(1.,.95,.59),smoothstep(.91,.994,arc)*.8);
- vec3 upper=mix(sky,cap,limb)+vec3(1.,.96,.8)*exp(-abs(arc-.995)*85.);
+ vec3 cap=mix(vec3(.007,.087,.57),vec3(.25,.88,1.),smoothstep(.398,.593,uv.x));
+ cap=mix(cap,vec3(.82,.98,1.),smoothstep(.91,.994,arc)*.8);
+ vec3 upper=mix(sky,cap,limb)+vec3(.65,.95,1.)*exp(-abs(arc-.995)*85.);
  col=mix(col,upper,smoothstep(.979,1.009,uv.y));
  vec2 sun=(uv-vec2(.273,.719))*vec2(1.5,1.);
  float flare=exp(-abs(sun.y)*430.-abs(sun.x)*14.)+exp(-length(sun)*24.);
- col+=vec3(1.,.69,.22)*flare*(.43+.25*sin(time*2.1));
+ col+=vec3(.26,.75,1.)*flare*(.43+.25*sin(time*2.1));
  // Shooting stars stay in the sky and fade before they cross the planets.
  float trail=fract(time*.144);
  vec2 meteor=(uv-vec2(.036+trail*.289,.66+.57*trail))*vec2(1.5,1.);
@@ -80,17 +80,17 @@ export function makeSky(plate: T.Texture) {
  float dash=(1.-smoothstep(.0,.07,abs(fract(azimuth*34.)-.5)))*
         smoothstep(.12,.35,lengthR)*smoothstep(.7,.93,raySeed)*
         (1.-smoothstep(.0,.29,abs(lengthR*1.4-trailTip)));
- col+=mix(vec3(.12,.62,1.),vec3(1.,.58,.11),raySeed)*dash*rise*1.55;
+ col+=mix(vec3(.12,.62,1.),vec3(.54,.29,1.),raySeed)*dash*rise*1.55;
  float radius=mix(.11,.178,solar);
  float d=r-radius;
  float corona=exp(-abs(d)*135.)+.28*exp(-abs(d)*26.);
  float az=atan(s.y,s.x);
  float ray=pow(.5+.5*sin(az*67.+sin(az*19.-time*.33)*4.),5.);
- vec3 orb=vec3(1.,.39,.066)*corona*(1.5+ray*.45);
- orb+=vec3(1.,.85,.37)*exp(-abs(d)*430.)*3.;
+ vec3 orb=vec3(.035,.44,1.)*corona*(1.5+ray*.45);
+ orb+=vec3(.28,.96,1.)*exp(-abs(d)*430.)*3.;
  float point=length(s-vec2(radius*.708,radius*.707));
- orb+=vec3(1.,.79,.38)*exp(-point*61.)*4.;
- orb+=vec3(1.,.62,.26)*exp(-abs(s.y-radius*.707)*700.)*exp(-point*16.);
+ orb+=vec3(.69,.98,1.)*exp(-point*61.)*4.;
+ orb+=vec3(.44,.92,1.)*exp(-abs(s.y-radius*.707)*700.)*exp(-point*16.);
  col=mix(col, mix(vec3(.002,.004,.021),col,smoothstep(-.002,.002,d))+orb,solar);
  float pulse=1.-smoothstep(.0,.09,abs(coord.y-phase-.22*abs(xy.x)));
  col+=vec3(.58,.82,1.)*pulse*rise;

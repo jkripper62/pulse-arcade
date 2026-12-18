@@ -23,7 +23,7 @@
   overflow: hidden;
   touch-action: manipulation;
   font: 800 16px/1.12 var(--na-display);
-  background: #17115a url('/assets/nova-ascent/sky.webp?v=blast') center 24% / cover;
+  background: #17115a url('/assets/nova-ascent/sky.webp?v=moon1') center 24% / cover;
   isolation: isolate;
 }
 .ob-red {

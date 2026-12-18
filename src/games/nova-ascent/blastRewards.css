@@ -11,7 +11,7 @@
 }
 .na-page .na-title-flash {
   opacity: 0;
-  animation: na-foil-flare 3.2s 0.28s linear infinite;
+  animation: na-foil-flare calc(3.2s * var(--na-bonus-time, 1)) calc(0.28s * var(--na-bonus-time, 1)) linear infinite;
 }
 @keyframes na-foil-flare {
   0% {
@@ -37,12 +37,13 @@
   filter: drop-shadow(0 0.7cqw 0.35cqw #040c36);
 }
 .na-page .na-flight strong {
+  color: #c3faff;
   font-style: italic;
   letter-spacing: -0.025em;
   paint-order: stroke fill;
   -webkit-text-stroke: 0.1em #071438;
   text-shadow:
-    0 0.07em #e25c0c,
+    0 0.07em #167dea,
     0 0.12em #061739;
 }
 .na-page .na-flight span,
@@ -104,7 +105,7 @@
   text-shadow: 0 0.16em #071341;
 }
 .na-page .na-wheel[data-result='true'] footer strong {
-  animation: na-landing 0.38s cubic-bezier(0.19, 0.86, 0.38, 1.24) both;
+  animation: na-landing calc(0.38s * var(--na-bonus-time, 1)) cubic-bezier(0.19, 0.86, 0.38, 1.24) both;
 }
 .na-page .na-wheel footer strong b {
   color: #ffed22;
@@ -121,7 +122,7 @@
 .na-page .na-win .na-win-body {
   top: 39.3%;
   gap: 1.2dvh;
-  animation: na-landing 0.54s cubic-bezier(0.18, 0.94, 0.32, 1.18) both;
+  animation: na-landing calc(0.54s * var(--na-bonus-time, 1)) cubic-bezier(0.18, 0.94, 0.32, 1.18) both;
 }
 .na-page .na-win.na-grand .na-win-body {
   top: 35.2%;
@@ -151,7 +152,7 @@
   opacity: 0;
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   background: radial-gradient(ellipse, #fff 28%, #fff7a8 36%, #ffac00 62%);
-  animation: na-star-snap 3.2s 0.72s ease-out infinite;
+  animation: na-star-snap calc(3.2s * var(--na-bonus-time, 1)) calc(0.72s * var(--na-bonus-time, 1)) ease-out infinite;
 }
 .na-page .na-win.na-grand .na-win-name::after {
   top: 66%;
@@ -239,7 +240,7 @@
   -webkit-text-stroke: 0.18em #071341;
 }
 .na-page .na-win.is-settled .na-win-footer small {
-  animation: na-landing 0.3s ease-out;
+  animation: na-landing calc(0.3s * var(--na-bonus-time, 1)) ease-out;
 }
 @keyframes na-landing {
   from {

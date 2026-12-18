@@ -10,7 +10,10 @@ import type { NovaReels } from './reels';
 import type { Flyby } from './prismMotion';
 
 export const art = (file: string) =>
-  '/assets/nova-ascent/' + file + '.webp' + (file === 'atlas' || file === 'sky' ? '?v=blast' : '');
+  '/assets/nova-ascent/' +
+  file +
+  '.webp' +
+  (file === 'sky' ? '?v=moon1' : file === 'atlas' ? '?v=blast' : '');
 export const flightSeconds = [0, 1.9, 2.6, 4] as const;
 export const colors = [0xc363ff, 0xff4341, 0x19ffb4];
 export const names = ['PRISM', 'VORTEX', 'ECHO'];
@@ -87,10 +90,10 @@ export class Director {
     }
     this.active = active;
   }
-  send(events: RocketFlyEvent[], fast: boolean) {
+  send(events: RocketFlyEvent[], fast: boolean, timeScale = 1) {
     const t = now(),
-      duration = fast ? 0.21 : 0.5;
-    const step = Math.min(fast ? 0.025 : 0.076, 0.36 / events.length);
+      duration = (fast ? 0.21 : 0.5) * timeScale;
+    const step = Math.min(fast ? 0.025 : 0.076, 0.36 / events.length) * timeScale;
     this.trails = events.map((event, i) => ({ event, start: t + i * step, duration, hit: false }));
     return (duration + (events.length - 1) * step) * 1000;
   }

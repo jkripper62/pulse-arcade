@@ -1,6 +1,5 @@
 /* All scene cuts are percentages of the game clock so Turbo preserves the hits. */
 .ni-scene {
-  --ni-duration: 3.2s;
   --ni-blue: #07124b;
   position: absolute;
   inset: 0;
@@ -11,9 +10,6 @@
   background: #0631a3;
   animation: ni-cut var(--ni-duration) linear both;
 }
-.ni-scene[data-fast='true'] {
-  --ni-duration: 1.65s;
-}
 .ni-warp,
 .ni-planet {
   position: absolute;
@@ -23,7 +19,7 @@
 .ni-planet {
   background:
     linear-gradient(#060c5b2e 20%, #021268a6 61%, #072783 99%),
-    url('/assets/nova-ascent/sky.webp?v=blast') center top / cover;
+    url('/assets/nova-ascent/sky.webp?v=moon1') center top / cover;
   transform-origin: 50% 35%;
   animation: ni-horizon var(--ni-duration) both;
 }
@@ -39,9 +35,9 @@
 .ni-corona {
   width: 115cqw;
   aspect-ratio: 1;
-  background: radial-gradient(circle closest-side, #ffffec 0 25%, #fff4a2 30%, #ffca24bb 46%, #ff7a2400 97%);
+  background: radial-gradient(circle closest-side, #ffffff 0 25%, #90ecff 30%, #36c9ffbb 46%, #005aff00 97%);
   border-radius: 50%;
-  border: 1cqw solid #fff994;
+  border: 1cqw solid #88faff;
   animation: ni-shock var(--ni-duration) both;
 }
 .ni-streak,
@@ -102,11 +98,11 @@
   font-size: min(11cqw, 8.35cqh);
   letter-spacing: -0.02em;
   word-spacing: 0.04em;
-  color: #ffea39;
+  color: #e0ffff;
   -webkit-text-stroke: 0.16em var(--ni-blue);
   text-shadow:
     0 0.041em white,
-    0 0.08em #ff9413,
+    0 0.08em #21a5ff,
     0 0.14em #b33802,
     0 0.18em #0a154c,
     0 0.23em #193aaf;
@@ -122,7 +118,7 @@
   height: 13%;
   border-radius: 50%;
   z-index: -1;
-  background: linear-gradient(#fff984, #ffb127 25%, #ff1313 46%, #c30618 79%, #081651 80%);
+  background: linear-gradient(#dbffff, #65ecff 25%, #2a98ff 46%, #102ac4 79%, #081651 80%);
   transform: rotate(-0.8deg);
 }
 .ni-title::after {
@@ -212,7 +208,7 @@
   animation: ni-orbit var(--ni-duration) linear both;
 }
 .ni-lights circle:nth-child(odd) {
-  animation: ni-blink 0.25s ease-in-out infinite alternate;
+  animation: ni-blink calc(0.25s * var(--na-bonus-time)) ease-in-out infinite alternate;
 }
 .ni-wings {
   animation: ni-spread var(--ni-duration) both;
@@ -254,7 +250,7 @@
   background: var(--na-art) 3.268% 4.4643% /195.3271% 509.7561% no-repeat;
   font-size: min(8.8cqw, 6.2cqh);
   -webkit-text-stroke: 0.12em #32093b;
-  color: #fff375;
+  color: #e3ffff;
   text-shadow:
     0 0.07em #ee6600,
     0 0.14em #500d31;
@@ -281,7 +277,7 @@
   text-shadow: 0 0.12em var(--ni-blue);
 }
 .ni-powers b {
-  color: #ffe92e;
+  color: #83f3ff;
 }
 .ni-powers span {
   font-size: 0.8em;

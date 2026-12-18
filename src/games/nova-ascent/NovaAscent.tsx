@@ -1,3 +1,4 @@
+import { BONUS_TIME } from './fusionTiming';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameModuleProps } from '../../core/contracts';
 import { InsufficientFundsError } from '../../core/wallet';
@@ -159,8 +160,7 @@ export default function NovaAscent({
     // Credit the account immediately, but reveal the balance only once the reel or wheel settles.
     const unsubscribe = wallet.subscribe((s) => {
       latestBalance.current = s.balance;
-      if (!session.hold || (!locked.current && !session.hold?.pendingWheelSpins))
-        setBalance(s.balance);
+      if (!session.hold || (!locked.current && !session.hold?.pendingWheelSpins)) setBalance(s.balance);
     });
     const awake = () => sound.start();
     window.addEventListener('pointerdown', awake, { once: true });
@@ -211,7 +211,12 @@ export default function NovaAscent({
     setCombo(0);
     setAward(label);
     dir.win(label, cues.major);
-    sound.celebrate(music, value, bet);
+    sound.celebrate(
+      music,
+      value,
+      bet,
+      isFusion && label === 'total' ? cues.duration * BONUS_TIME : undefined,
+    );
     if (cues.major && !reduceMotion()) triggerHaptic(music === 'grand' ? 'euphoria' : 'big');
   }
   const stop = () => {
@@ -224,7 +229,8 @@ export default function NovaAscent({
 
   async function launch(ids: RocketId[]) {
     if (done()) return;
-    const duration = flightSeconds[ids.length];
+    const scale = isFusion ? BONUS_TIME : 1;
+    const duration = flightSeconds[ids.length] * scale;
     const start = now();
     const still = reduceMotion();
     const length = still ? 0.48 : duration;
@@ -239,7 +245,7 @@ export default function NovaAscent({
           resolve();
           return;
         }
-        if (!still) sound.drop(elapsed, duration);
+        if (!still) sound.drop(elapsed, duration, ids.length, scale);
         requestAnimationFrame(frame);
       }
       frame();
@@ -331,7 +337,7 @@ export default function NovaAscent({
     if (flyEvents.length) {
       boardView.highlightRocketCells(flyEvents);
       if (!done() && !reduceMotion()) {
-        const duration = dir.send(flyEvents, turbo);
+        const duration = dir.send(flyEvents, turbo, isFusion && bonus ? BONUS_TIME : 1);
         await new Promise<void>((resolve) => {
           const start = now();
           const tick = () => {
@@ -602,6 +608,11 @@ export default function NovaAscent({
     <div
       data-nova={isFusion ? 'fusion' : isTriad ? 'triad' : 'classic'}
       data-fusion-phase={stage?.phase}
+      style={
+        {
+          '--na-bonus-time': isFusion && (stage || launching || award === 'total') ? BONUS_TIME : 1,
+        } as React.CSSProperties
+      }
       className={
         'na-page' +
         (expedition.free ? ' na-echo-mode' : '') +
@@ -621,7 +632,7 @@ export default function NovaAscent({
             {th ? 'EN' : 'TH'}
           </button>
           <h1>
-            <img src="/assets/nova-ascent/blast-logo.webp" alt="NOVA ASCENT" draggable={false} />
+            <img src="/assets/nova-ascent/blast-logo.webp?v=moon1" alt="To The Moon" draggable={false} />
           </h1>
           <button
             aria-label="History"
@@ -799,7 +810,7 @@ export default function NovaAscent({
           </div>
         </footer>
       </div>
-      {stage && <FusionStage {...stage} th={th} turbo={turbo} skip={stop} dir={dir} />}
+      {stage && <FusionStage {...stage} th={th} skip={stop} dir={dir} />}
       {expedition.overlay}
       {!ready && !error && (
         <div className="na-loading" role="status">

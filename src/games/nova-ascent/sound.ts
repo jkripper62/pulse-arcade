@@ -1,3 +1,4 @@
+import { BONUS_TIME, flybyRate, introMs } from './fusionTiming';
 import { StudioAudioBank } from '../../core/studioAudio';
 import type { OrbitCue } from './OrbitRewards';
 import type { FusionFrame } from './fusion';
@@ -374,7 +375,7 @@ export class NovaSound {
 
   openBoards(ids: RocketId[], boards: number, guaranteed: boolean, turbo = false, still = false) {
     this.stopFlyby();
-    const score = this.passage(still ? 1 : turbo ? 1650 / 3200 : 1, still ? 200 : 2820);
+    const score = this.passage(still ? 1 : introMs(turbo) / 3200, still ? 200 : 2820);
     if (!score) return;
     const { layer, sample } = score;
     const number = 587.33 * pitch([0, 3, 7][boards - 1] ?? 0);
@@ -423,7 +424,7 @@ export class NovaSound {
 
   prismLaunch(turbo: boolean) {
     this.stopFlyby();
-    const score = this.passage(turbo ? 0.52 : 1, 920);
+    const score = this.passage(flybyRate(turbo), 920);
     if (!score) return;
     const { layer, sample } = score;
     // The turbine catches, crosses the screen and sheds its high end.
@@ -436,7 +437,7 @@ export class NovaSound {
   }
 
   prismStrike(mult: number, board: number, last: boolean, turbo: boolean) {
-    const score = this.passage(turbo ? 0.52 : 1, last ? 390 : 330);
+    const score = this.passage(flybyRate(turbo), last ? 390 : 330);
     if (!score) return;
     const { layer, sample } = score;
     const pan = (board - 1) * 0.36;
@@ -458,7 +459,7 @@ export class NovaSound {
 
   echoLaunch(turbo: boolean) {
     this.stopFlyby();
-    const score = this.passage(turbo ? 0.52 : 1, 760);
+    const score = this.passage(flybyRate(turbo), 760);
     if (!score) return;
     const { layer } = score;
     // ECHO enters from the right. Two staggered engine pulses give the
@@ -472,7 +473,7 @@ export class NovaSound {
   }
 
   echoStrike(board: number, last: boolean, turbo: boolean) {
-    const score = this.passage(turbo ? 0.52 : 1, last ? 450 : 360);
+    const score = this.passage(flybyRate(turbo), last ? 450 : 360);
     if (!score) return;
     const { layer, sample } = score;
     const pan = (board - 1) * 0.32;
@@ -489,11 +490,11 @@ export class NovaSound {
 
   boardImpact(frame: FusionFrame, grand: number, echo: boolean, turbo: boolean) {
     const locks = frame.reduce((sum, b) => sum + b.newCells.length, 0);
-    const speed = turbo ? 0.4 : 1;
+    const speed = BONUS_TIME * (turbo ? 0.4 : 1);
     // During a flyover the caller defers the refill cue to echoStrike.
     this.fx('latch', locks ? 0.33 : 0.18, locks ? 1.1 : 0.83);
     if (locks) {
-      this.fx('coin', 0.42, pitch(Math.min(locks, 6) - 2), this.effects, -0.08, 0.035);
+      this.fx('coin', 0.42, pitch(Math.min(locks, 6) - 2), this.effects, -0.08, 0.035 * BONUS_TIME);
       if (echo) this.fx('halo', 0.18, 1.64, this.effects, 0.47, 0.1 * speed);
     }
     if (grand) this.boardGrand();
@@ -683,7 +684,7 @@ export class NovaSound {
 
   // Cue timings in the three takes line up with ignition at 10%, water at
   // 35%, and the return of treble and brass as the sky opens at 62.5%.
-  drop(seconds: number, duration = 4) {
+  drop(seconds: number, duration = 4, ships = 3, scale = 1) {
     const c = this.ctx;
     if (!c || !this.effects) return;
     if (seconds < 0) {
@@ -702,18 +703,19 @@ export class NovaSound {
       ramp(this.backingGain, this.bedLevel(), 0.041);
       this.called = false;
       const start = c.currentTime - seconds;
-      const key = duration < 2.25 ? 'solo' : duration < 3.3 ? 'duo' : 'triple';
+      const key = ships === 1 ? 'solo' : ships === 2 ? 'duo' : 'triple';
       void this.bank.ready(c, key).then((buffer) => {
         if (!buffer || this.ctx !== c || this.flight !== bus) return;
-        const offset = c.currentTime - start;
+        const offset = (c.currentTime - start) / scale;
         if (offset >= buffer.duration) return;
         const track = c.createBufferSource();
+        track.playbackRate.value = 1 / scale;
         track.buffer = buffer;
         track.connect(bus);
         track.start(c.currentTime, offset);
       });
     }
-    if (!this.called && duration >= 3.3 && seconds >= duration * 0.6375 && seconds < duration - 0.95) {
+    if (!this.called && ships === 3 && seconds >= duration * 0.6375 && seconds < duration - 0.95) {
       this.called = true;
       this.voice('drop');
     }

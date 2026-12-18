@@ -1,3 +1,4 @@
+import { flybyRate } from './fusionTiming';
 import type { FusionFrame } from './fusion';
 import { smooth } from './director';
 
@@ -39,7 +40,7 @@ export type Flyby = {
 export function prismPass(frame: FusionFrame, turbo: boolean, start: number): PrismPass | undefined {
   const boosts = frame.flatMap((b, board) => b.boosts.map((hit) => ({ board, ...hit })));
   if (!boosts.length) return;
-  const rate = turbo ? 0.52 : 1;
+  const rate = flybyRate(turbo);
   const gap = Math.max(260, 510 - 35 * boosts.length);
   const hits = boosts.map((hit, i) => ({ ...hit, at: (1040 + gap * i) * rate }));
   return { ship: 'purple', start, rate, hits, duration: hits[hits.length - 1].at + 800 * rate };
@@ -48,7 +49,7 @@ export function prismPass(frame: FusionFrame, turbo: boolean, start: number): Pr
 // ECHO visits only live counters being supplied with a new set of turns.
 // This also handles the seed frame, whose newCells are the starting locks.
 export function echoPass(frame: FusionFrame, turbo: boolean, start: number): EchoPass | undefined {
-  const rate = turbo ? 0.52 : 1;
+  const rate = flybyRate(turbo);
   const hits: EchoPass['hits'] = [];
   frame.forEach((b, board) => {
     if (b.left && b.newCells.length) hits.push({ board, at: (760 + 360 * hits.length) * rate });

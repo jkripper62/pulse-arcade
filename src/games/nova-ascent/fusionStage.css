@@ -1,19 +1,16 @@
 /* Galaxy Blast bonus camera. All motion replays saved frames, never controls the spin clock. */
 .nf-stage {
-  --nf-fx: 1;
-  --nf-intro-rate: 1;
-  --nf-speed: 680ms;
-  --nf-gold: #fff053;
+  --nf-gold: #c9fbff;
   --nf-stroke: #101139;
   --nf-pops: url('/assets/nova-ascent/pops.webp');
   --nf-metal: linear-gradient(
-    #fff8ab,
-    #ffdb06 14%,
-    #ff9c00 28%,
-    #fff59c 53%,
-    #ffa400 66%,
-    #a53601 92%,
-    #ffc400
+    #e7fdff,
+    #67e1ff 14%,
+    #267aff 28%,
+    #d7ffff 53%,
+    #2fc7ff 66%,
+    #0c3899 92%,
+    #56e1ff
   );
   position: absolute;
   z-index: 4;
@@ -35,11 +32,6 @@
   paint-order: stroke fill;
   text-shadow: 0 0.07em var(--nf-stroke);
   pointer-events: none;
-}
-.nf-stage[data-turbo='true'] {
-  --nf-fx: 0.52;
-  --nf-intro-rate: 0.515625;
-  --nf-speed: 260ms;
 }
 .nf-stage[data-boards='1'] {
   grid-template-rows: minmax(0, 1fr) min(49%, 78cqw);
@@ -69,7 +61,7 @@
   overflow: hidden;
   background:
     linear-gradient(transparent 15%, #0522857a 72%, #071445),
-    #0851be url('/assets/nova-ascent/sky.webp?v=blast') center top / cover;
+    #0851be url('/assets/nova-ascent/sky.webp?v=moon1') center top / cover;
 }
 .nf-sky i,
 .nf-take,
@@ -108,7 +100,7 @@
   height: 36%;
   object-fit: contain;
   margin-bottom: 1cqh;
-  animation: nf-hover 4s ease-in-out infinite;
+  animation: nf-hover calc(4s * var(--na-bonus-time)) ease-in-out infinite;
 }
 .nf-formation {
   display: flex;
@@ -134,7 +126,7 @@
   min-height: 0;
   margin-bottom: -1.7cqh;
   overflow: visible;
-  animation: nf-hover 2.2s ease-in-out infinite;
+  animation: nf-hover calc(2.2s * var(--na-bonus-time)) ease-in-out infinite;
 }
 [data-ship='purple'] .nf-booster {
   animation-delay: -0.52s;
@@ -146,10 +138,10 @@
 }
 .nf-jet {
   transform-origin: 0 48px;
-  animation: nf-burn 0.14s ease-in-out infinite alternate;
+  animation: nf-burn calc(0.14s * var(--na-bonus-time)) ease-in-out infinite alternate;
 }
 .nf-turbine {
-  animation: nf-fan 0.78s linear infinite;
+  animation: nf-fan calc(0.78s * var(--na-bonus-time)) linear infinite;
 }
 .nf-plaque {
   width: 98%;
@@ -269,8 +261,8 @@
   gap: 0.14em;
   color: var(--nf-gold);
   text-shadow:
-    0 0.055em #ab3e04,
-    0 0.112em #441104;
+    0 0.055em #2d67bc,
+    0 0.112em #030f47;
 }
 .nf-board header > strong::before {
   content: '';
@@ -288,7 +280,7 @@
   color: #bbf7ff;
 }
 .nf-board[data-low='true'] header > span:last-child b {
-  animation: nf-last 0.8s ease-in-out infinite;
+  animation: nf-last calc(0.8s * var(--na-bonus-time)) ease-in-out infinite;
 }
 .nf-board[data-grand='true'] header > span:last-child {
   color: var(--nf-gold);
@@ -316,8 +308,8 @@
   width: 4.2%;
   left: -1%;
   top: 3%;
-  animation: nf-glint 3.8s ease infinite;
-  animation-delay: calc(-0.97s * var(--board));
+  animation: nf-glint calc(3.8s * var(--na-bonus-time)) ease infinite;
+  animation-delay: calc(-0.97s * var(--board) * var(--na-bonus-time));
 }
 .nf-reels {
   position: absolute;
@@ -387,8 +379,8 @@
   opacity: 0.4;
   transform: scale(0.88);
   transition:
-    transform 0.15s,
-    opacity 0.22s;
+    transform calc(0.15s * var(--na-bonus-time)),
+    opacity calc(0.22s * var(--na-bonus-time));
 }
 
 .na-world.na-front {
@@ -411,7 +403,7 @@
 }
 .nf-stage[data-aiming='true'] .nf-cell:not([data-aim='true'], [data-prism='true']) {
   opacity: 0.61;
-  transition: opacity 160ms;
+  transition: opacity calc(160ms * var(--na-bonus-time));
 }
 .nf-cell[data-aim='true'] {
   z-index: 3;
