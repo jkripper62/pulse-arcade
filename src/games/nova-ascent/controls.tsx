@@ -13,6 +13,7 @@ import { wheelAngle, bonusBeat } from '../triple-rocket/presentation';
 import { reduceMotion, now, wheelState, fmt, type Director } from './director';
 import type { NovaSound } from './sound';
 import type { NovaSession } from './session';
+import type { TriadVault } from './triad';
 import { sample } from './approved.json';
 import { NOVA_CRYSTAL_CHANCE, NOVA_RULES } from './math';
 import { FlightTitle } from './WinShow';
@@ -127,7 +128,15 @@ export function BuyPass({
   );
 }
 
-export function Rules({ th, growth }: { th: boolean; growth: Record<RocketId, RocketVisualState> }) {
+export function Rules({
+  th,
+  growth,
+  vault,
+}: {
+  th: boolean;
+  growth: Record<RocketId, RocketVisualState>;
+  vault?: TriadVault;
+}) {
   return (
     <div className="na-rules">
       <h3>NOVA ASCENT · 5×3</h3>
@@ -163,43 +172,95 @@ export function Rules({ th, growth }: { th: boolean; growth: Record<RocketId, Ro
           ? 'เลขคอมโบคือจำนวนเส้นที่ชนะ ยอดที่แสดงเป็นรางวัลรวมก่อนหักเดิมพัน'
           : 'The combo count shows how many lines paid. The amount is their total before subtracting the bet.'}
       </p>
-      <h3>TRIPLE LAUNCH</h3>
-      <p>{th ? 'ผลึกที่บันทึกไว้สำหรับเดิมพันนี้' : 'Crystals saved at this bet'}</p>
-      <div className="na-key">
-        <b>PRISM · {growth.purple.streak}</b>
-        <b>VORTEX · {growth.red.streak}</b>
-        <b>ECHO · {growth.green.streak}</b>
-      </div>
-      <p>
-        {th
-          ? 'ผลึกสีเดียวกัน 0–1 ชิ้น ยานอยู่ระดับ 1 ไม่มีไฟ ระดับ 2–9 ไอพ่นแรงขึ้นทีละขั้น ตั้งแต่ 10 ชิ้นขึ้นไปไอพ่นเต็มกำลัง ยานออกตัวได้ทุกระดับ และ MAX ไม่รับประกันโบนัสในรอบถัดไป'
-          : 'At 0–1 matching crystals the engine is cold. Levels 2–9 increase thrust. From 10 crystals the flame stays at MAX. Ships can launch at any level. MAX does not guarantee a bonus on the next spin.'}
-      </p>
-      <p>
-        {th
-          ? `แยกผลึกตามสีและเดิมพัน โอกาสเริ่ม ${chance} ต่อผลึก เพิ่มหลังพลาด 99 ชิ้นสีเดียวกัน เปิดแน่นอนที่ชิ้นที่ 137 หากยังไม่เปิด รีเซ็ตเฉพาะสีที่เปิด ยอดเครดิตและการเสียไม่ส่งผลต่อการสุ่ม`
-          : `Per color and bet, odds start at ${chance} per crystal, rise after 99 misses and reach 100% on crystal 137. Only triggered colors reset. Balance and losses never affect odds.`}
-      </p>
-      <p>
-        {th
-          ? 'เมื่อสีหนึ่งเปิด สีอื่นที่ลงพร้อมกันและยังไม่เปิดมีโอกาสเพิ่มอีก 24% ต่อสี รวมพลังได้ทั้งสามสี กงล้อ 3 ตัวขึ้นไปเปิดพลังสีแดงด้วย'
-          : 'When a color activates, other landed colors still inactive get one extra 24% chance each. All three can combine. Three or more wheels also activate red.'}
-      </p>
-      <p>
-        {th
-          ? 'ม่วงเพิ่มมูลค่า ×2 หรือ ×3 · แดงดูดเหรียญและเปิดกงล้อ · เขียวคืน 4 รีสปิน'
-          : 'Purple boosts ×2 or ×3 · Red unlocks Collector and Eclipse Wheel · Green restores four respins.'}
-      </p>
-      <h3>HOLD & WIN</h3>
+      {vault ? (
+        <>
+          <h3>{th ? 'ผลึกของยาน · เดิมพันนี้' : 'SHIP CRYSTALS · THIS BET'}</h3>
+          <div className="na-key">
+            {['PRISM', 'VORTEX', 'ECHO'].map((name, i) => (
+              <b key={name}>
+                {name} {vault.counts[i]}/12{vault.badges[i] ? ' ★' : ''}
+                {vault.reserve[i] ? ' +' + vault.reserve[i] : ''}
+              </b>
+            ))}
+          </div>
+          <p>
+            {th
+              ? 'สะสมตามสีและเดิมพัน ไอพ่นเต็มที่ 10 ชิ้น พร้อมทะยานที่ 11 และรับรางวัลแน่นอนที่ 12 ชิ้น ยานที่รับไปแล้วติดดาว เก็บผลึกเพิ่มไว้ใช้เมื่อครบสามดาว'
+              : 'At each bet, 10 crystals give full thrust, 11 arm the ship and 12 award its power. A star marks a collected ship. Extra crystals carry over when all three have stars.'}
+          </p>
+          <p>
+            {th
+              ? 'ม่วง · คูณรางวัลเส้นจ่ายของสปินเดียว ×2–×25 ถ้าไม่ชนะ เก็บตัวคูณไว้ใช้ครั้งละหนึ่งสิทธิ์ตามลำดับ รวมถึงฟรีสปิน'
+              : 'Purple · ×2–×25 on one spin’s line wins. When there is no win, save the multiplier for the next winning spin, including free spins. Oldest first, one at a time.'}
+          </p>
+          {vault.purple.length > 0 && (
+            <p>
+              {th ? 'พร้อมใช้ ' : 'Ready '}
+              {vault.purple.map((p) => '×' + p.mult).join(' → ')}
+            </p>
+          )}
+          <p>
+            {th
+              ? 'แดง · หมุนหาจำนวนกระดาน 1–3 ครั้งเดียว เลือกพลิกเหรียญครบทั้ง 9 เหรียญต่อกระดาน หรือเปิดทั้งหมดในกระดานนี้'
+              : 'Red · Spin once for 1–3 boards. Flip all nine coins in any order or open all remaining coins on this board.'}
+          </p>
+          <p>
+            {th
+              ? 'เขียว · หมุนรับฟรีสปิน 10–20 ครั้ง ไม่หักเครดิต เก็บผลึกได้ตามเดิม รับโบนัสที่สะสมครบเมื่อจบชุด'
+              : 'Green · Spin for 10–20 free spins at no charge. Keep collecting crystals and receive any new rewards after the series.'}
+          </p>
+          <p>
+            {th
+              ? 'รับรางวัลตามลำดับม่วง แดง เขียว แล้วจึงเข้า Hold & Win หากได้สัญลักษณ์วงล้ออย่างน้อย 3 ตัว ซื้อบัตรเข้า Hold & Win ได้โดยไม่ใช้ผลึก'
+              : 'Resolve purple, red, then green. Three or more wheel symbols enter Hold & Win last. Buy Pass enters it directly without spending crystals.'}
+          </p>
+          <h3>HOLD & WIN</h3>
+        </>
+      ) : (
+        <>
+          <h3>TRIPLE LAUNCH</h3>
+          <p>{th ? 'ผลึกที่บันทึกไว้สำหรับเดิมพันนี้' : 'Crystals saved at this bet'}</p>
+          <div className="na-key">
+            <b>PRISM · {growth.purple.streak}</b>
+            <b>VORTEX · {growth.red.streak}</b>
+            <b>ECHO · {growth.green.streak}</b>
+          </div>
+          <p>
+            {th
+              ? 'ผลึกสีเดียวกัน 0–1 ชิ้น ยานอยู่ระดับ 1 ไม่มีไฟ ระดับ 2–9 ไอพ่นแรงขึ้นทีละขั้น ตั้งแต่ 10 ชิ้นขึ้นไปไอพ่นเต็มกำลัง ยานออกตัวได้ทุกระดับ และ MAX ไม่รับประกันโบนัสในรอบถัดไป'
+              : 'At 0–1 matching crystals the engine is cold. Levels 2–9 increase thrust. From 10 crystals the flame stays at MAX. Ships can launch at any level. MAX does not guarantee a bonus on the next spin.'}
+          </p>
+          <p>
+            {th
+              ? `แยกผลึกตามสีและเดิมพัน โอกาสเริ่ม ${chance} ต่อผลึก เพิ่มหลังพลาด 99 ชิ้นสีเดียวกัน เปิดแน่นอนที่ชิ้นที่ 137 หากยังไม่เปิด รีเซ็ตเฉพาะสีที่เปิด ยอดเครดิตและการเสียไม่ส่งผลต่อการสุ่ม`
+              : `Per color and bet, odds start at ${chance} per crystal, rise after 99 misses and reach 100% on crystal 137. Only triggered colors reset. Balance and losses never affect odds.`}
+          </p>
+          <p>
+            {th
+              ? 'เมื่อสีหนึ่งเปิด สีอื่นที่ลงพร้อมกันและยังไม่เปิดมีโอกาสเพิ่มอีก 24% ต่อสี รวมพลังได้ทั้งสามสี กงล้อ 3 ตัวขึ้นไปเปิดพลังสีแดงด้วย'
+              : 'When a color activates, other landed colors still inactive get one extra 24% chance each. All three can combine. Three or more wheels also activate red.'}
+          </p>
+          <p>
+            {th
+              ? 'ม่วงเพิ่มมูลค่า ×2 หรือ ×3 · แดงดูดเหรียญและเปิดกงล้อ · เขียวคืน 4 รีสปิน'
+              : 'Purple boosts ×2 or ×3 · Red unlocks Collector and Eclipse Wheel · Green restores four respins.'}
+          </p>
+          <h3>HOLD & WIN</h3>
+        </>
+      )}
       <p>
         {th
           ? 'กด SPIN เองทุกครั้ง หรือเลือก AUTO เหรียญที่ลงจะล็อกและคืนสิทธิ์ 3 ครั้ง (เขียว 4) เต็ม 15 ช่องได้ GRAND 5,000× เพิ่ม กงล้อต้องกดเองทุกครั้ง ช่อง ×2 เพิ่มเหรียญเงินและบูสต์ รวม Collector เฉพาะเมื่อครบสามสี จำกัด 500× ต่อเหรียญ'
           : 'Tap SPIN for each respin or opt into AUTO. Each new lock restores 3 respins (4 with green). Fill 15 cells for an extra 5,000× GRAND. Tap each wheel manually. ×2 doubles cash and boost coins, plus collectors in Triple Launch, capped at 500× per coin.'}
       </p>
       <p>
-        {th
-          ? `เครดิตทดลอง · ความผันผวนสูง · จำลองการหมุนปกติ ${spinCount} รอบ เดิมพันรอบละ ${sample.bet} เครดิต รวมรีสปินและวงล้อ ไม่รวมการซื้อโบนัส เข้าโบนัสเฉลี่ย 1 ใน ${bonusInterval} รอบ อัตราจ่ายคืน (RTP) ประมาณ ${demoRtp}% ผลแต่ละครั้งอาจต่างกัน`
-          : `Demo credits · High volatility · In ${spinCount} simulated base spins with a bet of ${sample.bet}, bonuses averaged once every ${bonusInterval} spins and RTP was about ${demoRtp}%. Includes respins and wheels. Excludes Buy Pass. Individual results vary.`}
+        {vault
+          ? th
+            ? 'พรีวิว · เครดิตทดลอง · ใช้น้ำหนักรางวัลชุดทดสอบ'
+            : 'Preview · Demo credits · Trial prize weights'
+          : th
+            ? `เครดิตทดลอง · ความผันผวนสูง · จำลองการหมุนปกติ ${spinCount} รอบ เดิมพันรอบละ ${sample.bet} เครดิต รวมรีสปินและวงล้อ ไม่รวมการซื้อโบนัส เข้าโบนัสเฉลี่ย 1 ใน ${bonusInterval} รอบ อัตราจ่ายคืน (RTP) ประมาณ ${demoRtp}% ผลแต่ละครั้งอาจต่างกัน`
+            : `Demo credits · High volatility · In ${spinCount} simulated base spins with a bet of ${sample.bet}, bonuses averaged once every ${bonusInterval} spins and RTP was about ${demoRtp}%. Includes respins and wheels. Excludes Buy Pass. Individual results vary.`}
       </p>
     </div>
   );
@@ -241,7 +302,7 @@ export function Wheel({
   collect,
   onError,
 }: {
-  session: NovaSession;
+  session: Pick<NovaSession, 'demo' | 'wheel'>;
   th: boolean;
   dir: Director;
   sound: NovaSound;

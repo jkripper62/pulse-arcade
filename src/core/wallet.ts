@@ -16,6 +16,7 @@ export const WALLET_STORAGE_KEY = 'pulse_arcade_virtual_wallet_v1';
 interface PersistedWalletState {
   balance: number;
   history: SpinHistoryEntry[];
+  receipts?: WalletTransaction[];
 }
 
 export class InsufficientFundsError extends Error {
@@ -74,14 +75,11 @@ export class LocalDemoWalletProvider implements WalletProvider {
   private readonly defaultTopUp: number;
   private balance: number;
   private history: SpinHistoryEntry[];
+  private receipts: WalletTransaction[] = [];
   private lastTransaction?: WalletTransaction;
   private readonly listeners = new Set<WalletListener>();
 
-  constructor(options?: {
-    storageKey?: string;
-    initialBalance?: number;
-    defaultTopUp?: number;
-  }) {
+  constructor(options?: { storageKey?: string; initialBalance?: number; defaultTopUp?: number }) {
     this.storageKey = options?.storageKey ?? WALLET_STORAGE_KEY;
     this.initialBalance = roundCurrency(options?.initialBalance ?? DEFAULT_DEMO_BALANCE);
     this.defaultTopUp = roundCurrency(options?.defaultTopUp ?? DEFAULT_TOP_UP_AMOUNT);
@@ -89,6 +87,7 @@ export class LocalDemoWalletProvider implements WalletProvider {
     const restored = this.loadState();
     this.balance = restored.balance;
     this.history = restored.history;
+    this.receipts = restored.receipts ?? [];
   }
 
   private loadState(): PersistedWalletState {
@@ -113,22 +112,27 @@ export class LocalDemoWalletProvider implements WalletProvider {
         ? parsed.history.filter(isValidHistoryEntry).slice(0, MAX_SPIN_HISTORY)
         : [];
 
-      return { balance, history };
+      const receipts = Array.isArray(parsed.receipts)
+        ? parsed.receipts.filter((tx) => tx && tx.meta?.gameId === 'nova-ascent').slice(0, 128)
+        : [];
+      return { balance, history, receipts };
     } catch {
       return { balance: this.initialBalance, history: [] };
     }
   }
 
-  private persist(): void {
+  private persist(strict = false): void {
     const storage = getSafeStorage();
     if (!storage) return;
     try {
       const payload: PersistedWalletState = {
         balance: this.balance,
         history: this.history.slice(0, MAX_SPIN_HISTORY),
+        ...(this.receipts.length ? { receipts: this.receipts } : {}),
       };
       storage.setItem(this.storageKey, JSON.stringify(payload));
-    } catch {
+    } catch (err) {
+      if (strict) throw err;
       // Ignore storage quota or privacy-mode write errors gracefully.
     }
   }
@@ -175,11 +179,49 @@ export class LocalDemoWalletProvider implements WalletProvider {
     return this.balance;
   }
 
+  // The NOVA session serializes transitions across tabs. Store the transaction
+  // and its receipt in the same localStorage write, including the legacy payout
+  // path. Replaying after interruption must return the original receipt.
+  private novaPayment(type: 'debit' | 'credit', amount: number, meta: WalletTransactionMeta) {
+    const raw = getSafeStorage()?.getItem(this.storageKey);
+    if (raw) {
+      const existing = this.loadState();
+      this.balance = existing.balance;
+      this.history = existing.history;
+      this.receipts = existing.receipts ?? [];
+    }
+    const old = this.receipts.find(
+      (tx) => tx.type === type && tx.meta?.roundId === meta.roundId && tx.meta?.reason === meta.reason,
+    );
+    if (old) {
+      if (old.amount !== amount) throw new Error('Conflicting NOVA receipt');
+      return old;
+    }
+    if (type === 'debit' && amount > this.balance) throw new InsufficientFundsError(amount, this.balance);
+    const prior = this.balance,
+      receipts = this.receipts;
+    this.balance = roundCurrency(this.balance + (type === 'credit' ? amount : -amount));
+    const tx = this.buildTransaction(type, amount, meta);
+    this.receipts = [tx, ...receipts.slice(0, 127)];
+    try {
+      this.persist(true);
+    } catch (err) {
+      this.balance = prior;
+      this.receipts = receipts;
+      throw err;
+    }
+    this.lastTransaction = tx;
+    this.emit();
+    return tx;
+  }
+
   async debit(amount: number, meta?: WalletTransactionMeta): Promise<WalletTransaction> {
     const normalized = roundCurrency(amount);
     if (!Number.isFinite(normalized) || normalized < 0) {
       throw new Error(`Invalid debit amount: ${amount}`);
     }
+    if (meta?.gameId === 'nova-ascent' && meta.roundId?.startsWith('triad-'))
+      return this.novaPayment('debit', normalized, meta);
     if (normalized > this.balance) {
       throw new InsufficientFundsError(normalized, this.balance);
     }
@@ -198,6 +240,12 @@ export class LocalDemoWalletProvider implements WalletProvider {
       throw new Error(`Invalid credit amount: ${amount}`);
     }
 
+    if (
+      meta?.gameId === 'nova-ascent' &&
+      meta.roundId &&
+      (meta.roundId.startsWith('triad-') || meta.reason === 'hold-win')
+    )
+      return this.novaPayment('credit', normalized, meta);
     this.balance = roundCurrency(this.balance + normalized);
     const tx = this.buildTransaction('credit', normalized, meta);
     this.lastTransaction = tx;
@@ -236,6 +284,7 @@ export class LocalDemoWalletProvider implements WalletProvider {
 
   async recordSpin(entry: SpinHistoryEntry): Promise<SpinHistoryEntry[]> {
     const sanitized: SpinHistoryEntry = {
+      ...(entry.gameId === 'nova-ascent' && entry.nova ? { nova: entry.nova } : {}),
       id: entry.id || createId('spin'),
       gameId: entry.gameId,
       timestamp: entry.timestamp || Date.now(),

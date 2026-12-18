@@ -1,0 +1,120 @@
+{
+  "version": "v1",
+  "seed": 20261230,
+  "bet": 10,
+  "params": {
+    "rankPct": 100,
+    "wildPct": 100,
+    "threePayPct": 100,
+    "crystalPct": 2.2,
+    "longPayPct": 100,
+    "bonusPct": 100
+  },
+  "blockSize": 10000000,
+  "blocks": 10,
+  "engineHash": "72fea1281aa1c60f733063ba6c04e0bfd3f0460481ea7b30799739ef7a160e10",
+  "streams": [
+    {
+      "seed": 20261230,
+      "spins": 10000000,
+      "totalCents": 14675350640,
+      "draws": 197753606,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 209811931,
+      "spins": 10000000,
+      "totalCents": 14748628880,
+      "draws": 197723242,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 399362632,
+      "spins": 10000000,
+      "totalCents": 14788038700,
+      "draws": 197689394,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 588913333,
+      "spins": 10000000,
+      "totalCents": 14787645340,
+      "draws": 197704572,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 778464034,
+      "spins": 10000000,
+      "totalCents": 14836733660,
+      "draws": 197652729,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 968014735,
+      "spins": 10000000,
+      "totalCents": 14767129280,
+      "draws": 197654122,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 1157565436,
+      "spins": 10000000,
+      "totalCents": 14771859660,
+      "draws": 197619055,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 1347116137,
+      "spins": 10000000,
+      "totalCents": 14763632020,
+      "draws": 197677362,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 1536666838,
+      "spins": 10000000,
+      "totalCents": 14763985460,
+      "draws": 197695109,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 1726217539,
+      "spins": 10000000,
+      "totalCents": 14702334240,
+      "draws": 197601905,
+      "pendingPrisms": 0
+    }
+  ],
+  "totals": {
+    "spins": 100000000,
+    "paid": 40898456,
+    "aboveBet": 18742654,
+    "combo": 22298347,
+    "fourPlus": 5625643,
+    "fiveBet": 2518482,
+    "anyFeature": 1850230,
+    "maxCents": 5257200,
+    "baseCents": 49723613880,
+    "purpleCents": 0,
+    "redCents": 0,
+    "greenCents": 0,
+    "holdCents": 97881724000,
+    "totalCents": 147605337880,
+    "purple": 683666,
+    "red": 686128,
+    "green": 684284,
+    "hold": 1850230,
+    "freeSpins": 0,
+    "boards": 0,
+    "draws": 1976771096,
+    "maxDraws": 197753606,
+    "histogram": [
+      59101544,
+      21964526,
+      10694542,
+      5720906,
+      833010,
+      1685472
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 import { StudioAudioBank } from '../../core/studioAudio';
+import type { OrbitCue } from './OrbitRewards';
 import { startHeartbeatSuspenseRiser, type SuspenseRiserHandle } from '../../core/anticipation';
 import {
   kickAudioContextSync,
@@ -280,6 +281,104 @@ export class NovaSound {
   wheelLaunch() {
     this.fx('spin', 0.45, 1.06);
     this.fx('burst', 0.36, 1.09);
+  }
+
+  // Short, sample-accurate voices follow the wheel's actual crossings.
+  // A pitch glide and a moving stereo image track the flying multiplier.
+  orbit(cue: OrbitCue, value = 0) {
+    const c = this.ctx,
+      bus = this.effects;
+    if (!c || !bus || this.muted) return;
+    const tone = (
+      from: number,
+      to: number,
+      seconds: number,
+      gain: number,
+      pan = 0,
+      endPan = pan,
+      delay = 0,
+    ) => {
+      const at = c.currentTime + delay;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      const p = c.createStereoPanner?.();
+      if (p) {
+        p.pan.setValueAtTime(pan, at);
+        p.pan.linearRampToValueAtTime(endPan, at + seconds);
+        g.connect(p);
+        p.connect(bus);
+      } else g.connect(bus);
+      o.frequency.setValueAtTime(from, at);
+      o.frequency.exponentialRampToValueAtTime(to, at + seconds);
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(gain, at + Math.min(0.008, seconds * 0.08));
+      g.gain.exponentialRampToValueAtTime(0.0001, at + seconds);
+      o.connect(g);
+      o.start(at);
+      o.stop(at + seconds + 0.01);
+      o.onended = () => {
+        o.disconnect();
+        g.disconnect();
+        p?.disconnect();
+      };
+    };
+    switch (cue) {
+      case 'prism':
+        [587.33, 880, 1174.66, 2432].forEach((f, i) =>
+          tone(f * 1.01, f, 0.62, 0.13 / (1 + i * 0.5), -0.42, -0.25, i * 0.052),
+        );
+        this.fx('rune', 0.29, 1.5, this.effects, -0.4);
+        break;
+      case 'flight':
+        tone(232, 1340, 0.53, 0.15, -0.65, 0.52);
+        tone(440, 1940, 0.45, 0.09, -0.5, 0.56, 0.052);
+        this.fx('spin', 0.29, 1.44);
+        break;
+      case 'impact':
+        tone(176, 44, 0.38, 0.34);
+        this.fx('burst', 0.44, 0.86);
+        this.sparkle([74, 81, 86], 0.112);
+        break;
+      case 'redSpin':
+      case 'greenSpin':
+        this.wheelLaunch();
+        tone(64, cue === 'redSpin' ? 196 : 294, 0.65, 0.18);
+        break;
+      case 'redTick':
+      case 'greenTick': {
+        const red = cue === 'redTick';
+        const f = (red ? 736 : 1174) * (value % 2 ? 1 : 1.125);
+        tone(f, 0.65 * f, 0.064, 0.12, red ? -0.12 : 0.12);
+        tone(f * 2.42, f * 1.8, 0.035, 0.055);
+        this.fx('latch', 0.12, red ? 1.12 : 1.45);
+        break;
+      }
+      case 'wheelWin':
+        tone(132, 49, 0.4, 0.28);
+        this.fx('halo', 0.45, 1.12);
+        this.sparkle(victory, 0.115);
+        break;
+      case 'flip':
+        tone(790, 232, 0.12, 0.11);
+        this.fx('latch', 0.24, 1.26);
+        break;
+      case 'coin': {
+        const note = chargeNotes[value % 9];
+        const pan = ((value % 3) - 1) * 0.4;
+        this.fx('coin', 0.34, pitch(note - 69), bus, pan);
+        tone(880 * pitch(note - 69), 880 * pitch(note - 69), 0.32, 0.101, pan);
+        break;
+      }
+      case 'warp':
+        this.fx('rise', 0.35, 2.15);
+        this.sparkle([62, 69, 74, 81, 86], 0.13);
+        break;
+      case 'summary':
+        this.fx('award', 0.48);
+        this.fx('halo', 0.26, 1.08, bus, 0, 0.12);
+        this.sparkle([65, 69, 72, 77, 81, 84], 0.115);
+        break;
+    }
   }
 
   tick(progress: number) {

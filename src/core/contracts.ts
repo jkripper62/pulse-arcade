@@ -26,6 +26,8 @@ export interface WalletTransaction {
 }
 
 export interface SpinHistoryEntry {
+  /** NOVA demo credits, with only the increment attributed to PRISM. */
+  nova?: { base: number; purple: number; red: number; green: number; hold: number; spins: number };
   id: string;
   gameId: string;
   timestamp: number;

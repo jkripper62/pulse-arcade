@@ -70,6 +70,8 @@ export class Director {
   storm = -100;
   trails: Trail[] = [];
   spinning = false;
+  armed = [false, false, false];
+  echo = false;
   pressed = false;
   sync(states: Record<RocketId, RocketVisualState>, active: RocketId[] = [], preview: EnginePreview = false) {
     for (const [i, id] of ROCKET_IDS.entries()) {

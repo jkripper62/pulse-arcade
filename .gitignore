@@ -1,6 +1,7 @@
 # Dependencies & build output
 node_modules/
 dist/
+dist-nova-preview/
 .wrangler/
 
 # Logs & OS artifacts

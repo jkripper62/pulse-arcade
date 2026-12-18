@@ -1,0 +1,40 @@
+.triad :is(.settings,.results) { min-width: 0; }
+.triad-category { display: grid; gap: 5px; margin: 9px 0 12px; color: var(--soft); }
+.triad-category select { color: white; }
+.triad-weights { max-height: 442px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #667e98 transparent; }
+.triad-weights .field { display: grid; grid-template-columns: minmax(0,1fr) 84px 74px; gap: 12px; align-items: center; padding-right: 6px; }
+.triad-weights small { text-align: right; }
+.triad-progress { padding: 12px 0; }
+.triad-progress .row { flex-wrap: wrap; gap: 6px; }
+.triad-progress progress { width: 100%; display: block; margin: 5px 0; accent-color: var(--cyan); }
+.triad .rates td { font-size: .92em; overflow-wrap: anywhere; }
+.triad .rates th:first-child { width: 35%; }
+.triad .rates td small { font-weight: 400; }
+.triad .reward-purple { color: #c5acff; }
+.triad .reward-red { color: #ff9a96; }
+.triad .reward-green { color: #72e9b7; }
+.triad details { padding-block: 4px; overflow-wrap: anywhere; }
+.triad summary { cursor: pointer; color: var(--cyan); font-size: 14px; }
+.triad details :is(small,p) { margin-top: 8px; }
+.triad-stale { color: var(--gold); font-size: 14px; }
+@media(max-width:900px){
+  .triad .bench { grid-template-columns: minmax(0,1fr); }
+  .triad-weights { max-height: 280px; }
+  .triad .toolbar { grid-template-columns: 1fr .75fr 1.2fr; }
+  .triad .game strong { font-size: 16px; }
+  .triad .results { scroll-margin-top: 12px; }
+}
+@media(max-width:540px){
+  .triad .results > .row { flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+  .triad h2 { font-size: 16px; }
+  .triad .outline { font-size: 13px; padding-inline: 9px; }
+  .triad .rates th:first-child { width: 25%; }
+  .triad .rates { font-size: clamp(11px,3.1vw,14px); }
+  .triad .rates td small { font-size: 11px; }
+  .triad .tabs button { font-size: 13px; padding-inline: 5px; }
+  .triad .summary strong { font-size: clamp(14px,4.25vw,23px); }
+  .triad .summary { grid-template-columns: 1fr 1fr 1fr; }
+  .triad .toolbar label > * { padding-inline:4px; font-size: 13px; }
+  .triad .toolbar { grid-template-columns: 1.2fr .75fr 1.1fr; }
+  .triad-weights .field { gap: 6px; grid-template-columns: minmax(0,1fr) 80px 64px; }
+}

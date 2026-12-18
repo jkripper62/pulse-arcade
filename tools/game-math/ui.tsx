@@ -13,6 +13,7 @@ import {
   type Workspace,
 } from './model';
 import { number, Results } from './Results';
+import { TriadPreview } from './TriadPreview';
 import './ui.css';
 
 async function request<T>(path: string, data?: unknown): Promise<T> {
@@ -225,7 +226,13 @@ function Studio({ initial, switchGame }: { initial: Workspace; switchGame: (id: 
       <main className="wrap">
         <div className="heading row">
           <h1>Game Math Simulator</h1>
-          <span className="private">หลังบ้าน · เครดิตทดลอง</span>
+          {w.game === 'nova-ascent' ? (
+            <button className="outline" disabled={!!busy} onClick={() => (location.hash = 'triad')}>
+              เปรียบเทียบ V1 กับ V2 · สามสี
+            </button>
+          ) : (
+            <span className="private">หลังบ้าน · เครดิตทดลอง</span>
+          )}
         </div>
         <div className="toolbar">
           <div className="game">
@@ -444,7 +451,7 @@ function Studio({ initial, switchGame }: { initial: Workspace; switchGame: (id: 
   );
 }
 
-function App() {
+function ClassicApp() {
   const [data, setData] = useState<Workspace>();
   const [error, setError] = useState('');
   const load = (id?: string) => {
@@ -468,6 +475,19 @@ function App() {
   ) : (
     <p className="wrap">กำลังโหลด…</p>
   );
+}
+
+function App() {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const update = () => {
+      setHash(location.hash);
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+  return hash === '#triad' ? <TriadPreview request={request} message={message} /> : <ClassicApp />;
 }
 
 createRoot(document.getElementById('root')!).render(<App />);

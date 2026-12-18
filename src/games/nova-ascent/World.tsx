@@ -98,8 +98,18 @@ function assemble(
     u.rise.value = horizon;
     u.phase.value = still || !transit ? 0 : 1.6 - 2.5 * p;
     u.glance.value = arc + drift;
-    u.night.value = disc ? 0.94 : finale ? 0.91 : transit ? orbit : inBonus ? 0.73 : 0;
-    u.solar.value = disc ? 0.63 : peak ? 1 : transit ? smooth(0.33, 0.68, p) : inBonus ? 0.45 : 0;
+    u.night.value = disc ? 0.94 : finale ? 0.91 : transit ? orbit : dir.echo ? 0.96 : inBonus ? 0.73 : 0;
+    u.solar.value = disc
+      ? 0.63
+      : peak
+        ? 1
+        : transit
+          ? smooth(0.33, 0.68, p)
+          : dir.echo
+            ? 0.86
+            : inBonus
+              ? 0.45
+              : 0;
     u.eclipse.value.set(arc * 0.1, disc ? 0.065 : peak ? 0.329 : transit ? 0.28 : 0.23);
     u.impact.value = still ? 3 : (t - dir.pulse) * 1.6;
     board.update(t);
@@ -136,7 +146,10 @@ function assemble(
       const hot = smooth(0.39, 1, thrust);
       const phase = time * 6.4 + i * 2.2;
       const surge = still ? 0 : hot * Math.pow(0.5 + 0.5 * Math.sin(phase), 4);
-      const shudder = still ? 0 : hot * (Math.sin(phase * 6.3) + 0.55 * Math.sin(phase * 8.91));
+      const armed = dir.armed[i] && !transit && !finale && !inBonus;
+      const shudder = still
+        ? 0
+        : (armed ? 2.3 : 1) * hot * (Math.sin(phase * 6.3) + 0.55 * Math.sin(phase * 8.91));
       const bounce = hit * Math.sin(20 * passed);
       // Reserve space between the jackpot header and the pad for the full jet.
       const h = T.MathUtils.clamp((i === 1 ? 0.301 : 0.288) * cab, 1.23, i === 1 ? 1.435 : 1.37);
@@ -153,7 +166,7 @@ function assemble(
         0.094 + 0.62 * thrust + 0.042 * surge + 0.008 * shudder + hover + 0.109 * bounce,
       );
       const dockY = baseY + h * 0.5 + gap;
-      let x = dockX,
+      let x = dockX + (armed ? shudder * 0.009 : 0),
         y = dockY,
         z = 0,
         scale = h;

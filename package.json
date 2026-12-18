@@ -11,6 +11,7 @@
     "math:check": "tsc --noEmit -p tools/game-math/cloud/tsconfig.json",
     "math:test-cloud": "node tools/game-math/cloud/build.mjs && node --test tools/game-math/cloud/worker.test.mjs",
     "build": "vite build",
+    "build:nova-preview": "vite build --mode nova-preview --outDir dist-nova-preview",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

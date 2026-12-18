@@ -1,0 +1,160 @@
+{
+  "version": "v2",
+  "seed": 20261230,
+  "bet": 10,
+  "params": {
+    "prism2": 360,
+    "prism3": 200,
+    "prism4": 130,
+    "prism5": 90,
+    "prism6": 60,
+    "prism7": 45,
+    "prism8": 32,
+    "prism9": 20,
+    "prism10": 15,
+    "prism11": 11,
+    "prism12": 9,
+    "prism13": 7,
+    "prism14": 5,
+    "prism15": 4,
+    "prism16": 3,
+    "prism17": 2,
+    "prism18": 2,
+    "prism19": 2,
+    "prism20": 2,
+    "prism21": 1,
+    "prism22": 1,
+    "prism23": 1,
+    "prism24": 1,
+    "prism25": 1,
+    "boards1": 65,
+    "boards2": 25,
+    "boards3": 10,
+    "coin5": 12,
+    "coin10": 20,
+    "coin20": 24,
+    "coin50": 22,
+    "coin100": 14,
+    "coin200": 6,
+    "coin500": 2,
+    "echo10": 19,
+    "echo11": 16,
+    "echo12": 14,
+    "echo13": 12,
+    "echo14": 10,
+    "echo15": 8,
+    "echo16": 7,
+    "echo17": 5,
+    "echo18": 4,
+    "echo19": 3,
+    "echo20": 2,
+    "bonusPct": 100
+  },
+  "blockSize": 10000000,
+  "blocks": 10,
+  "engineHash": "fcb4f93026a45d1b9c353e0171c277c93c59846bb3e8d1c0f350c942b70a1534",
+  "streams": [
+    {
+      "seed": 20261230,
+      "spins": 10000000,
+      "totalCents": 10528882570,
+      "draws": 236958584,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 209811931,
+      "spins": 10000000,
+      "totalCents": 10542522180,
+      "draws": 236992534,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 399362632,
+      "spins": 10000000,
+      "totalCents": 10533864790,
+      "draws": 237140347,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 588913333,
+      "spins": 10000000,
+      "totalCents": 10536014190,
+      "draws": 236961563,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 778464034,
+      "spins": 10000000,
+      "totalCents": 10544961200,
+      "draws": 236999430,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 968014735,
+      "spins": 10000000,
+      "totalCents": 10519356180,
+      "draws": 236941084,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 1157565436,
+      "spins": 10000000,
+      "totalCents": 10548139550,
+      "draws": 236856296,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 1347116137,
+      "spins": 10000000,
+      "totalCents": 10573133300,
+      "draws": 237035814,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 1536666838,
+      "spins": 10000000,
+      "totalCents": 10541242230,
+      "draws": 237023415,
+      "pendingPrisms": 0
+    },
+    {
+      "seed": 1726217539,
+      "spins": 10000000,
+      "totalCents": 10547121090,
+      "draws": 236952165,
+      "pendingPrisms": 0
+    }
+  ],
+  "totals": {
+    "spins": 100000000,
+    "paid": 41767608,
+    "aboveBet": 20123149,
+    "combo": 22303190,
+    "fourPlus": 5627598,
+    "fiveBet": 3932623,
+    "anyFeature": 3166266,
+    "maxCents": 1090550,
+    "baseCents": 49725056000,
+    "purpleCents": 12742896480,
+    "redCents": 22268265700,
+    "greenCents": 20537199600,
+    "holdCents": 141819500,
+    "totalCents": 105415237280,
+    "purple": 3137440,
+    "red": 3137443,
+    "green": 3137445,
+    "hold": 2584,
+    "freeSpins": 41284254,
+    "boards": 4548174,
+    "draws": 2369861232,
+    "maxDraws": 237140347,
+    "histogram": [
+      58232392,
+      21456955,
+      10562959,
+      5815071,
+      2991630,
+      940993
+    ]
+  }
+}

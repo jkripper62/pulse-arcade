@@ -46,10 +46,18 @@ test('hosted simulator gates private assets, persists only verified results and 
   assert.equal((await get('/')).headers.get('Location'), '/login');
   assert.equal((await get('/login')).status, 200);
   assert.equal((await get('/cover.jpg')).headers.get('Content-Type'), 'image/jpeg');
-  for (const path of ['/index.html', '/app.js', '/app.css', '/api/workspace', '/api/games/nova-ascent']) {
+  for (const path of [
+    '/index.html',
+    '/app.js',
+    '/app.css',
+    '/api/workspace',
+    '/api/games/nova-ascent',
+    '/api/triad',
+  ]) {
     assert.equal((await get(path)).status, 401);
   }
   assert.equal((await post(route + 'approve', {})).status, 401);
+  assert.equal((await post('/api/triad/start', {})).status, 401);
   assert.equal((await post('/login', { password }, 'https://other.example.org')).status, 403);
   assert.equal((await post('/login', { password: 'wrong' })).headers.get('Location'), '/login?error=1');
   cookie = '__Host-pulse_math=' + 'f'.repeat(64);
@@ -63,6 +71,25 @@ test('hosted simulator gates private assets, persists only verified results and 
   const state = await (await get('/api/workspace')).json();
   assert.equal(state.game, 'nova-ascent');
   const { fingerprint, profile } = state;
+  const preview = await (await get('/api/triad')).json();
+  assert.equal(preview.archive.original.totals.spins, 100000000);
+  assert.equal(preview.archive.trial.totals.spins, 100000000);
+  const previewInput = { params: preview.defaults, spins: 10000, bet: 10, seed: 42 };
+  assert.equal((await post('/api/triad/start', previewInput, 'https://other.example.org')).status, 403);
+  const start = await (await post('/api/triad/start', previewInput)).json();
+  assert.equal(start.job.status, 'running');
+  for (let i = 0; i < 100; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const result = await (await get('/api/triad')).json();
+    if (result.job.status === 'running') continue;
+    assert.equal(result.job.status, 'finished');
+    assert.equal(result.job.v1.spins, 10000);
+    assert.equal(result.job.v2.spins, 10000);
+    break;
+  }
+  assert.equal((await (await get('/api/triad')).json()).job.status, 'finished');
+  assert.equal((await post('/api/triad/approve', { id: start.job.id })).status, 404);
+  assert.deepEqual((await (await get('/api/workspace')).json()).profile, profile);
   const params = { ...profile.params, crystalPct: profile.params.crystalPct === 3 ? 2.2 : 3 };
   const payload = { fingerprint, input: { params, spins: 100000, bet: 10, seed: 42 } };
   assert.equal((await post(route + 'simulate', payload, 'https://other.example.org')).status, 403);

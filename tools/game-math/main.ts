@@ -2,14 +2,19 @@ import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
 import { basename, join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import type { OutputFile } from 'esbuild';
 import { createAdminServer } from './http';
 import { type Comparison, sameParams } from './model';
 import { games } from './registry';
 import { createService, type Job } from './service';
+import { createPreview, previewRead, previewSchema, previewWrite, runPair, type Pair } from './preview';
+import type { Block } from './comparison';
 
-if (!isMainThread) {
+if (!isMainThread && !('game' in workerData)) {
+  parentPort!.postMessage(runPair(workerData));
+} else if (!isMainThread) {
   const { game, baseline, params, spins, seed, bet }: Job = workerData;
   const adapter = games.get(game)!;
   const base = adapter.simulate(baseline, spins, seed, bet);
@@ -17,7 +22,9 @@ if (!isMainThread) {
   parentPort!.postMessage({ baseline: base, trial });
 }
 
-function run(job: Job): Promise<Comparison> {
+function run(job: Job): Promise<Comparison>;
+function run(job: Block): Promise<Pair>;
+function run(job: Job | Block): Promise<Comparison | Pair> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL(import.meta.url), { workerData: job, env: {} });
     const timer = setTimeout(() => void worker.terminate(), 180_000);
@@ -69,16 +76,53 @@ export function start(files: OutputFile[]) {
   }
   if (password.trim().length < 16) throw new Error('Use at least 16 characters for PULSE_MATH_PASSWORD');
   const checkout = createHash('sha256').update(process.cwd()).digest('hex').slice(0, 16);
+  const engineHash = createHash('sha256')
+    .update(readFileSync(new URL(import.meta.url)))
+    .digest('hex');
   const service = createService({
     games,
     dbPath: join(dir, checkout + '.sqlite'),
     operator: userInfo().username,
     run,
-    engineHash: createHash('sha256')
-      .update(readFileSync(new URL(import.meta.url)))
-      .digest('hex'),
+    engineHash,
   });
-  const server = createAdminServer({ assets: assets(files), password, api: service.api });
-  server.once('close', service.close);
+  const db = new DatabaseSync(join(dir, checkout + '-preview.sqlite'));
+  db.exec(previewSchema);
+  const get = db.prepare(previewRead);
+  const put = db.prepare(previewWrite);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let closed = false;
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(
+      () => void preview.tick().catch(() => console.error('Preview checkpoint unavailable')),
+      10,
+    );
+  }
+  const preview = createPreview({
+    engineHash,
+    run,
+    schedule,
+    read: () => {
+      const row = !closed && get.get();
+      return row ? JSON.parse(String(row.job)) : undefined;
+    },
+    save: (job) => {
+      put.run(JSON.stringify(job));
+    },
+  });
+  const server = createAdminServer({
+    assets: assets(files),
+    password,
+    api: (path, method, body) =>
+      path.startsWith('/api/triad') ? preview.api(path, method, body) : service.api(path, method, body),
+  });
+  server.once('listening', schedule);
+  server.once('close', () => {
+    closed = true;
+    clearTimeout(timer);
+    db.close();
+    service.close();
+  });
   server.listen(port, '127.0.0.1', () => console.log('Game Math Simulator  http://127.0.0.1:' + port));
 }

@@ -79,9 +79,7 @@ export function SpinHistoryDrawer({
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     {entry.triggeredFreeSpins && (
-                      <span className="history-tier history-tier--EUPHORIA">
-                        {dict.history.freeSpinsTag}
-                      </span>
+                      <span className="history-tier history-tier--EUPHORIA">{dict.history.freeSpinsTag}</span>
                     )}
                     <span className={`history-tier history-tier--${entry.winTier}`}>
                       {entry.winTier === 'NONE' ? 'NO WIN' : entry.winTier}
@@ -89,12 +87,23 @@ export function SpinHistoryDrawer({
                   </div>
                 </div>
 
+                {entry.gameId === 'nova-ascent' && entry.nova && (
+                  <small>
+                    NOVA · {locale === 'th' ? 'เส้นจ่าย' : 'Lines'} {formatCredits(entry.nova.base, locale)}
+                    {entry.nova.purple > 0 && ' · PRISM +' + formatCredits(entry.nova.purple, locale)}
+                    {entry.nova.red > 0 && ' · VORTEX ' + formatCredits(entry.nova.red, locale)}
+                    {entry.nova.spins > 0 &&
+                      ' · ECHO (' + entry.nova.spins + ') ' + formatCredits(entry.nova.green, locale)}
+                    {entry.nova.hold > 0 && ' · Hold & Win ' + formatCredits(entry.nova.hold, locale)}
+                  </small>
+                )}
                 <div className="history-row-bot">
                   <span>
                     {dict.history.colBet}: <strong>{formatCredits(entry.bet, locale)}</strong>
                   </span>
                   <span>
-                    {dict.history.colMult}: <strong style={{ color: 'var(--cyan)' }}>x{entry.maxMultiplier}</strong>
+                    {dict.history.colMult}:{' '}
+                    <strong style={{ color: 'var(--cyan)' }}>x{entry.maxMultiplier}</strong>
                   </span>
                   <span>
                     {dict.history.colWin}:{' '}

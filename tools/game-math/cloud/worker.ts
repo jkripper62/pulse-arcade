@@ -4,7 +4,9 @@ import { ApiError, createMathApi, type Job } from '../core';
 import { sameParams, type Input, type Result } from '../model';
 import { games } from '../registry';
 import { HostedStore } from './store';
-import { files } from './private.generated.js';
+import { files, previewHash } from './private.generated.js';
+import { createPreview, previewRead, previewSchema, previewWrite, runPair } from '../preview';
+import type { Block } from '../comparison';
 
 const sessionSeconds = 4 * 60 * 60;
 const sessionName = '__Host-pulse_math';
@@ -83,6 +85,10 @@ async function body(req: Request, type: string) {
 export class MathRunner extends DurableObject<Env> {
   private stream?: Generator<void, Result, void>;
 
+  pair(block: Block) {
+    return runPair(block);
+  }
+
   step(start?: Input & { game: string }): Result | null {
     if (start) {
       if (this.stream) throw new Error('Batch already started');
@@ -98,12 +104,31 @@ export class MathRunner extends DurableObject<Env> {
 
 export class MathStudio extends DurableObject<Env> {
   private api: ReturnType<typeof createMathApi>;
+  private preview: ReturnType<typeof createPreview>;
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     ctx.storage.sql.exec(
       'CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL) STRICT',
     );
     this.api = createMathApi({ games, store: new HostedStore(ctx.storage), run: (job) => this.compare(job) });
+    const sql = ctx.storage.sql;
+    sql.exec(previewSchema);
+    this.preview = createPreview({
+      engineHash: previewHash,
+      read: () => {
+        const row = sql.exec<{ job: string }>(previewRead).toArray()[0];
+        return row && JSON.parse(row.job);
+      },
+      save: (job) => {
+        sql.exec(previewWrite, JSON.stringify(job));
+      },
+      run: async (block) => env.RUNNERS.getByName('private-triad').pair(block),
+      schedule: () => ctx.storage.setAlarm(Date.now() + 150),
+    });
+  }
+
+  async alarm() {
+    await this.preview.tick();
   }
 
   private async compare({ game, params, spins, seed, bet, baseline }: Job) {
@@ -146,7 +171,8 @@ export class MathStudio extends DurableObject<Env> {
         hashed,
         Date.now() + 1000 * sessionSeconds,
       );
-      const res = redirect('/');
+      const previewHost = new URL(req.url).hostname.startsWith('pulse-arcade-math-preview.');
+      const res = redirect(previewHost ? '/#triad' : '/');
       res.headers.set('Set-Cookie', setCookie(id, sessionSeconds));
       return res;
     }
@@ -172,6 +198,7 @@ export class MathStudio extends DurableObject<Env> {
         return Response.json({ ok: true }, { headers: { 'Set-Cookie': setCookie('', 0) } });
       }
     }
+    if (path.startsWith('/api/triad')) return Response.json(await this.preview.api(path, req.method, data));
     return Response.json(await this.api(path, req.method === 'POST' ? 'POST' : 'GET', data));
   }
 

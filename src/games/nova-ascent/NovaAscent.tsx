@@ -21,7 +21,13 @@ import { bonusBeat, prizeCues, type Award } from '../triple-rocket/presentation'
 import { World } from './World';
 import { ComboBurst } from './ComboBurst';
 import { WinShow } from './WinShow';
+import { novaPreview } from './preview';
+import { TriadSession } from './triadSession';
+import type { TriadFixture } from './triad';
+import type { HoldRespinStepResult, TripleRocketBaseOutcome } from '../triple-rocket/math';
 import './nova.css';
+import { asRockets, useExpedition } from './expedition';
+import { ShipMeters } from './ShipMeters';
 
 export default function NovaAscent({
   wallet,
@@ -32,6 +38,11 @@ export default function NovaAscent({
 }: GameModuleProps) {
   const th = locale === 'th';
   const session = useMemo(() => new NovaSession(wallet), [wallet]);
+  const triad = useMemo(() => (novaPreview ? new TriadSession(wallet) : undefined), [wallet]);
+  const [fixtures, setFixtures] = useState<[string, TriadFixture][]>([]);
+  useEffect(() => {
+    if (import.meta.env.DEV && novaPreview) void import('./rehearsal').then((m) => setFixtures(m.rehearsals));
+  }, []);
   const sound = useMemo(() => new NovaSound(), []);
   const dir = useMemo(() => new Director(), []);
   const locked = useRef(false),
@@ -41,9 +52,10 @@ export default function NovaAscent({
     [error, setError] = useState(false);
   const [balance, setBalance] = useState(() => wallet.getSnapshot?.().balance ?? 0);
   const latestBalance = useRef(balance);
+  const guardUntil = useRef(0);
   const [hold, setHold] = useState(session.hold);
   const [betIndex, setBetIndex] = useState(() =>
-    BET_LEVELS.findIndex((b) => b === (session.hold?.bet ?? DEFAULT_BET)),
+    BET_LEVELS.findIndex((b) => b === (session.hold?.bet ?? triad?.pending?.bet ?? DEFAULT_BET)),
   );
   const bet = BET_LEVELS[betIndex];
   const [win, setWin] = useState(session.currentWin);
@@ -63,9 +75,36 @@ export default function NovaAscent({
   const [finalHold, setFinalHold] = useState<HoldAndWinState>();
   const [lineCount, setLineCount] = useState(0);
   const [callout, setCallout] = useState('');
+  const expedition = useExpedition({
+    session: triad,
+    dir,
+    sound,
+    th,
+    turbo,
+    bet,
+    skip,
+    gone,
+    onWin: setWin,
+    onMessage: setCallout,
+    onHold: setHold,
+    onLevels: setEngines,
+    stopAuto: () => {
+      setAuto(0);
+      setAutoBonus(false);
+    },
+    launch,
+    animateHold,
+    animateSpin: async (e) => {
+      await animateBase(e, e.baseCents / 100, !!e.ready.length);
+      if (e.ready.length || e.mult > 1) setCombo(0);
+    },
+    celebrate: present,
+  });
+  const isTriad = !!triad && !session.hold;
+  const manual = expedition.manual;
   const blocked = !ready || busy || !!hold;
   const jackpots = getRocketJackpotValues(bet);
-  const autoOn = hold ? autoBonus : auto > 0;
+  const autoOn = hold ? (isTriad ? expedition.autoHold : autoBonus) : auto > 0;
   const freeze = !!panel || !!award || !!hold?.pendingWheelSpins;
   const titles = {
     director: 'DIRECTOR',
@@ -80,7 +119,8 @@ export default function NovaAscent({
     // Credit the account immediately, but reveal the balance only once the reel or wheel settles.
     const unsubscribe = wallet.subscribe((s) => {
       latestBalance.current = s.balance;
-      if (!locked.current && !session.hold?.pendingWheelSpins) setBalance(s.balance);
+      if ((triad && !session.hold) || (!locked.current && !session.hold?.pendingWheelSpins))
+        setBalance(s.balance);
     });
     const awake = () => sound.start();
     window.addEventListener('pointerdown', awake, { once: true });
@@ -90,7 +130,7 @@ export default function NovaAscent({
       unsubscribe();
       sound.destroy();
     };
-  }, [session, sound, wallet]);
+  }, [session, sound, triad, wallet]);
 
   const startWorld = useCallback(() => {
     if (session.hold) {
@@ -102,10 +142,12 @@ export default function NovaAscent({
   const failWorld = useCallback(() => setError(true), []);
   useEffect(() => {
     // While the reels move, only the arriving crystals may reveal the result.
-    if (locked.current && !hold) return;
-    dir.sync(session.growth.getRocketsForBet(bet), hold?.activeRockets, preview);
+    if (locked.current && (triad || !hold)) return;
+    const live = triad && !session.hold ? triad.vault(bet) : null;
+    dir.armed = live && !preview ? live.counts.map((n) => n === 11) : [false, false, false];
+    dir.sync(live ? asRockets(live) : session.growth.getRocketsForBet(bet), hold?.activeRockets, preview);
     setEngines(dir.engineLevels);
-  }, [dir, session, bet, preview, hold, ready]);
+  }, [dir, session, triad, bet, preview, hold, ready, busy]);
   useEffect(() => {
     // Restart on each paying beat, without waiting for crystal flights to finish.
     if (!combo) return;
@@ -175,6 +217,7 @@ export default function NovaAscent({
   }
 
   function dismiss() {
+    if (triad) guardUntil.current = performance.now() + 420;
     dir.dismiss();
     sound.dismiss();
     if (finalHold) dir.reels?.exitHoldMode();
@@ -182,7 +225,122 @@ export default function NovaAscent({
     setFinalHold(undefined);
   }
 
-  async function play(request: Request = {}, rehearse = false) {
+  async function animateBase(
+    outcome: Pick<TripleRocketBaseOutcome, 'grid' | 'winLines' | 'flyEvents'>,
+    baseWin: number,
+    bonus: boolean,
+  ) {
+    const boardView = dir.reels!;
+    const { grid, winLines, flyEvents } = outcome;
+    setLineCount(0);
+    setCombo(0);
+    const tease =
+      grid
+        .slice(0, 4)
+        .flat()
+        .filter((s) => s === 'WHEEL').length >= 2 || baseWin >= bet * 5;
+    await boardView.spinBaseGrid(grid, {
+      turbo,
+      anticipate: tease,
+      onColumnStop: (col) => {
+        sound.stopReel(col);
+        if (col === 3 && tease && !skip.current && !reduceMotion()) {
+          setHeadline(th ? 'ลุ้นรีลสุดท้าย' : 'FINAL REEL');
+          sound.suspense(turbo ? 0.42 : 1.15);
+        }
+      },
+    });
+    if (gone.current) return;
+    sound.resolve(!!bonus || baseWin > 0);
+    setHeadline('');
+    setBalance(latestBalance.current);
+    if (winLines.length) {
+      const count = winLines.length;
+      const duration = boardView.highlightWinLines(winLines, { turbo, skip: skip.current });
+      const start = performance.now();
+      const ms = lineBeatMs(count, turbo);
+      const beats = lineBeatCount(count);
+      let sum = 0;
+      // The last beat groups all remaining paid lines. Never add a multiplier
+      // to the reported win. Skip and reduced motion go straight to the total.
+      for (let step = 0; duration && step < beats && !done(); step++) {
+        const end = start + (step + 1) * ms;
+        sum += winLines[step].payout;
+        if (performance.now() >= end) continue;
+        const last = step === beats - 1;
+        setCombo(last ? count : step + 1);
+        setWin(last ? baseWin : sum);
+        sound.line(step, last && count > 1);
+        await cancellableSleep(end - performance.now(), done);
+      }
+      if (gone.current) return;
+      setCombo(count);
+      if (!bonus) setLineCount(winLines.length);
+    }
+    setWin(baseWin);
+    if (flyEvents.length) {
+      boardView.highlightRocketCells(flyEvents);
+      if (!done() && !reduceMotion()) {
+        const duration = dir.send(flyEvents, turbo);
+        await new Promise<void>((resolve) => {
+          const start = now();
+          const tick = () => {
+            const t = now();
+            if (!done())
+              dir.collect(t, (i, ignition) => {
+                sound.charge(i, dir.thrust[i], ignition);
+                setEngines(dir.engineLevels);
+              });
+            if (done() || (t - start) * 1000 > duration + 18) {
+              dir.trails = [];
+              resolve();
+              return;
+            }
+            requestAnimationFrame(tick);
+          };
+          tick();
+        });
+      }
+    }
+    if (gone.current) return;
+  }
+  async function animateHold(hold: HoldAndWinState, step: HoldRespinStepResult) {
+    const boardView = dir.reels!;
+    const tease = hold.respinsLeft === 1 || hold.lockedCount >= 12;
+    if (tease) {
+      setHeadline(
+        hold.lockedCount >= 12 ? (th ? 'ลุ้น GRAND!' : 'GRAND IN SIGHT') : th ? 'รีสปินสุดท้าย' : 'LAST RESPIN',
+      );
+      if (!reduceMotion()) sound.suspense(5.5 * bonusBeat);
+    }
+
+    if (gone.current) return;
+    await boardView.spinManualHoldStep(step, {
+      suspense: tease,
+      onCoinLock: (_, n) => {
+        sound.lock(n);
+        if (n >= 14) dir.pulse = now();
+      },
+      onBoost: () => {
+        sound.charge(2);
+        setCallout(th ? 'เพิ่มตัวคูณ' : 'PRISM BOOST');
+      },
+      onCollector: () => {
+        sound.payout();
+        setCallout(th ? 'ดูดเหรียญ' : 'COLLECTOR');
+      },
+    });
+    if (gone.current) return;
+    sound.resolve(step.respinReset);
+  }
+  async function play(request: Request = {}, rehearse = false, fixture?: TriadFixture) {
+    if (!locked.current && performance.now() < guardUntil.current && request.idempotencyKey !== 'resume')
+      return;
+    if (manual) {
+      expedition.step();
+      return;
+    }
+    if (expedition.isDialog) return;
     if (locked.current) {
       stop();
       return;
@@ -206,46 +364,33 @@ export default function NovaAscent({
     setBusy(true);
     dir.spinning = true;
     if (!hold) setWin(0);
-    setComboDemo(rehearse);
+    setComboDemo(rehearse || !!fixture);
     setLineCount(0);
     setCombo(0);
     if (preview) {
-      dir.sync(session.growth.getRocketsForBet(bet));
+      dir.sync(triad ? asRockets(triad.vault(bet)) : session.growth.getRocketsForBet(bet));
       setEngines(dir.engineLevels);
     }
     setPreview(false);
     skip.current = false;
     const boardView = dir.reels!;
     sound.start();
-    sound.spin();
     try {
-      if (hold) {
-        const tease = hold.respinsLeft === 1 || hold.lockedCount >= 12;
-        if (tease) {
-          setHeadline(
-            hold.lockedCount >= 12 ? (th ? 'ลุ้น GRAND!' : 'GRAND IN SIGHT') : th ? 'รีสปินสุดท้าย' : 'LAST RESPIN',
-          );
-          if (!reduceMotion()) sound.suspense(5.5 * bonusBeat);
-        }
-        const { step, total } = await session.respin();
-        if (gone.current) return;
-        await boardView.spinManualHoldStep(step, {
-          suspense: tease,
-          onCoinLock: (_, n) => {
-            sound.lock(n);
-            if (n >= 14) dir.pulse = now();
-          },
-          onBoost: () => {
-            sound.charge(2);
-            setCallout(th ? 'เพิ่มตัวคูณ' : 'PRISM BOOST');
-          },
-          onCollector: () => {
-            sound.payout();
-            setCallout(th ? 'ดูดเหรียญ' : 'COLLECTOR');
-          },
+      if (triad && !hold && !request.cue && !rehearse) {
+        const reward = await expedition.run({
+          buy: request.buy,
+          fixture,
+          claim: !request.buy && !fixture && expedition.claim,
+          idempotencyKey: request.idempotencyKey ?? crypto.randomUUID?.(),
         });
+        if (reward) guardUntil.current = performance.now() + 420;
+        return;
+      }
+      sound.spin();
+      if (hold) {
+        const { step, total } = await session.respin();
+        await animateHold(hold, step);
         if (gone.current) return;
-        sound.resolve(step.respinReset);
         applyHold(step.state, total);
         return;
       }
@@ -257,75 +402,8 @@ export default function NovaAscent({
             idempotencyKey: crypto.randomUUID?.() ?? String(performance.now()),
           });
       if (gone.current) return;
-      const { grid, baseWin, winLines, flyEvents, holdAndWinInit: bonus, triggeredRockets: ids } = outcome;
-      const tease =
-        grid
-          .slice(0, 4)
-          .flat()
-          .filter((s) => s === 'WHEEL').length >= 2 || baseWin >= bet * 5;
-      await boardView.spinBaseGrid(grid, {
-        turbo,
-        anticipate: tease,
-        onColumnStop: (col) => {
-          sound.stopReel(col);
-          if (col === 3 && tease && !skip.current && !reduceMotion()) {
-            setHeadline(th ? 'ลุ้นรีลสุดท้าย' : 'FINAL REEL');
-            sound.suspense(turbo ? 0.42 : 1.15);
-          }
-        },
-      });
-      if (gone.current) return;
-      sound.resolve(!!bonus || baseWin > 0);
-      setHeadline('');
-      setBalance(latestBalance.current);
-      if (winLines.length) {
-        const count = winLines.length;
-        const duration = boardView.highlightWinLines(winLines, { turbo, skip: skip.current });
-        const start = performance.now();
-        const ms = lineBeatMs(count, turbo);
-        const beats = lineBeatCount(count);
-        let sum = 0;
-        // The last beat groups all remaining paid lines. Never add a multiplier
-        // to the reported win. Skip and reduced motion go straight to the total.
-        for (let step = 0; duration && step < beats && !done(); step++) {
-          const end = start + (step + 1) * ms;
-          sum += winLines[step].payout;
-          if (performance.now() >= end) continue;
-          const last = step === beats - 1;
-          setCombo(last ? count : step + 1);
-          setWin(last ? baseWin : sum);
-          sound.line(step, last && count > 1);
-          await cancellableSleep(end - performance.now(), done);
-        }
-        if (gone.current) return;
-        setCombo(count);
-        if (!bonus) setLineCount(winLines.length);
-      }
-      setWin(baseWin);
-      if (flyEvents.length) {
-        boardView.highlightRocketCells(flyEvents);
-        if (!done() && !reduceMotion()) {
-          const duration = dir.send(flyEvents, turbo);
-          await new Promise<void>((resolve) => {
-            const start = now();
-            const tick = () => {
-              const t = now();
-              if (!done())
-                dir.collect(t, (i, ignition) => {
-                  sound.charge(i, dir.thrust[i], ignition);
-                  setEngines(dir.engineLevels);
-                });
-              if (done() || (t - start) * 1000 > duration + 18) {
-                dir.trails = [];
-                resolve();
-                return;
-              }
-              requestAnimationFrame(tick);
-            };
-            tick();
-          });
-        }
-      }
+      const { baseWin, holdAndWinInit: bonus, triggeredRockets: ids } = outcome;
+      await animateBase(outcome, baseWin, !!bonus);
       if (gone.current) return;
       dir.sync(outcome.rocketsSnapshot, ids);
       setEngines(dir.engineLevels);
@@ -365,6 +443,10 @@ export default function NovaAscent({
   }
 
   useEffect(() => {
+    if (!ready || busy || error || !triad?.pending || session.hold || locked.current) return;
+    void play({ idempotencyKey: 'resume' });
+  }, [ready, triad, session, busy, error]);
+  useEffect(() => {
     if (!ready || busy || freeze || !autoOn || error) return;
     const id = window.setTimeout(
       () => {
@@ -382,7 +464,8 @@ export default function NovaAscent({
         stop();
         return;
       }
-      if (e.repeat || freeze || error || document.querySelector('dialog[open]')) return;
+      if (e.repeat || expedition.isDialog || freeze || error || document.querySelector('dialog[open]'))
+        return;
       if (e.shiftKey && !blocked && !auto) {
         if (e.code === 'KeyD') setPanel('director');
         if (e.code === 'KeyF') setPreview((v) => v !== true);
@@ -405,13 +488,14 @@ export default function NovaAscent({
     setPreview(false);
   };
   const openAuto = () => {
-    if (hold) setAutoBonus((v) => !v);
+    if (hold && isTriad) expedition.toggleHold();
+    else if (hold) setAutoBonus((v) => !v);
     else if (auto) setAuto(0);
     else setPanel('auto');
   };
-  const showWheel = ready && !!hold?.pendingWheelSpins && !busy && !error;
+  const showWheel = !isTriad && ready && !!hold?.pendingWheelSpins && !busy && !error;
 
-  const hide = !!(showWheel || award || launching);
+  const hide = !!(expedition.eclipse || showWheel || award || launching);
   const selected = hold?.activeRockets;
   const bankClosed = blocked || !!auto;
   const message = hold
@@ -421,22 +505,34 @@ export default function NovaAscent({
       '/15  ·  ' +
       hold.respinsLeft +
       (th ? ' ครั้ง' : ' LEFT')
-    : preview === 'compare'
+    : expedition.claim
       ? th
-        ? 'เทียบไอพ่น'
-        : 'ENGINE PREVIEW'
-      : preview
-        ? 'FULL POWER'
-        : lineCount
-          ? th
-            ? 'ชนะ ' + lineCount + ' เส้น'
-            : lineCount + (lineCount === 1 ? ' WINNING LINE' : ' WINNING LINES')
-          : '';
+        ? 'รับรางวัลฟรี'
+        : 'CLAIM REWARD'
+      : preview === 'compare'
+        ? th
+          ? 'เทียบไอพ่น'
+          : 'ENGINE PREVIEW'
+        : preview
+          ? 'FULL POWER'
+          : lineCount
+            ? th
+              ? 'ชนะ ' + lineCount + ' เส้น'
+              : lineCount + (lineCount === 1 ? ' WINNING LINE' : ' WINNING LINES')
+            : '';
   const jp = ['MINI', 'MINOR', 'GRAND', 'SUPER', 'MAJOR'] as const;
   return (
-    <div className={'na-page' + (hold ? ' na-bonus' : '') + (busy ? ' na-turn' : '')}>
+    <div
+      data-nova={triad ? 'triad' : 'classic'}
+      className={
+        'na-page' +
+        (expedition.free ? ' na-echo-mode' : '') +
+        (hold ? ' na-bonus' : '') +
+        (busy ? ' na-turn' : '')
+      }
+    >
       <World dir={dir} onReady={startWorld} onError={failWorld} />
-      <div className={'na-console' + (hide ? ' na-hidden' : '')} inert={hide}>
+      <div className={'na-console' + (hide ? ' na-hidden' : '')} inert={hide || expedition.isDialog}>
         <header className="na-header" data-throttle={engines[1]}>
           <button disabled={busy} onClick={onExitToHub} aria-label="Lobby">
             <svg viewBox="0 0 24 24">
@@ -491,19 +587,32 @@ export default function NovaAscent({
             </div>
           ))}
         </section>
-        <div className="na-hangar">
-          {ROCKET_IDS.map((id, i) => (
-            <div key={id} data-inactive={!!selected && !selected.includes(id)} data-engine={id}>
-              <b>{names[i]}</b>
-              <em key={engines[i]} data-max={engines[i] === 10}>
-                {engines[i] === 10 ? '10 MAX' : 'LV ' + engines[i]}
-              </em>
-              <span>
-                {['×2 / ×3', th ? 'เก็บ + วงล้อ' : 'COLLECT + WHEEL', th ? '4 รีสปิน' : '4 RESPINS'][i]}
-              </span>
-            </div>
-          ))}
-        </div>
+        {isTriad && !preview && expedition.vault && !hold ? (
+          <ShipMeters
+            th={th}
+            vault={expedition.vault}
+            disabled={busy}
+            open={() => {
+              setAuto(0);
+              setPanel('rules');
+            }}
+          />
+        ) : (
+          <div className="na-hangar">
+            {ROCKET_IDS.map((id, i) => (
+              <div key={id} data-inactive={!!selected && !selected.includes(id)} data-engine={id}>
+                <b>{names[i]}</b>
+                <em key={engines[i]} data-max={engines[i] === 10}>
+                  {engines[i] === 10 ? '10 MAX' : 'LV ' + engines[i]}
+                </em>
+                <span>
+                  {['×2 / ×3', th ? 'เก็บ + วงล้อ' : 'COLLECT + WHEEL', th ? '4 รีสปิน' : '4 RESPINS'][i]}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+        {expedition.counter}
         <div
           className="na-frame"
           onClick={() => {
@@ -555,8 +664,8 @@ export default function NovaAscent({
               −
             </Plaque>
             <button
-              disabled={!ready || showWheel}
-              aria-label={busy ? 'Stop' : 'Spin'}
+              disabled={!ready || showWheel || expedition.isDialog}
+              aria-label={manual ? 'Respin' : busy ? 'Stop' : expedition.claim ? 'Claim' : 'Spin'}
               className="na-spin"
               onPointerDown={() => {
                 dir.pressed = true;
@@ -572,12 +681,12 @@ export default function NovaAscent({
               }}
               onClick={() => void play()}
             >
-              {busy ? (
+              {busy && !manual ? (
                 <svg viewBox="0 0 48 48" aria-hidden="true">
                   <path d="M10 6h28l4 4v28l-4 4H10l-4-4V10Z" />
                 </svg>
               ) : (
-                <span>SPIN</span>
+                <span>{expedition.claim ? (th ? 'รับเลย' : 'CLAIM') : 'SPIN'}</span>
               )}
             </button>
             <Plaque
@@ -587,7 +696,7 @@ export default function NovaAscent({
             >
               +
             </Plaque>
-            <Plaque accent={autoOn} disabled={busy && !autoOn} onClick={openAuto}>
+            <Plaque accent={autoOn} disabled={busy && !autoOn && !manual} onClick={openAuto}>
               {autoOn ? (hold ? 'AUTO ✓' : '■ ' + auto) : 'AUTO'}
             </Plaque>
           </div>
@@ -602,11 +711,14 @@ export default function NovaAscent({
             </div>
             <div>
               <span>{comboDemo ? (th ? 'ตัวอย่าง' : 'DEMO WIN') : th ? 'รางวัล' : 'WIN'}</span>
-              <b aria-live="polite">{fmt(win)}</b>
+              <b data-orbit-win aria-live="polite">
+                {fmt(win)}
+              </b>
             </div>
           </div>
         </footer>
       </div>
+      {expedition.overlay}
       {!ready && !error && (
         <div className="na-loading" role="status">
           {th ? 'กำลังเตรียมยาน…' : 'PREPARING LAUNCH…'}
@@ -616,7 +728,9 @@ export default function NovaAscent({
         <button className="na-flight" onClick={stop} aria-label="Skip">
           <strong>
             {launching === 3
-              ? 'TRIPLE LAUNCH'
+              ? isTriad
+                ? 'SUPER NOVA'
+                : 'TRIPLE LAUNCH'
               : launching === 2
                 ? 'DUAL LAUNCH'
                 : names[ROCKET_IDS.indexOf(dir.active[0])] + ' LAUNCH'}
@@ -629,7 +743,7 @@ export default function NovaAscent({
           award={award}
           bet={bet}
           win={win}
-          demo={session.demo}
+          demo={session.demo || expedition.demo}
           th={th}
           sound={sound}
           dismiss={dismiss}
@@ -638,7 +752,9 @@ export default function NovaAscent({
       )}
       {panel && (
         <Dialog title={titles[panel]} close={() => setPanel(undefined)}>
-          {panel === 'rules' && <Rules th={th} growth={session.growth.getRocketsForBet(bet)} />}
+          {panel === 'rules' && (
+            <Rules th={th} growth={session.growth.getRocketsForBet(bet)} vault={expedition.vault} />
+          )}
           {panel === 'buy' && <BuyPass th={th} bet={bet} buy={(buy) => void play({ buy })} />}
           {panel === 'auto' &&
             [10, 30, 50, 100].map((n) => (
@@ -665,18 +781,29 @@ export default function NovaAscent({
               >
                 {th ? 'ไอพ่น · 1 / 5 / 10' : 'Engines · 1 / 5 / 10'}
               </Plaque>
-              <Plaque onClick={() => void play({}, true)}>{th ? 'คอมโบ · 4 เส้น' : 'Combo · 4 Lines'}</Plaque>
-              {cues.map(([cue, label]) => (
-                <Plaque
-                  key={cue}
-                  onClick={() => {
-                    setAuto(0);
-                    void play({ cue });
-                  }}
-                >
+              {(!triad || import.meta.env.DEV) && (
+                <Plaque onClick={() => void play({}, true)}>
+                  {th ? 'คอมโบ · 4 เส้น' : 'Combo · 4 Lines'}
+                </Plaque>
+              )}
+              {fixtures.map(([label, fixture]) => (
+                <Plaque key={label} onClick={() => void play({}, false, fixture)}>
                   {label}
                 </Plaque>
               ))}
+              {cues
+                .filter(([cue]) => !triad || cue === 'STAGE_3_ALL')
+                .map(([cue, label]) => (
+                  <Plaque
+                    key={cue}
+                    onClick={() => {
+                      setAuto(0);
+                      void play({ cue });
+                    }}
+                  >
+                    {label}
+                  </Plaque>
+                ))}
             </>
           )}
           {panel === 'funds' && (
@@ -708,7 +835,7 @@ export default function NovaAscent({
         />
       )}
       {error && (
-        <Dialog title={th ? 'เปิดฉาก 3D ไม่สำเร็จ' : 'Unable to open the 3D stage'}>
+        <Dialog title={th ? 'กรุณาโหลดรอบล่าสุดอีกครั้ง' : 'Reload the latest round'}>
           <Plaque onClick={() => location.reload()}>{th ? 'โหลดใหม่' : 'RELOAD'}</Plaque>
           <Plaque onClick={onExitToHub}>LOBBY</Plaque>
         </Dialog>
