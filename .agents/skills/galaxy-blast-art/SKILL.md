@@ -39,7 +39,7 @@ Use the [Classic combo guide](references/nova-rates-combo.md) for the bouncing c
 
 ## Fusion V3 bonus motion for future games
 
-Read the [production playbook](references/nova-fusion-v3.md) and watch the [To The Moon bonus reference](references/to-the-moon-fusion.mp4) when planning a bonus, character flyover or NOVA-style game. Use the approved fleet entrance, winged medal, sequential ECHO counter refills and PRISM coin strikes. Fly a large articulated actor all the way to its target. Coordinate the value change, star burst and sound at contact. Start the clock on the first rendered frame, including Turbo. Keep each game's own rules and identity unless NOVA mechanics are requested.
+For bonus flyovers, read the [production playbook](references/nova-fusion-v3.md) and watch the [approved 3D impact clip with sound](references/to-the-moon-impact.mp4) from `d2fe347`. Keep the articulated actor fully visible in front of the digits. Bank toward the camera, accelerate into nose contact, compress the target, then recoil to reveal the award. Synchronize the burst, value and sound. Use the [full bonus sequence](references/to-the-moon-fusion.mp4) for the entrance and finale. Adapt the actor and targets to each game's own rules.
 
 Use the longer To The Moon timing for this title. Compared with `725c963`, allow 20% more time from takeoff through the last coin, count-up and payout effects. In normal play allow 4.8 s for the board intro, 1.02 s per respin and 1.14 / 1.56 s until first ECHO / PRISM contact. See the playbook for Turbo, frame timing, collection and the finale. Keep other games' pacing independent.
 
