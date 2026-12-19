@@ -1,7 +1,6 @@
 import { BONUS_TIME } from './fusionTiming';
 import { memo, useId, type CSSProperties } from 'react';
 import type { FusionOutcome } from './fusion';
-import { Booster } from './FusionArt';
 import './fusionIntro.css';
 
 type IntroProps = { round: FusionOutcome; th: boolean; turbo: boolean };
@@ -155,36 +154,19 @@ export const FusionIntro = memo(function FusionIntro({ round, th, turbo }: Intro
     red: draw ? (th ? 'สุ่ม 1–3' : '1–3 BOARDS') : th ? '3 กระดาน' : '3 BOARDS',
     green: th ? '4 รีสปิน' : '4 RESPINS',
   };
-  const title = ['', 'HOLD & WIN', 'DUAL LAUNCH', 'TRIPLE LAUNCH'][active.length];
+  const title = th
+    ? ['', 'โบนัสล็อกเหรียญ', 'ปล่อยยานคู่', 'ปล่อยยาน 3 ลำ'][active.length]
+    : ['', 'HOLD & WIN', 'DUAL LAUNCH', 'TRIPLE LAUNCH'][active.length];
   return (
     <div
       className="ni-scene"
+      lang={th ? 'th' : 'en'}
       data-fast={turbo}
       data-crew={active.length}
       role="status"
       aria-label={count + ' ' + boards}
     >
       <Warp />
-      <div className="ni-lineup" aria-hidden="true">
-        {active.map((id, i) => {
-          const side = Math.sign(i - (active.length - 1) / 2);
-          return (
-            <div
-              key={id}
-              className="ni-ship"
-              data-power={id}
-              style={{ '--side': side, '--i': i } as CSSProperties}
-            >
-              <svg viewBox="-50 0 100 220" className="ni-tail">
-                <path d="M-26 0L-18 106L-10 81L0 214L12 89L18 110L26 0Z" fill="currentColor" />
-                <path d="M-19 0L-14 70L-8 51L0 176L10 58L14 74L19 0Z" fill="#ffee52" />
-                <path d="M-12 0L-5 52L0 114L12 0Z" fill="white" />
-              </svg>
-              <Booster id={id} />
-            </div>
-          );
-        })}
-      </div>
       <strong className="ni-title" aria-hidden="true">
         {title}
       </strong>

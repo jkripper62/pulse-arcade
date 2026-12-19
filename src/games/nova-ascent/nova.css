@@ -119,6 +119,29 @@
   padding: 0 0.65%;
   z-index: 3;
 }
+.na-page .na-launch-tip {
+  position: absolute;
+  top: 0;
+  left: 20%;
+  width: 60%;
+  height: 4.88%;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  white-space: nowrap;
+  background: linear-gradient(90deg, transparent, #041448cc 10% 90%, transparent);
+  font: 800 min(3.55cqw, 1.93dvh)/1.14 var(--na-display);
+  text-shadow: 0 1px 1px #020d39;
+}
+.na-page .na-launch-tip:disabled {
+  opacity: 1;
+}
+.na-launch-tip strong {
+  color: #fff37a;
+  font-size: 1.08em;
+  font-weight: 800;
+}
 .na-header button {
   height: 100%;
   display: grid;
@@ -475,6 +498,23 @@
   white-space: nowrap;
   font-size: min(2.7cqw, 1.52dvh);
 }
+.na-page .na-trim .na-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22em;
+  font: 800 min(4.2cqw, 2.2dvh)/1.2 var(--na-display);
+  color: #fff;
+}
+.na-trim .na-info svg {
+  width: 1.03em;
+  color: #8dfaff;
+}
+/* The centered line win temporarily takes the logo's space, above both
+   the charged ships and the 5x3 well. The logo stays in the layout. */
+.na-console:has(.na-combo) .na-header h1 {
+  visibility: hidden;
+}
 /* Re-keyed on each paid line. Keep the impact inside even a 200ms turbo beat. */
 .na-combo {
   --hit: 335ms;
@@ -483,10 +523,10 @@
   --tint: #4be4ff;
   --shine: #c9fcff;
   position: absolute;
-  top: 49.5%;
+  top: 15.85%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(88cqw, 50dvh);
+  width: min(84cqw, 37dvh);
   height: auto;
   z-index: 4;
   pointer-events: none;
@@ -500,14 +540,14 @@
   --hit: 168ms;
 }
 .na-combo[data-chain='1'] {
-  width: min(57cqw, 32dvh);
+  width: min(72cqw, 33dvh);
   animation-delay: 570ms;
 }
 .na-combo[data-chain='2'] {
-  width: min(76cqw, 43dvh);
+  width: min(77cqw, 35dvh);
 }
 .na-combo[data-chain='3'] {
-  width: min(82cqw, 47dvh);
+  width: min(81cqw, 36dvh);
   --rim: #5502bb;
   --lip: #b62aff;
   --tint: #ec93ff;
@@ -560,7 +600,7 @@
     transform: translateY(24px) scale(0.55, 0.4);
   }
   32% {
-    transform: translateY(-12px) scale(1.12, 1.21);
+    transform: translateY(-7px) scale(1.055, 1.12);
   }
   55% {
     transform: translateY(5px) scale(1.04, 0.89);
@@ -608,7 +648,7 @@
 }
 @keyframes na-combo-away {
   to {
-    transform: translate(-50%, -91%) scale(0.78);
+    transform: translate(-50%, -54%) scale(0.78);
     opacity: 0;
   }
 }

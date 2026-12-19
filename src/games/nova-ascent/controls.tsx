@@ -61,7 +61,9 @@ export function Dialog({
   title,
   close,
   children,
+  language,
 }: {
+  language?: ReactNode;
   title: string;
   close?: () => void;
   children: ReactNode;
@@ -83,6 +85,7 @@ export function Dialog({
       }}
     >
       <header>
+        {language}
         <h2>{title}</h2>
         {close && (
           <button onClick={close} aria-label="Close">
@@ -235,11 +238,23 @@ function FusionGuide({ th, fusion }: { th: boolean; fusion: FusionProgress }) {
   ];
   return (
     <div className="na-rules na-fusion-guide">
-      <h3>{th ? 'ผลึกสะสมสำหรับเดิมพันนี้' : 'CRYSTALS AT THIS BET'}</h3>
+      <h3>{th ? 'ลุ้นปล่อยยานอย่างไร' : 'How ships launch'}</h3>
       <p>
         {th
-          ? 'รับมูลค่าบนผลึกเมื่อเข้าโบนัสเท่านั้น ผลึกทุกชิ้นในสปินนั้นจะกลายเป็นเหรียญตำแหน่งและมูลค่าเดียวกันทุกกระดาน'
-          : 'Crystal values pay only in the bonus. Every crystal on the triggering spin becomes a coin in the same position and for the same amount on each board.'}
+          ? 'ผลึกแต่ละชิ้นมีโอกาสปล่อยยานสีเดียวกัน สะสมแยกตามสีและยอดเดิมพัน ยานออกได้ทุกระดับและออกพร้อมกันได้ทั้ง 3 ลำ'
+          : 'Each crystal rolls for its own ship. Progress is separate for each color and bet. Any level can launch, and all three ships can launch together.'}
+      </p>
+      <p className="na-max-rule">
+        <strong>{th ? 'MAX ไม่การันตีปล่อยยาน' : 'MAX does not guarantee a launch'}</strong>
+        {th
+          ? 'โอกาสเริ่มที่ 1% สำหรับผลึกชิ้นแรก เพิ่มตามจำนวนที่สะสมจนถึง MAX ที่ 10 ชิ้นขึ้นไป โอกาสสูงสุดคือ 3% ต่อชิ้น รีเซ็ตเฉพาะสีที่ปล่อยยาน'
+          : 'The first crystal has a 1% chance, rising to 3% per matching crystal from the tenth onward. Only launched colors reset.'}
+      </p>
+      <h3>{th ? 'ผลึกสะสมที่เดิมพันนี้' : 'Crystals at this bet'}</h3>
+      <p>
+        {th
+          ? 'จำนวนผลึกและโอกาสปล่อยยานเมื่อได้ผลึกสีเดียวกันชิ้นถัดไป'
+          : 'Crystals collected and launch chance on the next matching crystal.'}
       </p>
       <div className="na-fusion-charge">
         {powers.map(({ name }, i) => (
@@ -251,22 +266,13 @@ function FusionGuide({ th, fusion }: { th: boolean; fusion: FusionProgress }) {
           </div>
         ))}
       </div>
-      <p>
-        {th
-          ? 'เปอร์เซ็นต์คือโอกาสเปิดพลังเมื่อได้ผลึกสีเดียวกันชิ้นถัดไป เริ่มที่ 1% เพิ่มเท่ากันทุกระดับจนถึง 3% ที่ 10 ชิ้นขึ้นไป ระดับ MAX ไม่รับประกันโบนัส'
-          : 'Percentages show the chance on the next matching crystal. It rises evenly from 1% on the first to 3% from the tenth onward. MAX does not guarantee a launch.'}
-      </p>
-      <p>
-        {th
-          ? 'แต่ละสีสุ่มแยกกัน ใช้ร่วมกันได้ทั้งสามพลังในโบนัสเดียว รีเซ็ตเฉพาะยานที่เปิดพลัง สะสมแยกตามเดิมพัน'
-          : 'Each color rolls independently. All three powers can combine. Only launched ships reset. Progress is saved separately at each bet.'}
-      </p>
       {fusion.purple && fusion.purple.length > 0 && (
         <p>
           {th ? 'ตัวคูณเส้นจ่ายเดิมที่ยังเหลือ ' : 'Remaining legacy line multipliers '}
           {fusion.purple.map((p) => '×' + p.mult).join(' → ')}
         </p>
       )}
+      <h3>{th ? 'พลังของยานแต่ละสี' : 'Ship powers'}</h3>
       <dl>
         {powers.map(({ name, text }) => (
           <div key={name}>
@@ -275,7 +281,12 @@ function FusionGuide({ th, fusion }: { th: boolean; fusion: FusionProgress }) {
           </div>
         ))}
       </dl>
-      <h3>HOLD & WIN</h3>
+      <h3>{th ? 'โบนัสล็อกเหรียญ' : 'HOLD & WIN'}</h3>
+      <p>
+        {th
+          ? 'มูลค่าบนผลึกจ่ายเมื่อเข้าโบนัสเท่านั้น ผลึกทุกชิ้นในสปินที่เข้าโบนัสจะกลายเป็นเหรียญตำแหน่งและมูลค่าเดียวกันทุกกระดาน เริ่มที่ 3 รีสปิน หรือ 4 เมื่อ ECHO ทำงาน'
+          : 'Crystal amounts pay only in the bonus. Crystals on the triggering spin become matching coins on every board. Start with 3 respins, or 4 with ECHO.'}
+      </p>
       <p>
         {th
           ? 'กด SPIN หมุนทุกกระดานที่ยังเล่นอยู่พร้อมกัน หรือเลือก AUTO เหรียญใหม่ล็อกช่องและคืนรีสปินเต็มเฉพาะกระดานนั้น ถ้าไม่มีเหรียญใหม่จะลด 1 ครั้ง แม้ได้ตัวคูณ กระดานหยุดเมื่อหมดรอบหรือเต็ม 15 ช่อง'
@@ -301,7 +312,7 @@ function FusionGuide({ th, fusion }: { th: boolean; fusion: FusionProgress }) {
           : '80× selects one random ship with equal odds and one coin per board. 200× gives all powers, three boards and three coins per board. Both passes keep your saved crystals.'}
       </p>
       <LinePayouts th={th} />
-      <p>{th ? 'เครดิตทดลอง · ยังไม่มีผลจำลอง RTP สำหรับรุ่นนี้' : 'Demo credits · RTP has not been measured for this version'}</p>
+      <p>{th ? 'เกมนี้ใช้เครดิตทดลอง' : 'This game uses demo credits.'}</p>
     </div>
   );
 }

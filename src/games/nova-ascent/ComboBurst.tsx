@@ -32,7 +32,7 @@ export function ComboBurst({ lines, win, th, turbo }: Props) {
       className="na-combo"
       data-chain={Math.min(lines, 4)}
       data-turbo={turbo}
-      viewBox="0 0 640 264"
+      viewBox="0 0 1000 196"
       strokeLinejoin="round"
       paintOrder="stroke fill"
       textAnchor="middle"
@@ -45,7 +45,7 @@ export function ComboBurst({ lines, win, th, turbo }: Props) {
           y="100"
           fontSize={lines === 1 ? 97 : 102}
           letterSpacing="4"
-          textLength={lines >= 10 ? 475 : undefined}
+          textLength={lines === 1 ? 418 : 446}
           lengthAdjust="spacingAndGlyphs"
         >
           {headline}
@@ -57,7 +57,7 @@ export function ComboBurst({ lines, win, th, turbo }: Props) {
           y="228"
           fontSize="154"
           letterSpacing="6"
-          textLength={amount.length >= 6 ? 484 : undefined}
+          textLength={amount.length >= 4 ? 488 : undefined}
           lengthAdjust="spacingAndGlyphs"
         >
           {amount}
@@ -101,7 +101,7 @@ export function ComboBurst({ lines, win, th, turbo }: Props) {
           <image href={art('pops')} width="768" height="768" />
         </svg>
       </defs>
-      <g transform="rotate(-4 320 132)">
+      <g transform="translate(0 2) scale(1.5625 .73)">
         <g className="na-combo-rays">
           <use href={'#' + id + '-rays'} />
           <use href={'#' + id + '-rays'} transform="translate(640) scale(-1 1)" />
@@ -122,7 +122,11 @@ export function ComboBurst({ lines, win, th, turbo }: Props) {
             d="M88 167q2 38 30 42-28 4-30 42-3-38-30-42 27-4 30-42ZM549 160q2 36 28 39-26 4-28 39-3-35-28-39 25-3 28-39Z"
           />
         </g>
+      </g>
+      <g transform="translate(-9 37) scale(.9 .96)">
         <Lettering id={id + '-title'} />
+      </g>
+      <g transform="translate(471 -60) scale(.78 .88)">
         <Lettering id={id + '-money'} gold />
       </g>
     </svg>

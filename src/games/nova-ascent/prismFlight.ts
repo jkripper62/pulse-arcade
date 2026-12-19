@@ -1,4 +1,7 @@
 import * as T from 'three';
+import { smooth } from './director';
+import { ROCKET_IDS, type RocketId } from '../triple-rocket/math';
+import { arrivalPose, dockPose, type Formation } from './formation';
 import { makeShip } from './ships';
 import { exhaust } from './particles';
 import { prismPose, startFlyby, type Flyby } from './prismMotion';
@@ -10,9 +13,10 @@ export function makePrismFlight(gl: T.WebGLRenderer, fleet: T.Group, pops: T.Tex
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 8000);
   camera.position.z = 4000;
-  function actor(id: 'purple' | 'green') {
+  function actor(id: RocketId) {
     const ship = makeShip(id, fleet);
-    const plume = exhaust(id === 'purple' ? 0 : 2);
+    const plume = exhaust(ROCKET_IDS.indexOf(id));
+    scene.add(ship.body);
     ship.body.add(plume.mesh);
     return { ship, plume };
   }
@@ -36,7 +40,7 @@ export function makePrismFlight(gl: T.WebGLRenderer, fleet: T.Group, pops: T.Tex
       if (born < 0) break;
       const age = (ms - born) / 252;
       const past = prismPose(flight, born * pass.rate);
-      if (past.scale < width * 0.09) continue;
+      if (past.scale < width * 0.07) continue;
       const along = past.scale * (0.61 + age * 0.26);
       const across = Math.sin(born * 0.28) * past.scale * (0.19 + age * 0.09);
       const dx = Math.sin(past.roll),
@@ -47,46 +51,70 @@ export function makePrismFlight(gl: T.WebGLRenderer, fleet: T.Group, pops: T.Tex
         -width,
       );
       spark.rotation.z = 4 * age + born;
-      spark.scale.setScalar((0.022 + 0.031 * Math.abs(Math.sin(born * 0.47))) * width * Math.sqrt(1 - age));
+      spark.scale.setScalar((0.013 + 0.018 * Math.abs(Math.sin(born * 0.47))) * width * Math.sqrt(1 - age));
       spark.updateMatrix();
       stars.setMatrixAt(count++, spark.matrix);
     }
     stars.count = count;
     stars.instanceMatrix.needsUpdate = true;
   }
-  const actors = { purple: actor('purple'), green: actor('green') };
-  let current: 'purple' | 'green' | undefined;
+  const actors = { purple: actor('purple'), red: actor('red'), green: actor('green') };
+  scene.add(stars);
   let raised = false;
-  function render(flight: Flyby | undefined, width: number, height: number) {
-    const time = performance.now();
-    if (flight) startFlyby(flight.pass, time);
-    const pose = flight && prismPose(flight, time - flight.pass.start);
-    const show = !!pose?.visible;
-    if (show !== raised) {
-      raised = show;
-      surface?.classList.toggle('na-front', show);
+  function render(
+    formation: Formation | undefined,
+    flight: Flyby | undefined,
+    width: number,
+    height: number,
+    still: boolean,
+  ) {
+    if (!!formation !== raised) {
+      raised = !!formation;
+      surface?.classList.toggle('na-front', raised);
     }
-    if (!flight || !pose?.visible) return;
-    const { ship, plume } = actors[flight.pass.ship];
-    if (current !== flight.pass.ship) {
-      current = flight.pass.ship;
-      scene.clear();
-      scene.add(ship.body, stars);
-    }
-    const { x, y, pitch, yaw, roll, scale, flash } = pose;
+    if (!formation) return;
+    const now = performance.now();
+    const clock = still ? 0 : now / 1000;
+    if (flight) startFlyby(flight.pass, now);
+    const pose = flight && !still ? prismPose(flight, now - flight.pass.start) : undefined;
+    const { docks, intro } = formation;
+    const progress = still ? 1 : intro?.effect?.getComputedTiming().progress ?? 1;
+    const approach = 1 - smooth(0.79, 0.985, progress);
     camera.left = -width / 2;
     camera.right = width / 2;
     camera.top = 0;
     camera.bottom = -height;
     camera.updateProjectionMatrix();
-    ship.body.position.set(x - flight.width / 2, -y, 0);
-    ship.body.rotation.set(pitch, yaw, roll, 'ZXY');
-    ship.body.scale.setScalar(scale);
-    ship.update(time / 1000, 3, flash, 0.56, 1, 0.5);
-    plume.update(time / 1000, 0.16, flash, 1, 0.4, 0.38);
-    wake(flight, time - flight.pass.start);
-    const left = Math.floor((width - flight.width) / 2);
-    const bottom = Math.floor(height - flight.height);
+    for (const id of ROCKET_IDS) actors[id].ship.body.visible = false;
+    stars.visible = !!pose?.visible;
+    for (const [i, dock] of docks.entries()) {
+      const { ship, plume } = actors[dock.id];
+      const side = Math.sign(i - (docks.length - 1) / 2);
+      const flying = flight?.pass.ship === dock.id && pose?.visible;
+      const rest = dockPose(dock, side, clock);
+      const model = flying ? pose : approach ? arrivalPose(formation, i, progress, rest) : rest;
+      const pulse = still ? 0 : 0.5 + 0.5 * Math.sin(9 * clock + i * 2);
+      const flash = flying ? pose.flash : 0;
+      ship.body.visible = true;
+      // Fly in front of the parked fleet as well as the HTML board.
+      ship.body.position.set(model.x - formation.width / 2, -model.y, flying ? formation.width : 0);
+      ship.body.rotation.set(model.pitch, model.yaw, model.roll, 'ZXY');
+      ship.body.scale.setScalar(model.scale);
+      ship.update(clock, 3, flash, flying ? 0.36 : approach * 0.21, 1, pulse);
+      // Keep thrust attached to the moving nozzle without covering the plaque.
+      const tail = (dock.bottom - rest.y) / rest.scale - 0.51;
+      plume.update(
+        clock,
+        flying ? 0.11 : approach * 0.13,
+        flash,
+        1,
+        pulse,
+        flying ? 0.22 : T.MathUtils.lerp(tail, 0.1, approach),
+      );
+    }
+    if (flight && pose?.visible) wake(flight, now - flight.pass.start);
+    const left = Math.floor((width - formation.width) / 2);
+    const bottom = Math.floor(height - formation.height);
     const alpha = gl.getClearAlpha();
     gl.setScissor(left, bottom, width - 2 * left, height - bottom);
     gl.setScissorTest(true);

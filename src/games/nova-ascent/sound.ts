@@ -444,13 +444,14 @@ export class NovaSound {
     const note = 587.33 * pitch(mult === 4 ? 7 : mult === 3 ? 3 : 0);
     // The three multiplier values form D–F–A. A short, inharmonic attack
     // and a softer octave give the coin a glassy ring over the hull thump.
-    layer(0, 220, 178, 82, last ? 0.29 : 0.21, pan);
-    layer(0, 142, note * 2.67, note * 2.67, 0.065, pan);
-    layer(4, last ? 460 : 330, note, note, 0.148, pan);
+    layer(0, 78, 268, 76, last ? 0.43 : 0.32, pan);
+    layer(7, 205, 113, 55, 0.21, pan);
+    layer(0, 105, note * 2.67, note * 2.67, 0.082, pan);
+    layer(18, last ? 460 : 330, note, note, 0.148, pan);
     layer(9, last ? 375 : 190, note / 2, note / 2, 0.097, pan);
     layer(24, 250, note * 2.01, note * 2, 0.07, -pan);
-    layer(0, 94, 4200, 1900, 0.22, pan, pan * 0.6);
-    sample(0, 'latch', 0.27, 1.38, 185, pan);
+    layer(0, 48, 4850, 1240, 0.28, pan, pan * 0.6);
+    sample(0, 'latch', 0.31, 1.26, 160, pan);
     if (last) {
       sample(24, 'coin', 0.3, 1.5, 490, pan);
       layer(64, 355, 1174.66, 1174.66, 0.092, -pan);
@@ -480,8 +481,10 @@ export class NovaSound {
     const note = 349.23 * pitch([0, 4, 7][board] ?? 0);
     // The refill answers a rounded impact with a rising fifth, then an
     // octave. Keep the response inside the gap to the following board.
-    layer(0, 215, 143, 73.42, 0.19, pan);
-    layer(0, 220, note * 0.91, note, 0.143, pan);
+    layer(0, 108, 217, 69, 0.32, pan);
+    layer(9, 192, 102, 57, 0.17, pan);
+    sample(0, 'latch', 0.24, 0.94, 120, pan);
+    layer(21, 199, note * 0.74, note, 0.143, pan);
     layer(71, 240, note * 1.47, note * 1.5, 0.11, pan * 0.5);
     layer(141, last ? 365 : 197, note * 2, note * 2, 0.091, -pan);
     layer(0, 198, 1800, 4400, 0.13, pan, -pan);

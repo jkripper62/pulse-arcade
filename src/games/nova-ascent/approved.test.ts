@@ -52,7 +52,12 @@ describe('NOVA ASCENT · approved demo release', () => {
       const html = renderToStaticMarkup(
         createElement(Rules, { th, growth: createInitialRocketsRecord(), fusion: { counts: [1, 5, 10] } }),
       );
-      expect(html).toContain(th ? 'ยังไม่มีผลจำลอง RTP' : 'RTP has not been measured');
+      // Fusion simulation results are admin-only. The guide reports per-crystal odds, not RTP.
+      expect(html).toContain(th ? 'เครดิตทดลอง' : 'demo credits');
+      expect(html).not.toContain('RTP');
+      expect(html).toContain(th ? 'MAX ไม่การันตีปล่อยยาน' : 'MAX does not guarantee a launch');
+      expect(html).toContain(th ? '3% ต่อชิ้น' : '3% per matching crystal');
+      expect(html).toContain('3.00%');
       expect(html).not.toContain(Math.round(approved.sample.rtpPct) + '%');
       expect(html).not.toContain(approved.sample.spins.toLocaleString('en-US'));
     }

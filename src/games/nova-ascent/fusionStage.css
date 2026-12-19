@@ -23,7 +23,7 @@
   isolation: isolate;
   container-type: size;
   display: grid;
-  grid-template-rows: 17% minmax(0, 1fr);
+  grid-template-rows: 18.5% minmax(0, 1fr);
   text-align: center;
   font: italic 900 16px/1 var(--na-display);
   color: white;
@@ -120,28 +120,10 @@
   justify-content: flex-end;
   position: relative;
 }
-.nf-booster {
+.nf-dock {
   flex: 1 1 0;
   width: 100%;
   min-height: 0;
-  margin-bottom: -1.7cqh;
-  overflow: visible;
-  animation: nf-hover calc(2.2s * var(--na-bonus-time)) ease-in-out infinite;
-}
-[data-ship='purple'] .nf-booster {
-  animation-delay: -0.52s;
-  rotate: -7deg;
-}
-[data-ship='green'] .nf-booster {
-  animation-delay: -1.06s;
-  rotate: 7deg;
-}
-.nf-jet {
-  transform-origin: 0 48px;
-  animation: nf-burn calc(0.14s * var(--na-bonus-time)) ease-in-out infinite alternate;
-}
-.nf-turbine {
-  animation: nf-fan calc(0.78s * var(--na-bonus-time)) linear infinite;
 }
 .nf-plaque {
   width: 98%;
@@ -347,6 +329,8 @@
 }
 .nf-coin {
   position: absolute;
+  /* The values stay above the impact ring and spray of stars. */
+  z-index: 1;
   width: min(100cqw, 132cqh);
   height: min(100cqh, 108cqw);
   display: flex;
@@ -397,12 +381,8 @@
   animation: nf-land calc(210ms * var(--nf-intro-rate)) ease-out
     calc((2840ms + var(--col) * 40ms) * var(--nf-intro-rate)) both;
 }
-.na-front ~ .nf-stage[data-firing='purple'] .nf-formation [data-ship='purple'] .nf-booster,
-.na-front ~ .nf-stage[data-firing='green'] .nf-formation [data-ship='green'] .nf-booster {
-  opacity: 0;
-}
 .nf-stage[data-aiming='true'] .nf-cell:not([data-aim='true'], [data-prism='true']) {
-  opacity: 0.61;
+  opacity: 0.84;
   transition: opacity calc(160ms * var(--na-bonus-time));
 }
 .nf-cell[data-aim='true'] {
@@ -440,11 +420,11 @@
 @keyframes nf-shock {
   from {
     opacity: 1;
-    transform: scale(0.53);
+    transform: scale(0.68);
   }
   to {
     opacity: 0;
-    transform: scale(2.45);
+    transform: scale(1.98);
   }
 }
 .nf-cell[data-land='true'] .nf-coin {
@@ -458,35 +438,71 @@
   animation: nf-boost calc(0.61s * var(--nf-fx)) both;
 }
 .nf-multi {
-  font-size: 67cqmin;
+  z-index: 2;
+  font-size: min(61.5cqmin, calc(var(--na-width) * 0.09));
   position: absolute;
   left: 50%;
-  top: 0;
-  color: #fffbb0;
-  -webkit-text-stroke: 0.15em #510776;
+  top: 50%;
+  white-space: nowrap;
+  color: #fff680;
+  -webkit-text-stroke: 0.16em #43016c;
   text-shadow:
-    0 0.09em #ff48ff,
-    0 0.18em #410052;
+    0 0.075em #ff8f09,
+    0 0.14em #fb2bbb,
+    0 0.21em #410052;
   animation: nf-multiplier calc(0.78s * var(--nf-fx)) both;
+}
+.nf-strike {
+  --strike-light: #fff192;
+  --strike-rim: #e942ff;
+  position: absolute;
+  pointer-events: none;
+  width: calc(var(--na-width) * 0.39);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  overflow: visible;
+}
+.nf-wave,
+.nf-shards {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nf-wave calc(295ms * var(--nf-fx)) ease-out both;
+}
+.nf-shards {
+  animation: nf-shards calc(345ms * var(--nf-fx)) both;
+}
+@keyframes nf-wave {
+  from { transform: scale(0.17); opacity: 1; }
+  43% { opacity: 0.9; }
+  to { transform: scale(1.37); opacity: 0; }
+}
+@keyframes nf-shards {
+  from { transform: rotate(-9deg) scale(0.28); opacity: 1; }
+  27% { transform: rotate(2deg) scale(1.02); }
+  58% { opacity: 1; }
+  to { transform: rotate(9deg) scale(1.18); opacity: 0; }
 }
 .nf-burst {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
+.nf-cell .nf-burst {
+  --star-peak: -193%;
+  --star-fade: -253%;
+}
 .nf-burst i {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 35cqmin;
-  margin: -17.5cqmin;
+  width: 23cqmin;
+  margin: -11.5cqmin;
 }
 .nf-burst i::after {
   content: '';
   animation: nf-star calc(0.45s * var(--nf-fx)) ease-out both;
-}
-.nf-cell[data-prism='true'] .nf-burst i::after {
-  animation-duration: calc(0.57s * var(--nf-fx));
 }
 .nf-board[data-roll='true'] .nf-cell[data-occupied='false'] {
   overflow: hidden;
@@ -557,19 +573,6 @@
     transform: translateY(-0.75cqh);
   }
 }
-@keyframes nf-fan {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes nf-burn {
-  from {
-    transform: scale(0.95, 0.8);
-  }
-  to {
-    transform: scale(1.05, 1.15);
-  }
-}
 @keyframes nf-last {
   50% {
     transform: scale(1.2);
@@ -629,20 +632,12 @@
   }
 }
 @keyframes nf-boost {
-  0% {
-    transform: scale(0.73) rotate(-12deg);
-    filter: brightness(1.85);
-  }
-  30% {
-    transform: scale(1.34) rotate(5deg);
-    filter: brightness(1.5);
-  }
-  62% {
-    transform: scale(0.94);
-  }
-  to {
-    transform: none;
-  }
+  0% { transform: scale(1.08); }
+  6% { transform: translateY(10%) scale(1.1, 0.59) rotate(-8deg); filter: brightness(1.85); }
+  22% { transform: translateY(3%) scale(1.18, 1.27) rotate(4deg); filter: brightness(1.25); }
+  42% { transform: scale(1.04, 0.9) rotate(-2deg); }
+  63% { transform: scale(0.99, 1.06); }
+  100% { transform: none; }
 }
 @keyframes nf-change {
   from {
@@ -653,23 +648,16 @@
   }
 }
 @keyframes nf-multiplier {
-  0% {
+  from {
     opacity: 0;
-    transform: translate(-50%, 30%) scale(0.22);
+    transform: translate(-50%, -130%) scale(1.65) rotate(-16deg);
   }
-  19% {
-    opacity: 1;
-    transform: translate(-50%, -62%) scale(1.28) rotate(-8deg);
-  }
-  38%,
-  79% {
-    opacity: 1;
-    transform: translate(-50%, -51%) scale(0.93);
-  }
-  to {
-    opacity: 0;
-    transform: translate(-50%, -122%) scale(0.7);
-  }
+  4% { opacity: 1; }
+  9% { transform: translate(-50%, -74%) scale(1.21, 0.74); }
+  21% { transform: translate(-18%, -155%) scale(1.15) rotate(-9deg); }
+  34% { transform: translate(-8%, -123%) scale(0.88, 0.8) rotate(3deg); }
+  48%, 78% { transform: translate(-8%, -132%) scale(0.93) rotate(-4deg); opacity: 1; }
+  to { transform: translate(-8%, -151%) scale(0.67); opacity: 0; }
 }
 @keyframes nf-star {
   from {
@@ -678,11 +666,11 @@
   }
   23% {
     opacity: 1;
-    transform: translateY(-92%) scale(1.1);
+    transform: translateY(var(--star-peak, -92%)) scale(1.1);
   }
   to {
     opacity: 0;
-    transform: translateY(-216%) scale(0.5);
+    transform: translateY(var(--star-fade, -216%)) scale(0.5);
   }
 }
 @keyframes nf-rush {
@@ -735,11 +723,8 @@
     animation: none !important;
     transition: none !important;
   }
-  .na-front ~ .nf-stage[data-firing='purple'] .nf-formation [data-ship='purple'] .nf-booster,
-  .na-front ~ .nf-stage[data-firing='green'] .nf-formation [data-ship='green'] .nf-booster {
-    opacity: 1;
-  }
   .nf-coin-trail,
+  .nf-strike,
   .nf-burst,
   .nf-sky i,
   .nf-multi {

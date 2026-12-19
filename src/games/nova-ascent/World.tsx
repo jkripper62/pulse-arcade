@@ -118,7 +118,7 @@ function assemble(
     board.update(t);
     ignition.mesh.visible = !transit && !finale && !disc;
     ignition.update(time, dt, cab, dir.spinning, dir.pressed, still);
-    board.group.visible = !transit && !disc && (!finale || peak);
+    board.group.visible = !dir.formation && !transit && !disc && (!finale || peak);
     board.group.scale.set(cab * (peak ? 0.1512 : reelLayout.pitch), peak ? 0.68 : reelLayout.row, 1);
     board.group.position.set(0, peak ? -2.88 : reelLayout.y, 0);
     const wheelRoot = wheel.group;
@@ -202,7 +202,7 @@ function assemble(
         y -= 0.09 * h;
         z = -0.3;
       }
-      body.visible = !disc && (maneuver || !transit || p < 0.29);
+      body.visible = !dir.formation && !disc && (maneuver || !transit || p < 0.29);
       body.position.set(x, y, z);
       body.rotation.set(pitch, yaw, roll, 'ZXY');
       body.scale.setScalar(scale * (1 + bounce * 0.079));
@@ -213,7 +213,7 @@ function assemble(
       pad.position.set(dockX, baseY - 3.2 * smooth(0.07, 0.24, p), 0);
       pad.rotation.x = 0.165;
       pad.scale.setScalar(padSize);
-      pad.visible = !disc && !finale && p < 0.274;
+      pad.visible = !dir.formation && !disc && !finale && p < 0.274;
       ships[i].update(time, form, hit, maneuver ? takeoff : grand, thrust, surge);
       const tail = Math.max(0.025, (gap - 0.024 * padSize) / body.scale.y - 0.0185 * bounce);
       const lift = maneuver ? Math.max(takeoff, 0.085 * smooth(0.02, 0.13, p)) : 0;
@@ -256,7 +256,9 @@ function assemble(
   }
   return {
     tick,
-    prism,
+    renderFleet(width: number, height: number) {
+      prism.render(dir.formation, dir.swoop, width, height, motion.matches);
+    },
     dispose() {
       prism.dispose();
       if (dir.reels === board) dir.reels = undefined;
@@ -296,7 +298,7 @@ function Orbit({ dir, onReady, onError }: Props) {
     const world = live.current;
     world?.tick(camera, size.width, size.height, dt, setDpr);
     gl.render(scene, camera);
-    world?.prism.render(dir.swoop, size.width, size.height);
+    world?.renderFleet(size.width, size.height);
   }, 1);
   return null;
 }
@@ -323,6 +325,7 @@ export function World(props: Props) {
       <SkyBoundary fail={props.onError}>
         {!noGPU.current && (
           <Canvas
+            style={{ pointerEvents: 'none' }}
             gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
             flat
             dpr={[1, 1.7]}

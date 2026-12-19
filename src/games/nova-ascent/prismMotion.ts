@@ -31,7 +31,7 @@ export type Flyby = {
   pass: RocketPass;
   width: number;
   height: number;
-  source: Point;
+  source: Point & { scale?: number };
   targets: Point[];
 };
 
@@ -61,71 +61,78 @@ export function echoPass(frame: FusionFrame, turbo: boolean, start: number): Ech
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const arc = (a: number, b: number, c: number, t: number) => mix(mix(a, b, t), mix(b, c, t), t);
 
-// Stage coordinates are CSS pixels, y down. Rotate and offset the hull so its
-// nose (half a model unit above the pivot) meets the exact centre of the coin.
+// Fit the wings above the bottom row and aim in from the interior at the
+// outer columns. Offset the pivot by half the projected hull so the nose
+// meets the actual digit. Both legs share this pose at each impact.
+function strike(target: Point, scale: number, width: number, height: number, turn: number) {
+  const pitch = 0.08;
+  const tilt = Math.min(1.08, (2.5 * (height - target.y)) / scale);
+  const roll = turn * Math.PI + Math.max(-tilt, Math.min(tilt, (target.x / width - 0.5) * 2.8));
+  const radius = 0.5 * scale * Math.cos(pitch);
+  return {
+    x: target.x + Math.sin(roll) * radius,
+    y: target.y + Math.cos(roll) * radius,
+    roll,
+    scale,
+  };
+}
+
 export function prismPose({ pass, source, targets, width: w, height: h }: Flyby, elapsed: number) {
   const i = pass.hits.findIndex((hit) => hit.at >= elapsed);
   const exiting = i < 0;
-  const prev = exiting ? targets.length - 1 : i - 1;
-  const from = prev < 0 ? source : targets[prev];
-  const to = exiting ? source : targets[i];
-  const start = prev < 0 ? 0 : pass.hits[prev].at;
-  const end = exiting ? start + 510 * pass.rate : pass.hits[i].at;
-  // Hold the tip on target for the last few frames and let the burst
-  // clear before steering back through the board.
-  const pause = exiting ? 138 * pass.rate : 0;
-  const landing = exiting ? end : end - Math.min(48 * pass.rate, (end - start) * 0.085);
-  const p = Math.max(0, Math.min(1, (elapsed - start - pause) / (landing - start - pause)));
-  const side = to.x > w / 2 ? -1 : 1;
-  const span = Math.min(w, h * 0.86);
-  // Bank across the middle of the cabinet before diving, even for a coin
-  // directly below the launch pad on the top board.
   const lead = i === 0;
-  const bendX = w * (0.5 + side * (lead ? 0.19 : 0.12));
-  const bendY = lead
-    ? Math.max(h * 0.28, to.y * 0.42)
-    : pass.ship === 'green' && !exiting
-      ? (from.y + to.y) * 0.5
-      : Math.max(h * 0.1, Math.min(from.y, to.y) - span * 0.27);
+  const prev = exiting ? targets.length - 1 : i - 1;
+  const start = lead ? 0 : pass.hits[prev].at;
+  const end = exiting ? start + 510 * pass.rate : pass.hits[i].at;
+  // Keep the impact on the audio deadline. The short stop belongs AFTER
+  // contact, so the nose is still moving when it reaches the coin or digit.
+  const stop = lead ? 0 : 18 * pass.rate;
+  const p = Math.max(0, Math.min(1, (elapsed - start - stop) / (end - start - stop)));
+  const span = Math.min(w, h * 0.86);
+  const turn = targets[0].x > w / 2 ? -1 : 1;
+  const dock = { ...source, scale: source.scale ?? span * 0.14, roll: 0 };
+  const from = lead ? dock : strike(targets[prev], span * 0.24, w, h, turn);
+  const to = exiting ? dock : strike(targets[i], span * 0.24, w, h, turn);
   const surge = Math.sin(Math.PI * p);
-  const pitch = 0.08 + 0.24 * surge;
-  const yaw = side * (0.54 * Math.sin(2 * Math.PI * p));
-  const distance = to.x - bendX;
-  const angle = Math.atan2(-distance, bendY - to.y);
-  let roll: number, x: number, y: number, scale: number;
+  let x: number, y: number, roll: number, scale: number;
   if (lead) {
-    const open = smooth(0, 0.44, p);
-    const dive = smooth(0.48, 1, p);
-    scale = span * (0.145 + 0.31 * open - 0.245 * dive);
-    roll = mix(mix(0.12, -side * 0.72, open), angle, smooth(0.33, 0.79, p));
-    // Keep the silhouette in-frame during the close-up. Aim only after
-    // the turn so the wings rotate around the centre of mass.
-    const t = smooth(0, 0.56, p);
-    const sweep = Math.pow(Math.max(0, (p - 0.49) / 0.51), 1.72);
-    x = mix(arc(from.x, w * 0.5, bendX, t), to.x, sweep);
-    y = mix(arc(from.y, Math.max(span * 0.19, from.y * 0.86), bendY, t), to.y, sweep);
+    // Pull the ship toward the camera, bank across the centre and dive.
+    // Grow only as the wings clear the top of the cabinet.
+    const open = smooth(0, 0.45, p);
+    const dive = smooth(0.51, 1, p);
+    const centre = w * (0.5 + turn * 0.066);
+    x = mix(mix(from.x, centre, open), to.x, dive);
+    y = mix(mix(from.y, h * 0.29, open), to.y, dive);
+    scale = mix(mix(from.scale, span * 0.42, open), to.scale, dive);
+    roll = to.roll * smooth(0.31, 0.96, p) - turn * 0.58 * Math.sin(Math.PI * open);
   } else {
+    // Keep the whole ship on screen as it pulls back from the previous
+    // strike. No disappearance or re-spawn between consecutive rewards.
     const t = smooth(0, 1, p);
-    const bank = exiting ? w * (from.x > w / 2 ? 0.28 : 0.72) : bendX;
+    const bank = w * (from.x > w / 2 ? 0.37 : 0.63);
+    const lift = Math.max(h * 0.22, (from.y + to.y) / 2 - span * 0.18);
     x = arc(from.x, bank, to.x, t);
-    y = arc(from.y, bendY, to.y, t);
-    const dx = mix(bank - from.x, to.x - bank, t);
-    const dy = mix(bendY - from.y, to.y - bendY, t);
-    roll = Math.atan2(-dx, -dy);
-    scale = span * (0.215 + 0.07 * surge - (exiting ? 0.07 * t : 0));
-    // A quick impact squash conceals the reversal between two strikes.
-    scale *= smooth(0.1, 0.4, p);
+    y = arc(from.y, lift, to.y, t);
+    scale = mix(from.scale, to.scale, t) + span * 0.074 * surge;
+    roll = mix(from.roll, to.roll, t) + turn * 0.42 * Math.sin(2 * Math.PI * t);
   }
-  const contact = exiting ? 0 : smooth(lead ? 0.58 : 0.5, 1, p);
-  const radius = contact * scale * 0.5 * Math.cos(pitch);
+  // Cock back along the incoming axis, accelerate into the target, then
+  // spring away on the same axis. Even rapid chains keep separate impulses.
+  const before = (end - elapsed) / pass.rate;
+  const after = (elapsed - start) / pass.rate;
+  const approach = exiting ? 0 : (1 - smooth(82, 155, before)) * (1 - Math.max(0, 1 - before / 82) ** 2);
+  const recoil = lead ? 0 : smooth(18, 76, after) * (1 - smooth(76, 166, after));
+  const pull = span * 0.064 * approach;
+  const kick = span * 0.094 * recoil;
+  const margin = scale * 0.57;
   return {
-    x: x + Math.sin(roll) * radius,
-    y: y + Math.cos(roll) * radius,
-    pitch,
-    yaw,
+    x: x + Math.sin(to.roll) * pull + Math.sin(from.roll) * kick,
+    y: Math.max(margin, y + Math.cos(to.roll) * pull + Math.cos(from.roll) * kick),
+    pitch: 0.08 + 0.24 * surge + 0.19 * recoil,
+    yaw: turn * 0.48 * Math.sin(2 * Math.PI * p),
     roll,
     scale,
-    flash: prev < 0 ? 0 : 1 - smooth(0, 0.37, p),
+    flash: lead ? 0 : 0.78 * (1 - smooth(0, 102, after)),
     visible: !exiting || p < 1,
   };
 }

@@ -2,7 +2,8 @@ import { BONUS_TIME, flybyRate, introMs, respinMs } from './fusionTiming';
 import { memo, useId, useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { fmt, reduceMotion, type Director } from './director';
 import type { FusionCoin } from './fusion';
-import { Booster, Mint } from './FusionArt';
+import { dockPose } from './formation';
+import { Mint, StrikeBurst } from './FusionArt';
 import { FusionIntro } from './FusionIntro';
 import type { FusionScene } from './useFusion';
 import './fusionStage.css';
@@ -32,7 +33,7 @@ function Fleet({ round, th }: Pick<Props, 'round' | 'th'>) {
       <div className="nf-formation">
         {round.active.map((id) => (
           <div key={id} data-ship={id}>
-            <Booster id={id} />
+            <div className="nf-dock" aria-hidden="true" />
             <div className="nf-plaque">
               <b>{powerLabel[id]}</b>
               <span>{power[id]}</span>
@@ -85,16 +86,50 @@ export function FusionStage({ round, index, phase, collected, th, turbo, skip, d
   const impact = phase === 'impact';
   const target = pass?.ship === 'purple' ? pass.hits[strikes] : undefined;
   const green = pass?.ship === 'green' ? pass : undefined;
+  const entering = phase === 'intro';
+  // Size the 3D formation from the actual free space above each plaque. The
+  // intro clock belongs to the existing medal animation, including Turbo.
+  useLayoutEffect(() => {
+    const root = stage.current;
+    if (!root) return;
+    const slots = Array.from(root.querySelectorAll('.nf-dock'));
+    const intro = root.querySelector('.ni-scene')?.getAnimations()[0];
+    const measure = () => {
+      const rect = root.getBoundingClientRect();
+      dir.formation = {
+        width: rect.width,
+        height: rect.height,
+        intro,
+        docks: slots.map((slot, i) => {
+          const box = slot.getBoundingClientRect();
+          return {
+            id: round.active[i],
+            x: box.x - rect.x + box.width / 2,
+            bottom: box.bottom - rect.y,
+            width: box.width,
+            height: box.height,
+          };
+        }),
+      };
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    for (const slot of slots) observer.observe(slot);
+    return () => {
+      observer.disconnect();
+      dir.formation = undefined;
+    };
+  }, [dir, round, entering]);
   // Stable cell bounds, independent of the coin's squash and the ship's bank.
   useLayoutEffect(() => {
     const root = stage.current;
-    const booster = root?.querySelector('[data-ship=' + (pass?.ship ?? 'purple') + '] .nf-booster');
-    if (!root || !booster || !pass || reduceMotion()) return;
+    if (!root || !pass || reduceMotion()) return;
     const measure = () => {
       const rect = root.getBoundingClientRect();
-      const centre = (el: Element, ratio = 0.5) => {
+      const centre = (el: Element) => {
         const box = el.getBoundingClientRect();
-        return { x: box.x - rect.x + box.width / 2, y: box.y - rect.y + box.height * ratio };
+        return { x: box.x - rect.x + box.width / 2, y: box.y - rect.y + box.height / 2 };
       };
       const boards = root.querySelectorAll('.nf-board');
       const targets = pass.hits.map((hit) =>
@@ -104,7 +139,10 @@ export function FusionStage({ round, index, phase, collected, th, turbo, skip, d
             : boards[hit.board].querySelector('header [role=status] b')!,
         ),
       );
-      dir.swoop = { pass, width: rect.width, height: rect.height, source: centre(booster, 0.41), targets };
+      const dock = dir.formation?.docks.find((d) => d.id === pass.ship);
+      if (!dock) return;
+      const source = dockPose(dock, 0, 0);
+      dir.swoop = { pass, width: rect.width, height: rect.height, source, targets };
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -170,7 +208,6 @@ export function FusionStage({ round, index, phase, collected, th, turbo, skip, d
       data-draw={phase === 'intro' && round.buy !== 'TRIPLE_POP'}
       data-firing={pass?.ship}
       data-aiming={!!target}
-
       data-turbo={turbo}
       style={
         {
@@ -260,9 +297,12 @@ export function FusionStage({ round, index, phase, collected, th, turbo, skip, d
                       <b>
                         {displayedLeft}
                         {boosted && (
-                          <i className="nf-recharge" aria-hidden="true">
-                            <strong>{board.left}</strong>
-                          </i>
+                          <>
+                            <StrikeBurst />
+                            <i className="nf-recharge" aria-hidden="true">
+                              <strong>{board.left}</strong>
+                            </i>
+                          </>
                         )}
                       </b>
                     </>
@@ -296,7 +336,7 @@ export function FusionStage({ round, index, phase, collected, th, turbo, skip, d
                           <i className="nf-coin-trail" />
                         ) : null}
                         {boost && <strong className="nf-multi">×{boost.mult}</strong>}
-                        {(hit || boost) && <Burst />}
+                        {boost ? <StrikeBurst /> : hit && <Burst />}
                       </div>
                     );
                   })}

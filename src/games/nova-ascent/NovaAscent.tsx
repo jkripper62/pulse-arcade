@@ -149,7 +149,7 @@ export default function NovaAscent({
   const freeze = !!panel || !!award || !!hold?.pendingWheelSpins;
   const titles = {
     director: 'DIRECTOR',
-    rules: th ? 'ตารางรางวัล' : 'PAYTABLE',
+    rules: th ? 'กติกาเกม' : 'HOW TO PLAY',
     buy: th ? 'ซื้อบัตร' : 'BUY PASS',
     auto: th ? 'หมุนอัตโนมัติ' : 'AUTO SPIN',
     funds: th ? 'เครดิตไม่เพียงพอ' : 'LOW CREDITS',
@@ -530,7 +530,7 @@ export default function NovaAscent({
 
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (e.code === 'Escape' && locked.current) {
+      if (e.code === 'Escape' && locked.current && !panel) {
         stop();
         return;
       }
@@ -566,11 +566,20 @@ export default function NovaAscent({
   };
   const showWheel = !isTriad && ready && !!hold?.pendingWheelSpins && !busy && !error;
 
+  const rulesLocked = busy && !(flight.manual && !flight.automatic);
+  function openRules() {
+    if (rulesLocked) return;
+    setAuto(0);
+    setAutoBonus(false);
+    setPanel('rules');
+  }
   const hide = !!(expedition.eclipse || showWheel || award || launching);
   const selected = hold?.activeRockets;
   const bankClosed = blocked || !!auto;
   const message = stage
-    ? 'HOLD & WIN'
+    ? th
+      ? 'โบนัสล็อกเหรียญ'
+      : 'HOLD & WIN'
     : hold
       ? (session.demo ? 'DEMO · ' : '') +
         'HOLD & WIN  ·  ' +
@@ -626,7 +635,7 @@ export default function NovaAscent({
             </svg>
           </button>
           <button onClick={() => onLocaleChange?.(th ? 'en' : 'th')} aria-label="Language">
-            {th ? 'EN' : 'TH'}
+            {th ? 'EN' : 'ไทย'}
           </button>
           <h1>
             <img src="/assets/nova-ascent/blast-logo.webp?v=moon1" alt="To The Moon" draggable={false} />
@@ -665,6 +674,12 @@ export default function NovaAscent({
             </svg>
           </button>
         </header>
+        {isFusion && !stage && (
+          <button className="na-launch-tip" disabled={busy} onClick={openRules} aria-haspopup="dialog">
+            <span>{th ? 'สะสมผลึกสีเดียวกันเพิ่มโอกาส' : 'Matching crystals raise the odds'}</span>
+            <strong>{th ? 'MAX ไม่การันตีปล่อยยาน' : 'MAX doesn’t guarantee launch'}</strong>
+          </button>
+        )}
         <section className="na-prizes">
           {jp.map((id) => (
             <div key={id} data-prize={id} data-digits={String(jackpots[id]).length}>
@@ -734,14 +749,10 @@ export default function NovaAscent({
                 ϟ TURBO
               </button>
             )}
-            <button
-              disabled={busy}
-              onClick={() => {
-                setAuto(0);
-                setAutoBonus(false);
-                setPanel('rules');
-              }}
-            >
+            <button className="na-info" disabled={rulesLocked} onClick={openRules} aria-haspopup="dialog">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path fillRule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 1 0 0-22Zm-2 5h4v3h-4zm0 5h4v7h-4z" />
+              </svg>
               {th ? 'กติกา' : 'INFO'}
             </button>
           </div>
@@ -842,7 +853,15 @@ export default function NovaAscent({
         />
       )}
       {panel && (
-        <Dialog title={titles[panel]} close={() => setPanel(undefined)}>
+        <Dialog
+          title={titles[panel]}
+          close={() => setPanel(undefined)}
+          language={panel === 'rules' && onLocaleChange ? (
+            <button className="na-guide-language" onClick={() => onLocaleChange(th ? 'en' : 'th')}>
+              {th ? 'EN' : 'ไทย'}
+            </button>
+          ) : undefined}
+        >
           {panel === 'rules' && (
             <Rules
               th={th}

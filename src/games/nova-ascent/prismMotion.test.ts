@@ -2,6 +2,7 @@ import { BONUS_TIME, introMs, respinMs } from './fusionTiming';
 import { Euler, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { FusionBoard, FusionFrame } from './fusion';
+import { arrivalPose, dockPose } from './formation';
 import { echoPass, prismPass, prismPose, startFlyby, type Flyby } from './prismMotion';
 
 function board(...boosts: FusionBoard['boosts']): FusionBoard {
@@ -153,5 +154,114 @@ describe('ECHO flight', () => {
       expect(pose.y - nose.y).toBeCloseTo(scene.targets[i].y, 6);
     }
     expect(prismPose(scene, scene.pass.duration).visible).toBe(false);
+  });
+});
+
+describe('Rocket impacts', () => {
+  it.each([false, true])('strikes, holds and rebounds on the pass clock (turbo %s)', (turbo) => {
+    const prism = flight(turbo);
+    const echo = {
+      ...prism,
+      pass: echoPass(saved(), turbo, 0)!,
+      targets: [132, 318, 503].map((y) => ({ x: 340, y })),
+    };
+    for (const view of [echo, prism]) {
+      const { hits, rate } = view.pass;
+      for (const [i, hit] of hits.entries()) {
+        const distance = (offset: number) => {
+          const pose = prismPose(view, hit.at + offset * rate);
+          const nose = new Vector3(0, 0.5, 0)
+            .multiplyScalar(pose.scale)
+            .applyEuler(new Euler(pose.pitch, pose.yaw, pose.roll, 'ZXY'));
+          return Math.hypot(pose.x + nose.x - view.targets[i].x, pose.y - nose.y - view.targets[i].y);
+        };
+        expect(distance(-20)).toBeGreaterThan(5);
+        expect(distance(0)).toBeCloseTo(0);
+        expect(distance(16)).toBeCloseTo(0);
+        expect(distance(76)).toBeGreaterThan(12);
+      }
+    }
+  });
+});
+
+describe('Bonus fleet layout', () => {
+  it.each([1, 2, 3])('docks %i ships above their plaques without an intro jump', (count) => {
+    const width = 390;
+    const ids = ['purple', 'red', 'green'] as const;
+    const docks = ids.slice(0, count).map((id, i) => ({
+      id,
+      x: ((i + 0.5) * width) / count,
+      bottom: 80,
+      width: width / count,
+      height: 72,
+    }));
+    for (const [i, slot] of docks.entries()) {
+      const side = Math.sign(i - (count - 1) / 2);
+      for (const time of [0, 0.8, 1.65, 2.5]) {
+        const rest = dockPose(slot, side, time);
+        expect(rest.y - rest.scale / 2).toBeGreaterThan(slot.bottom - slot.height);
+        expect(rest.y + rest.scale / 2).toBeLessThan(slot.bottom);
+        expect(rest.scale * 1.25).toBeLessThan(slot.width);
+        const end = arrivalPose({ width, height: 670, docks }, i, 1, rest);
+        for (const key of ['x', 'y', 'scale', 'pitch', 'yaw', 'roll'] as const) {
+          expect(end[key]).toBeCloseTo(rest[key], 6);
+        }
+      }
+    }
+  });
+
+  it.each([
+    [320, 451],
+    [390, 670],
+    [572, 714],
+  ])('brings the entire ship forward and keeps it visible at %i × %i', (width, height) => {
+    for (const pass of [prismPass(saved(), false, 0)!, echoPass(saved(), false, 0)!]) {
+      const echo = pass.ship === 'green';
+      const source = dockPose(
+        {
+          id: pass.ship,
+          x: width * (echo ? 5 / 6 : 1 / 6),
+          bottom: height * 0.119,
+          width: width / 3,
+          height: height * 0.107,
+        },
+        echo ? 1 : -1,
+        0,
+      );
+      const targets = (
+        echo
+          ? [
+              [0.87, 0.21],
+              [0.87, 0.48],
+              [0.87, 0.75],
+            ]
+          : [
+              [0.87, 0.41],
+              [0.13, 0.27],
+              [0.87, 0.95],
+            ]
+      ).map(([x, y]) => ({ x: x * width, y: y * height }));
+      const view = { pass, width, height, source, targets };
+      const first = pass.hits[0].at;
+      expect(prismPose(view, 0).scale).toBeCloseTo(source.scale);
+      const bank = prismPose(view, first * 0.45);
+      expect(bank.scale).toBeGreaterThan(width * 0.39);
+      expect(Math.abs(bank.x - width / 2)).toBeLessThan(width * 0.1);
+
+      // Follow the hull, including the frames immediately after each strike.
+      for (let t = 0; t <= pass.hits.at(-1)!.at; t += 16) {
+        const { x, y, scale } = prismPose(view, t);
+        expect(Math.min(x, width - x, y, height - y)).toBeGreaterThan(scale * 0.55);
+        if (t >= first) expect(scale).toBeGreaterThan(width * 0.22);
+      }
+      for (const hit of pass.hits) {
+        const impact = prismPose(view, hit.at);
+        const next = prismPose(view, hit.at + 1);
+        expect(impact.scale).toBeGreaterThan(width * 0.22);
+        for (const key of ['x', 'y', 'scale', 'roll'] as const) {
+          expect(Math.abs(next[key] - impact[key])).toBeLessThan(1);
+        }
+      }
+    }
   });
 });

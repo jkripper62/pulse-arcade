@@ -7,6 +7,7 @@ import {
 } from '../triple-rocket/math';
 import type { Award } from '../triple-rocket/presentation';
 import type { NovaReels } from './reels';
+import type { Formation } from './formation';
 import type { Flyby } from './prismMotion';
 
 export const art = (file: string) =>
@@ -67,6 +68,7 @@ export class Director {
   hit = [-100, -100, -100];
   active: RocketId[] = [];
   flight?: Flight;
+  formation?: Formation;
   swoop?: Flyby;
   wheel?: ReturnType<typeof wheelState>;
   award?: Award;
