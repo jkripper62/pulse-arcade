@@ -31,6 +31,10 @@ export class InsufficientFundsError extends Error {
   }
 }
 
+function isFusionGame(id?: string) {
+  return id === 'nova-ascent' || id === 'roar-rush';
+}
+
 function roundCurrency(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
@@ -113,7 +117,7 @@ export class LocalDemoWalletProvider implements WalletProvider {
         : [];
 
       const receipts = Array.isArray(parsed.receipts)
-        ? parsed.receipts.filter((tx) => tx && tx.meta?.gameId === 'nova-ascent').slice(0, 128)
+        ? parsed.receipts.filter((tx) => tx && isFusionGame(tx.meta?.gameId)).slice(0, 128)
         : [];
       return { balance, history, receipts };
     } catch {
@@ -179,10 +183,10 @@ export class LocalDemoWalletProvider implements WalletProvider {
     return this.balance;
   }
 
-  // The NOVA session serializes transitions across tabs. Store the transaction
+  // The shared Fusion session serializes transitions across tabs. Store the transaction
   // and its receipt in the same localStorage write, including the legacy payout
   // path. Replaying after interruption must return the original receipt.
-  private novaPayment(type: 'debit' | 'credit', amount: number, meta: WalletTransactionMeta) {
+  private fusionPayment(type: 'debit' | 'credit', amount: number, meta: WalletTransactionMeta) {
     const raw = getSafeStorage()?.getItem(this.storageKey);
     if (raw) {
       const existing = this.loadState();
@@ -191,10 +195,10 @@ export class LocalDemoWalletProvider implements WalletProvider {
       this.receipts = existing.receipts ?? [];
     }
     const old = this.receipts.find(
-      (tx) => tx.type === type && tx.meta?.roundId === meta.roundId && tx.meta?.reason === meta.reason,
+      (tx) => tx.type === type && tx.meta?.gameId === meta.gameId && tx.meta?.roundId === meta.roundId && tx.meta?.reason === meta.reason,
     );
     if (old) {
-      if (old.amount !== amount) throw new Error('Conflicting NOVA receipt');
+      if (old.amount !== amount) throw new Error('Conflicting Fusion receipt');
       return old;
     }
     if (type === 'debit' && amount > this.balance) throw new InsufficientFundsError(amount, this.balance);
@@ -220,8 +224,8 @@ export class LocalDemoWalletProvider implements WalletProvider {
     if (!Number.isFinite(normalized) || normalized < 0) {
       throw new Error(`Invalid debit amount: ${amount}`);
     }
-    if (meta?.gameId === 'nova-ascent' && meta.roundId?.startsWith('triad-'))
-      return this.novaPayment('debit', normalized, meta);
+    if (meta && isFusionGame(meta.gameId) && meta.roundId?.startsWith('triad-'))
+      return this.fusionPayment('debit', normalized, meta);
     if (normalized > this.balance) {
       throw new InsufficientFundsError(normalized, this.balance);
     }
@@ -241,11 +245,11 @@ export class LocalDemoWalletProvider implements WalletProvider {
     }
 
     if (
-      meta?.gameId === 'nova-ascent' &&
+      meta && isFusionGame(meta.gameId) &&
       meta.roundId &&
       (meta.roundId.startsWith('triad-') || meta.reason === 'hold-win')
     )
-      return this.novaPayment('credit', normalized, meta);
+      return this.fusionPayment('credit', normalized, meta);
     this.balance = roundCurrency(this.balance + normalized);
     const tx = this.buildTransaction('credit', normalized, meta);
     this.lastTransaction = tx;
@@ -284,7 +288,7 @@ export class LocalDemoWalletProvider implements WalletProvider {
 
   async recordSpin(entry: SpinHistoryEntry): Promise<SpinHistoryEntry[]> {
     const sanitized: SpinHistoryEntry = {
-      ...(entry.gameId === 'nova-ascent' && entry.nova ? { nova: entry.nova } : {}),
+      ...(isFusionGame(entry.gameId) && entry.nova ? { nova: entry.nova } : {}),
       id: entry.id || createId('spin'),
       gameId: entry.gameId,
       timestamp: entry.timestamp || Date.now(),

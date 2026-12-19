@@ -388,7 +388,7 @@ export function ArcadeHub({
 
             const rtpLabel = entry.id === 'bangkok-afterdark'
               ? (locale === 'th' ? '20 เส้นจ่าย' : entry.paylines)
-              : entry.id === 'nova-ascent'
+              : entry.rtp === 'Demo'
               ? (locale === 'th' ? 'เครดิตทดลอง' : 'Demo credits')
               : isSanta
               ? entry.rtp
@@ -396,15 +396,19 @@ export function ArcadeHub({
 
             const leadSpec = isSanta
               ? entry.grid
-              : entry.id === 'dragon-bass' || entry.id === 'golden-trinity'
-                ? dict.dragon.engineBadgeShort
-                : entry.isWebgl3d
-                  ? 'WEBGL 3D'
-                  : entry.grid.replace('×', 'x');
+              : entry.id === 'roar-rush'
+                ? 'WEBGL 2.5D'
+                : entry.id === 'dragon-bass' || entry.id === 'golden-trinity'
+                  ? dict.dragon.engineBadgeShort
+                  : entry.isWebgl3d
+                    ? 'WEBGL 3D'
+                    : entry.grid.replace('×', 'x');
 
             const footSpec = isSanta
               ? 'HOLIDAY 3D'
-              : `${entry.grid.replace('×', 'x')} / ${entry.maxMultiplier}`;
+              : entry.id === 'roar-rush'
+                ? `${entry.grid} / ${locale === 'th' ? '25 ไลน์' : entry.paylines}`
+                : `${entry.grid.replace('×', 'x')} / ${entry.maxMultiplier}`;
 
             const handleOpenPrimary = () => {
               if (isLive) {

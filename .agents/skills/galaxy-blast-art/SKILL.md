@@ -7,6 +7,7 @@ description: >-
   environments, symbols, HUD, effects and animation. Includes สร้างเกมใหม่,
   ออกแบบกราฟิกเกม, ปรับลายเส้น, แบบ B and คอมโบเด้งกลางจอ. Includes the
   To The Moon (NOVA ASCENT) Fusion V3 bonus, ECHO and PRISM flyovers, จรวดบินโฉบ and ฉากเข้าโบนัส.
+  Includes ROAR RUSH Festival, สิงโตงับกระดิ่ง and 2.5D lion growth.
 ---
 
 # Galaxy Blast · art direction for every game
@@ -36,6 +37,10 @@ For example, an underwater game can use a round turquoise submarine, a blue glas
 ## Combo wins in future games
 
 Use the [Classic combo guide](references/nova-rates-combo.md) for the bouncing count and legible gold total. Historical rates belong to Classic.
+
+## ROAR RUSH · Festival lion reference
+
+Open the [2.5D Festival guide](references/roar-rush-festival.md) and compare the [mobile base](references/roar-rush-base.png), [pearl dance](references/roar-rush-gate.png) and [simultaneous spin](references/roar-rush-boards.png). Keep three expressive, separately articulated lion cubs against a sunlit valley. Let the costume and silhouette show growth even without the number. Read the eyes, jaw and paws through every hit. Use the guide for lion-dance games and adapt the subjects to the next brief.
 
 ## Fusion V3 bonus motion for future games
 

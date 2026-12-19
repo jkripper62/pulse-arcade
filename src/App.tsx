@@ -74,6 +74,7 @@ const BeanstalkGame = lazy(() =>
   })),
 );
 
+const RoarRush = lazy(() => import('./games/roar-rush/RoarRush'));
 const NovaAscent = lazy(() => import('./games/nova-ascent/NovaAscent'));
 const SiamBass = lazy(() => import('./games/siam-bass/SiamBass'));
 
@@ -100,7 +101,7 @@ function readInitialLocale(): Locale {
   } catch {
     // Ignore storage access errors in restricted environments.
   }
-  return location.pathname === '/play/nova-ascent' ? 'th' : 'en';
+  return ['/play/nova-ascent', '/play/roar-rush'].includes(location.pathname) ? 'th' : 'en';
 }
 
 const HUB_DOCUMENT_TITLE = 'PULSE ARCADE — Real-Time 3D & PixiJS Web Slot Platform';
@@ -342,12 +343,14 @@ export default function App() {
 
   if (
     route.name === 'play' &&
-    (route.gameId === 'triple-rocket' || route.gameId === 'siam-bass' || route.gameId === 'nova-ascent')
+    (route.gameId === 'triple-rocket' || route.gameId === 'siam-bass' || route.gameId === 'nova-ascent' ||
+      route.gameId === 'roar-rush')
   ) {
     const Game = {
       'triple-rocket': TripleRocketGame,
       'siam-bass': SiamBass,
       'nova-ascent': NovaAscent,
+      'roar-rush': RoarRush,
     }[route.gameId];
     return (
       <>

@@ -1,0 +1,750 @@
+@font-face {
+  font-family: 'Nova Kanit';
+  src: url('/assets/nova-ascent/fonts/kanit-latin-900-italic.woff2');
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nova Kanit';
+  src: url('/assets/nova-ascent/fonts/kanit-thai-900-italic.woff2');
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+  unicode-range: U+0E01-0E5B;
+}
+@font-face {
+  font-family: 'Nova Kanit';
+  src: url('/assets/nova-ascent/fonts/kanit-latin-800-normal.woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nova Kanit';
+  src: url('/assets/nova-ascent/fonts/kanit-thai-800-normal.woff2');
+  font-weight: 800;
+  font-display: swap;
+  unicode-range: U+0E01-0E5B;
+}
+.gsl-overlay.is-roar .gsl-emblem-img {
+  width: 300%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.rr-scene {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(#034d611a, #00354f44),
+    url('/assets/roar-rush/sky.png') center/cover;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  overflow: hidden;
+  isolation: isolate;
+}
+.rr {
+  --h: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --jade: #01464c;
+  --ink: #20334b;
+  --gold: linear-gradient(#fffed7, #ffc237 20%, #fff2a2 42%, #ffac0b 75%, #b9540c 95%, #ffdf67);
+  --dark: linear-gradient(170deg, #00958e 0%, #006764 36%, #004654 72%, #016061);
+  width: min(100vw, calc(var(--h) * 0.569));
+  height: min(218vw, var(--h));
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  font:
+    800 1rem/1.05 'Nova Kanit',
+    sans-serif;
+  user-select: none;
+  touch-action: manipulation;
+  container-type: size;
+  color: white;
+  background: #057f7e;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 38px #0004;
+}
+.rr button {
+  font:
+    italic 900 3.55cqw/1 'Nova Kanit',
+    sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  transition: transform 0.1s;
+  white-space: nowrap;
+  color: #fff;
+}
+.rr button:active:not(:disabled) {
+  transform: translateY(0.5cqw) scale(0.94);
+}
+.rr button:disabled {
+  opacity: 0.69;
+}
+.rr button svg {
+  height: 4.7cqw;
+  width: 4.7cqw;
+}
+.rr-sky {
+  position: absolute;
+  inset: 0 0 47%;
+  background: url('/assets/roar-rush/sky.png') center/100% 100%;
+  z-index: -2;
+}
+.rr-sky:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #006d8922, transparent 35%, transparent 66%, #086b8266 90%, #00676c);
+}
+.rr-petals {
+  position: absolute;
+  inset: 0 0 52%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.rr-petals i {
+  position: absolute;
+  display: block;
+  width: 1.15cqw;
+  height: 2.2cqw;
+  background: #ff938e;
+  border-radius: 85% 10%;
+  animation: rr-fall 7s infinite linear;
+}
+.rr-petals i:nth-child(even) {
+  background: #ffffcb;
+}
+@keyframes rr-fall {
+  0% {
+    transform: translateY(-6cqh) rotate(30deg);
+  }
+  50% {
+    transform: translate(8cqw, 20cqh) rotate(520deg);
+  }
+  100% {
+    transform: translate(-6cqw, 51cqh) rotate(940deg);
+  }
+}
+.rr nav,
+.rr-prizes,
+.rr-trio,
+.rr-reels,
+.rr-deck,
+.rr-boards {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rr nav {
+  height: 5.85%;
+  padding: 0.5cqh 2.6cqw 0;
+  gap: 1.35cqw;
+  z-index: 3;
+}
+.rr nav button,
+.rr-tools button {
+  width: 9.3cqw;
+  height: 9.3cqw;
+  border-radius: 50%;
+  background: var(--dark);
+  box-shadow:
+    inset 0 1px 2px #fffc,
+    0 0.48cqw #002c43;
+  border: 1px solid #fff6b3;
+}
+.rr nav span {
+  flex: 1;
+  color: #003b4b;
+  text-align: center;
+  font-size: 2.85cqw;
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px #fffc;
+}
+.rr-prizes {
+  top: 6.35%;
+  padding: 0 1.7cqw;
+  height: 7.55%;
+  gap: 0.8cqw;
+  filter: drop-shadow(0 0.6cqw 0.25cqw #4c20094d);
+}
+.rr-prizes > div {
+  width: 29%;
+  height: 100%;
+}
+.rr-prize {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  font-style: italic;
+  font-weight: 900;
+  background:
+    var(--dark) padding-box,
+    var(--gold) border-box;
+  border: 0.6cqw solid transparent;
+  border-radius: 2.6cqw;
+  color: #ffe866;
+  font-size: 5.3cqw;
+  line-height: 0.96;
+  text-shadow: 0 0.4cqw #552112;
+  box-shadow:
+    inset 0 0.4cqw 0.8cqw #fff5,
+    inset 0 -0.55cqw 0.8cqw #0003;
+}
+.rr-prize small {
+  color: white;
+  font-size: 3.55cqw;
+}
+.rr-prize b {
+  font-weight: 900;
+}
+.rr-prizes .GRAND {
+  background:
+    linear-gradient(#ff6660, #db1632 50%, #ac092a 66%, #f02e21) padding-box,
+    var(--gold) border-box;
+  width: 42%;
+  height: 111%;
+  font-size: 7.85cqw;
+  border-radius: 4cqw;
+  border-width: 0.85cqw;
+}
+.rr-prizes .GRAND small {
+  font-size: 4.15cqw;
+}
+.rr-prizes > div:first-child {
+  display: grid;
+  gap: 0.35cqh;
+}
+.rr-prizes > div:first-child .rr-prize {
+  flex-direction: row;
+  gap: 1cqw;
+  font-size: 3.8cqw;
+  border-width: 0.47cqw;
+}
+.rr-prizes > div:first-child small {
+  font-size: 2.95cqw;
+}
+.rr-logo {
+  position: absolute;
+  top: 14.35%;
+  height: 10.5%;
+  width: 71%;
+  left: 14.5%;
+  object-fit: fill;
+  filter: drop-shadow(0 0.55cqw 0.14cqw #640a042d);
+}
+.rr-trio {
+  top: 25%;
+  height: 22.65%;
+  padding-inline: 0.45cqw;
+  pointer-events: none;
+}
+.rr-unit {
+  width: 33.333%;
+  height: 100%;
+  position: relative;
+  --base: #9d10e0;
+  --shade: #540781;
+}
+.rr .red {
+  --base: #ff3939;
+  --shade: #b00719;
+}
+.rr .green {
+  --base: #00d88e;
+  --shade: #006e53;
+}
+.rr .purple {
+  --base: #bd39ff;
+  --shade: #7508af;
+}
+.rr-lion {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  transform-origin: 50% 88%;
+  --offset: 0s;
+}
+.rr-lion.red {
+  --pos: 50%;
+}
+.rr-lion.green {
+  --pos: 100%;
+}
+.rr-beast {
+  position: absolute;
+  width: 101%;
+  left: -1.5%;
+  bottom: 22%;
+  z-index: 2;
+  transform: translateY(calc(-4cqw * var(--power)));
+}
+.rr-beast .rr-lion {
+  animation: rr-dance calc(2s - var(--power) * 0.8s) var(--offset) ease-in-out infinite;
+}
+.rr-unit.red .rr-beast {
+  width: 106%;
+  left: -5%;
+}
+.rr-unit.purple .rr-beast {
+  transform: translateY(calc(-4cqw * var(--power))) rotate(-7deg);
+}
+.rr-unit.green .rr-beast {
+  transform: translateY(calc(-4cqw * var(--power))) rotate(7deg);
+}
+@keyframes rr-dance {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -2deg;
+  }
+  45% {
+    translate: 0 calc(-1.2cqw - 1.45cqw * var(--power));
+    rotate: 2deg;
+  }
+}
+.rr-drum {
+  position: absolute;
+  width: 97%;
+  height: 47%;
+  left: 1.5%;
+  bottom: -6%;
+  background: url(/assets/roar-rush/kit.png) 47.4% 50% / 292% 100% no-repeat;
+}
+.rr-unit strong,
+.rr-powers span {
+  display: flex;
+  position: absolute;
+  bottom: 0;
+  width: 89%;
+  left: 5.5%;
+  height: 18%;
+  z-index: 3;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.85cqw;
+  color: white;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0.38cqw 0.18cqw #0008;
+  background:
+    linear-gradient(var(--base), var(--shade) 70%, var(--base) 130%) padding-box,
+    var(--gold) border-box;
+  border: 0.55cqw solid transparent;
+  border-radius: 10cqw;
+  box-shadow:
+    inset 0 0.32cqw 0.32cqw #fff7,
+    0 0.45cqw #732310;
+}
+.rr-unit.max strong {
+  color: #fffb77;
+}
+.rr-wind {
+  position: absolute;
+  inset: 30% 6% 19%;
+  color: var(--flare);
+  background: radial-gradient(ellipse at 50% 85%, #feffa4 0%, transparent 63%);
+  opacity: calc(0.22 + var(--power) * 0.78);
+  scale: calc(0.45 + var(--power) * 0.68);
+  transform-origin: center bottom;
+}
+.rr-wind svg {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  z-index: 1;
+  filter: drop-shadow(0 1px 0 #fff);
+  animation: rr-pulse 0.7s infinite alternate;
+}
+.rr-wind i {
+  position: absolute;
+  bottom: 10%;
+  width: 100%;
+  height: 56%;
+  border-radius: 50%;
+  border-top: 0.8cqw solid #fff;
+  border-bottom: 0.8cqw solid var(--flare);
+  rotate: -13deg;
+  animation: rr-curl 1.1s infinite;
+}
+.rr-wind i:nth-child(2) {
+  animation-delay: -0.35s;
+}
+.rr-wind i:last-child {
+  animation-delay: -0.7s;
+}
+@keyframes rr-curl {
+  from {
+    scale: 0.5;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    scale: 1.25;
+    translate: 0 -17cqw;
+    opacity: 0;
+  }
+}
+.rr-reels {
+  top: 48.35%;
+  width: 98.5%;
+  left: 0.75%;
+  height: 30.9%;
+  overflow: hidden;
+  align-items: stretch;
+  gap: 0.36cqw;
+  background:
+    linear-gradient(#e5ab67, #dcab7b) padding-box,
+    var(--gold) border-box;
+  border: 1cqw solid transparent;
+  border-radius: 4.4cqw;
+  box-shadow:
+    0 0.75cqw #924027,
+    0 1.2cqw #ffdc69;
+}
+.rr-column {
+  width: 20%;
+  min-width: 0;
+  overflow: hidden;
+}
+.rr-cell,
+.rr-strip > div {
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  height: 33.3333%;
+  background: radial-gradient(#fffdf3 41%, #ffedcd 95%);
+  border-radius: 1.2cqw;
+  box-shadow:
+    inset 0 1px white,
+    inset 0 -2px 2px #0001;
+}
+.rr-cell + .rr-cell,
+.rr-strip > div + div {
+  border-top: 1px solid #d5a566;
+}
+.rr-icon {
+  display: block;
+  width: min(88cqw, 87cqh);
+  aspect-ratio: 1;
+  background-image: url('/assets/roar-rush/icons.png');
+  background-repeat: no-repeat;
+}
+.rr-cell.bell .rr-icon {
+  translate: 0 -6%;
+  width: min(82cqw, 79cqh);
+}
+.rr-cell b {
+  position: absolute;
+  bottom: 2%;
+  color: #fff7b7;
+  background: #5f1a22;
+  border: 1px solid #ffde66;
+  border-radius: 3cqw;
+  padding: 1cqw 7cqw;
+  font:
+    900 italic min(20cqw, 20cqh)/1 'Nova Kanit',
+    sans-serif;
+}
+.rr-cell.paid {
+  background: radial-gradient(white, #ffc837);
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+.rr-cell.paid .rr-icon {
+  animation: rr-shine 0.38s alternate infinite;
+}
+@keyframes rr-shine {
+  to {
+    scale: 1.1;
+    rotate: 5deg;
+  }
+}
+.rr-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff7ad;
+  stroke-width: 4;
+  filter: drop-shadow(0 1px 2px #9d4301);
+  animation: rr-trace 0.27s ease-out;
+}
+@keyframes rr-trace {
+  from {
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+  }
+  to {
+    stroke-dasharray: 600;
+    stroke-dashoffset: 0;
+  }
+}
+.rr-strip {
+  height: 600%;
+  animation: rr-reel 0.48s infinite linear;
+  filter: blur(1.25px);
+}
+.rr-strip > div {
+  height: 5.555555%;
+}
+@keyframes rr-reel {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.rr-column.landed .rr-cell {
+  animation: rr-land 0.22s ease-out both;
+}
+@keyframes rr-land {
+  from {
+    translate: 0 -15%;
+  }
+  47% {
+    translate: 0 6%;
+  }
+  to {
+    translate: 0;
+  }
+}
+.rr-reels.tease .landed {
+  opacity: 0.67;
+}
+.rr-reels.tease .rr-strip {
+  animation-duration: 1.2s;
+}
+.rr-deck {
+  bottom: 0;
+  height: 20%;
+  padding: 0.5cqh 2.1cqw 1.05cqh;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 135%, #07978b, #004953 74%);
+  border-top: 1px solid #ffcb54;
+}
+.rr-tools,
+.rr-stats,
+.rr-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.rr-tools {
+  height: 23%;
+}
+.rr-tools button {
+  width: auto;
+  min-width: 23%;
+  height: 100%;
+  font-size: 3.35cqw;
+  gap: 1cqw;
+  border-radius: 8cqw;
+  padding: 0 1.7cqw;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+.rr-tools .rr-preview {
+  font-size: 2.85cqw;
+  color: #a7f5e6;
+  letter-spacing: 0.08em;
+}
+.rr-tools [aria-pressed='true'] {
+  color: #ffed80;
+}
+.rr-stats {
+  height: 31%;
+  background: #002e39;
+  border-radius: 2.3cqw;
+  border: 1px solid #3ba592;
+}
+.rr-stats > div {
+  width: 35%;
+  text-align: center;
+  display: grid;
+  font-size: 3.15cqw;
+  gap: 0.2cqw;
+  color: #d9fff5;
+}
+.rr-stats > div:nth-child(2) {
+  width: 30%;
+  border-inline: 1px solid #ffffff3b;
+}
+.rr-stats b {
+  font-weight: 900;
+  font-size: 5cqw;
+  color: #ffea73;
+  font-style: italic;
+  white-space: nowrap;
+}
+.rr-actions {
+  height: 44%;
+  gap: 1.3cqw;
+  justify-content: center;
+}
+.rr-actions button {
+  border-radius: 3cqw;
+  flex: 1;
+  height: 63%;
+  background:
+    linear-gradient(#fff3af, #ffbe22 50%, #ffcb35) padding-box,
+    var(--gold) border-box;
+  border: 0.65cqw solid transparent;
+  box-shadow:
+    inset 0 0.56cqw 0.45cqw #fff9,
+    0 0.9cqw #9b3908,
+    0 1.32cqw #ffcf49;
+  color: #572112;
+  font-size: 4.1cqw;
+}
+.rr-actions button:nth-child(even) {
+  height: 59%;
+  flex: 0 0 10.4%;
+  font-size: 6cqw;
+  background: linear-gradient(#fff, #ffeac5);
+  color: #004749;
+  border: 0.58cqw solid #ffcd73;
+  box-shadow: 0 0.85cqw #ca7313;
+}
+.rr-actions .rr-spin {
+  height: 101%;
+  flex: 0 0 32%;
+  border-radius: 50%;
+  font-size: 6.6cqw;
+  color: #fffb92;
+  isolation: isolate;
+  padding-bottom: 1.5cqw;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-shadow: 0 0.55cqw #00562e;
+  -webkit-text-stroke: 0.8cqw #035938;
+  paint-order: stroke fill;
+  overflow: visible;
+}
+.rr-spin:before {
+  content: '';
+  position: absolute;
+  inset: -21% -2% -20%;
+  background: url(/assets/roar-rush/kit.png) 100% 46%/292% 100% no-repeat;
+  z-index: -1;
+  pointer-events: none;
+}
+.rr-spin:after {
+  content: '';
+  position: absolute;
+  inset: 2% 4% 14%;
+  border-radius: 50%;
+  background: linear-gradient(112deg, transparent 36%, #fff8 49%, transparent 63%);
+  background-size: 300% 100%;
+  animation: rr-sweep 3.9s infinite;
+}
+@keyframes rr-sweep {
+  0%,
+  69% {
+    background-position: 100% 0;
+  }
+  99%,
+  100% {
+    background-position: 0 0;
+  }
+}
+.rr-actions button[aria-pressed='true'] {
+  background: #c7ff85;
+  color: #085442;
+}
+
+.rr-lion i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: url('/assets/roar-rush/lions.png') var(--pos, 0%) 50%/300% 100% no-repeat;
+}
+.rr-lion .rr-body {
+  mask-image: linear-gradient(transparent 44%, black 55%);
+}
+.rr-lion .rr-head {
+  inset: -6% 8% 32% 18%;
+  background-image: url('/assets/roar-rush/heads.png');
+  transform-origin: 48% 88%;
+  animation: rr-nod 2.3s var(--offset) ease-in-out infinite;
+}
+.rr-beast .rr-lion {
+  --offset: inherit;
+}
+.rr-lion .rr-paws {
+  mask-image: linear-gradient(transparent 58%, black 64%, black 78%, transparent 84%);
+  transform-origin: 50% 78%;
+  animation: rr-wave 2.3s var(--offset) ease-in-out infinite;
+}
+.rr-actor .rr-lion .rr-head {
+  animation: none;
+  rotate: calc(-7deg * var(--side) * var(--paw));
+}
+@keyframes rr-nod {
+  0%,
+  100% {
+    rotate: -3deg;
+  }
+  45% {
+    rotate: 4deg;
+    translate: 0 -2%;
+  }
+  60% {
+    rotate: 3deg;
+  }
+  72% {
+    rotate: 0deg;
+    translate: 0 1.5%;
+  }
+}
+@keyframes rr-wave {
+  0%,
+  100% {
+    translate: 0 1%;
+  }
+  50% {
+    translate: 0 -1.2%;
+  }
+}
+@media (max-aspect-ratio: 1/2) {
+  .rr-logo {
+    top: 14.35%;
+    height: 10.65%;
+  }
+}
+@container (min-aspect-ratio:52/100) {
+  .rr-beast {
+    width: 91%;
+    left: 2%;
+    bottom: 19%;
+  }
+  .rr-unit.red .rr-beast {
+    width: 95%;
+    left: -0.5%;
+  }
+  .rr-logo {
+    width: 66%;
+    left: 17%;
+    height: 9.7%;
+  }
+}

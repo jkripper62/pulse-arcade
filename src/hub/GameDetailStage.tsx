@@ -106,7 +106,9 @@ export function GameDetailStage({
       ? 'PixiJS v8 GPU · Portrait 9:16 & Desktop'
       : entry?.id === 'solaris-relic'
         ? 'Three.js 3D + PixiJS v8 · Portrait & Desktop'
-        : 'WebGL 3D · Portrait 9:16 & Desktop';
+        : entry?.id === 'roar-rush'
+          ? 'Three.js 2.5D · Portrait 9:16 & Desktop'
+          : 'WebGL 3D · Portrait 9:16 & Desktop';
 
   const displaySpecTh =
     entry?.id === 'dragon-bass' ||
@@ -115,7 +117,9 @@ export function GameDetailStage({
       ? 'PixiJS v8 GPU · แนวตั้ง 9:16 และเดสก์ท็อป'
       : entry?.id === 'solaris-relic'
         ? 'Three.js 3D + PixiJS v8 · แนวตั้งและเดสก์ท็อป'
-        : 'WebGL 3D · แนวตั้ง 9:16 และเดสก์ท็อป';
+        : entry?.id === 'roar-rush'
+          ? 'Three.js 2.5D · แนวตั้ง 9:16 และเดสก์ท็อป'
+          : 'WebGL 3D · แนวตั้ง 9:16 และเดสก์ท็อป';
 
   return (
     <dialog

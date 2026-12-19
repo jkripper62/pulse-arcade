@@ -167,6 +167,14 @@ export const GAME_SPLASH_THEMES: Readonly<Record<string, GameSplashTheme>> = {
       '/assets/beanstalk-fortune/ui-btn-buy.png',
     ],
   },
+  'roar-rush': {
+    id: 'roar-rush',
+    bg: '/assets/roar-rush/sky.png',
+    emblem: '/assets/roar-rush/lions.png',
+    accent: '#ffdf68', secondary: '#00867e', themeClass: 'is-roar',
+    titleTh: 'สามสิงโตสะท้านฟ้า', monogram: 'RR',
+    preloadUrls: ['sky', 'logo', 'lions', 'heads', 'kit', 'icons'].map(name => '/assets/roar-rush/' + name + '.png'),
+  },
   'nova-ascent': {
     id: 'nova-ascent',
     bg: '/assets/nova-ascent/sky.webp?v=moon1',

@@ -6,7 +6,8 @@ description: >-
   themed voiceovers & studio SFX, Studio Key-Art sprites, GLSL shaders, iOS
   Safari silent-mode Web Audio, and Cloudflare Workers SPA deployment). Use when
   designing, building, or upgrading web slot games, multi-game arcade lobbies,
-  or real-time WebGL/PixiJS game effects.
+  or real-time WebGL/PixiJS game effects, including ROAR RUSH Festival and
+  simultaneous multi-board respins.
 ---
 
 # Commercial Web Slot & Arcade Craft
@@ -147,6 +148,14 @@ Use the Three.js + React Three Fiber fleet in `src/games/nova-ascent/` and the c
 - **Verify in an isolated demo.** Use `DIRECTOR → Engines · 1 / 5 / 10` to compare three levels. Toggle `Shift+F` or `DIRECTOR → Full power` and check that previews leave credits and saves intact. Test 0–1, consecutive arrivals through 9 → 10 → 11, turbo, takeoff and bonus exit. Verify restored values after a bet switch and reload on mobile and desktop.
 - **Rehearse line wins in development.** Use `DIRECTOR → Combo · 4 Lines` to verify the beam, sound and centered bouncing total. At bet 10 the four steps show 3.6, 8.8, 14 and 25.2. Skip and reduced motion must reveal the same total. This rehearsal uses the paytable without changing the wallet, stored progress or next result.
 - **Check the version players see.** Compare the browser’s loaded `NovaAscent-*.js` with the approved build. An existing tab can still run the previous bundle. Confirm any pending round can resume before refreshing it. For an authorized release, verify the live route and bundle contents against the tested files, then check the rendered jets. Use the current build hash in the shared link when helpful. Verify the GitHub branch separately.
+
+## ROAR RUSH · 2.5D Festival and simultaneous Hold & Win
+
+Use the [Festival reference](../galaxy-blast-art/references/roar-rush-festival.md) for ROAR RUSH, bell catches, tiered costumes, drum choreography and shared-board respins. The public route is `/play/roar-rush`. Keep the Three.js lion rig and canvas layers over the mobile DOM. Match each sound and reveal to the physical paw strike.
+
+- Use `FusionSession(wallet, 'roar-rush')` with the To The Moon Fusion V3 rules. Keep the per-bet progress, pending round and receipt namespace distinct. Keep rehearsal controls in development.
+- Reveal the starting coins on entry. Each subsequent SPIN advances one saved frame on all live boards together. Green refills eligible counters, then purple multiplies selected coins. Both run automatically from that frame. Keep payout and history idempotent after interrupted, skipped and resumed turns.
+- Verify the mobile base, four extra seconds inside the pearl gate, gold spins in empty sockets, tap and reload during a multi-board turn, sound unlock and a single final credit. Compare a To The Moon save before and after the test.
 
 ## 3. Canvas VFX & Shader Anti-Defect Checklist
 

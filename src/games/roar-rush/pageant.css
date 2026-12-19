@@ -1,0 +1,383 @@
+/* The pearl is struck at 36% of the same clock that drives the airborne lions. */
+.rr-pageant {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+  background: #29246f;
+  animation: rr-fade-up var(--page-time) linear both;
+}
+.rr-dusk,
+.rr-parade,
+.rr-salute,
+.rr-ignition {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rr-dusk {
+  top: -14%;
+  height: 114%;
+  background:
+    radial-gradient(ellipse 70% 33% at 50% 54%, #fffebe 0%, #ffe66290 38%, transparent 100%),
+    linear-gradient(
+      #151460,
+      #4034b7 17%,
+      #cb4996 41%,
+      #ff66546e 57%,
+      #ff9e3290 67%,
+      #7525769c 78%,
+      #00425a 100%
+    ),
+    url('/assets/roar-rush/sky.png') center bottom / 133% 69% no-repeat;
+  animation: rr-ascend var(--page-time) ease-out both;
+}
+.rr-sun-fan {
+  position: absolute;
+  top: 58%;
+  width: 200%;
+  left: -50%;
+  margin-top: -100cqw;
+  mask-image: radial-gradient(closest-side, #000, transparent 97%);
+  animation: rr-fan-light var(--page-time) ease-out both;
+}
+.rr-gate {
+  position: absolute;
+  width: 100%;
+  height: 150cqw;
+  top: calc(47% - 75cqw);
+  animation: rr-gate-rise var(--page-time) ease-out both;
+}
+.rr-gate svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rr-door {
+  animation: rr-gate-open var(--page-time) cubic-bezier(0.55, 0.03, 0.27, 1) both;
+}
+.rr-parade i {
+  position: absolute;
+  aspect-ratio: 1 / 1.15;
+  margin-left: -3%;
+  border-radius: 44%;
+  background:
+    radial-gradient(ellipse 18% 36% at 35% 33%, #fff8b2, transparent),
+    radial-gradient(ellipse at 48% 46%, #ffe865 4%, #ff6b1a 46%, #f41b21 64%, #970738 76%);
+  box-shadow: inset 0 0 0 0.27cqw #ffef99;
+  animation: rr-lantern var(--page-time) ease-out both;
+}
+.rr-parade i::before,
+.rr-parade i::after {
+  content: '';
+  position: absolute;
+}
+.rr-parade i::before {
+  inset: -3% 20%;
+  border-radius: 40%;
+  border-inline: 0.42cqw solid #ffda5191;
+  border-block: 0.8cqw solid #ffdc53;
+}
+.rr-parade i::after {
+  inset: 101% 44% -36%;
+  border-radius: 36% 36% 20% 20%;
+  background: linear-gradient(#bf0923 14%, #fff78f 15% 29%, #ff5719 29% 80%, #f22630);
+}
+.rr-pearl {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  width: 33cqw;
+  aspect-ratio: 1;
+  margin: -16.5cqw;
+  animation: rr-pearl-swell var(--page-time) ease-in-out both;
+}
+.rr-pearl::before,
+.rr-pearl::after,
+.rr-pearl i {
+  position: absolute;
+  content: '';
+  border-radius: 50%;
+}
+.rr-pearl::before {
+  inset: -93%;
+  background: radial-gradient(#fff 9%, #ffef5f 20%, #ff9326b8 34%, transparent 70%);
+}
+.rr-pearl i {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 20% 12% at 30% 22%, #fff 27%, transparent 88%),
+    radial-gradient(ellipse at 42% 37%, #fff 6%, #fffba2 27%, #ffaf14 52%, #f26c0d 62%, #fff98a 71%);
+  border: 0.65cqw solid #fff;
+}
+.rr-pearl i::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  background: white;
+  clip-path: polygon(50% 0, 62% 37%, 100% 50%, 62% 63%, 50% 100%, 38% 63%, 0 50%, 38% 37%);
+}
+.rr-pearl::after {
+  inset: -14%;
+  transform: rotate(-24deg) scaleY(0.38);
+  border: 1.8cqw solid #ffffb3;
+  border-top-color: transparent;
+}
+.rr-ignition {
+  background: radial-gradient(circle at 50% 47%, #fff 15%, #ffffa6 32%, #ffce4b80 60%, transparent 84%);
+  animation: rr-light-the-sky var(--page-time) ease-out both;
+}
+.rr-festival-mark {
+  position: absolute;
+  top: 5.5%;
+  width: 82%;
+  left: 9%;
+  height: 16%;
+  object-fit: contain;
+  animation: rr-signet var(--page-time) ease-out both;
+  filter: drop-shadow(0 1.2cqw 0 #0003);
+}
+.rr-crest {
+  position: absolute;
+  width: 96%;
+  left: 2%;
+  top: calc(61% - 18.7cqw);
+  aspect-ratio: 400 / 238;
+  transform-origin: 50% 35%;
+  animation: rr-crown var(--page-time) ease-out both;
+  filter: drop-shadow(0 1.2cqw 0 #0003);
+}
+.rr-crest svg {
+  width: 100%;
+  height: 100%;
+}
+.rr-crest b,
+.rr-crest strong {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  left: 0;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  paint-order: stroke fill;
+}
+.rr-crest b {
+  top: 11%;
+  font-size: 29cqw;
+  color: #fff9a0;
+  -webkit-text-stroke: 2.2cqw #58200a;
+  text-shadow:
+    0 0.8cqw #ffad1b,
+    0 1.5cqw #ad4209,
+    0 2cqw #4d160f;
+}
+.rr-crest strong {
+  top: 58%;
+  font-size: 8.2cqw;
+  color: #fffcdc;
+  -webkit-text-stroke: 1.1cqw #820529;
+  text-shadow: 0 0.72cqw #841027;
+}
+.rr-blessings {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  gap: 1cqw;
+  width: 100%;
+  top: calc(61% + 36cqw);
+  animation: rr-powers-open var(--page-time) ease-out both;
+}
+.rr-blessings span {
+  width: 31cqw;
+  box-sizing: border-box;
+  text-align: center;
+  font-weight: 900;
+  font-size: 4.4cqw;
+  font-style: italic;
+  line-height: 10cqw;
+  border-radius: 42% / 90%;
+  border: 0.8cqw solid transparent;
+  background:
+    linear-gradient(180deg, #ffffff44, transparent 42%, #0004 55%, #0002) padding-box,
+    linear-gradient(var(--jewel), var(--gem-shadow)) padding-box,
+    var(--gold) border-box;
+  text-shadow: 0 0.43cqw #0008;
+  box-shadow: 0 0.7cqw #0005;
+}
+.rr-gift-purple {
+  --jewel: #a221ff;
+  --gem-shadow: #44009e;
+}
+.rr-gift-red {
+  --jewel: #fc321e;
+  --gem-shadow: #aa0433;
+}
+.rr-gift-green {
+  --jewel: #00b66c;
+  --gem-shadow: #00513c;
+}
+@keyframes rr-fan-light {
+  0%,
+  39% {
+    opacity: 0;
+    transform: rotate(-45deg);
+  }
+  55% {
+    opacity: 0.59;
+  }
+  100% {
+    opacity: 0.28;
+    transform: rotate(35deg);
+  }
+}
+@keyframes rr-fade-up {
+  0% {
+    opacity: 0;
+  }
+  6%,
+  96% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes rr-ascend {
+  0% {
+    transform: translateY(-8%) scale(1.12);
+  }
+  100% {
+    transform: translateY(12%);
+  }
+}
+@keyframes rr-gate-rise {
+  0% {
+    transform: translateY(25cqh) scale(0.74);
+  }
+  23% {
+    transform: translateY(0) scale(1);
+  }
+  36% {
+    transform: scale(1.06);
+  }
+  51%,
+  100% {
+    transform: scale(1.33);
+  }
+}
+@keyframes rr-gate-open {
+  0%,
+  36% {
+    transform: translateX(0);
+  }
+  52%,
+  100% {
+    transform: translateX(-54%);
+  }
+}
+@keyframes rr-lantern {
+  0% {
+    transform: translateY(21cqh) rotate(-16deg);
+  }
+  27% {
+    transform: translateY(0) rotate(8deg);
+  }
+  66% {
+    transform: translateY(calc(0.64 * var(--drift))) rotate(-8deg);
+  }
+  100% {
+    transform: translateY(var(--drift)) rotate(10deg);
+  }
+}
+@keyframes rr-pearl-swell {
+  0% {
+    transform: translateY(25cqh) scale(0.28) rotate(-75deg);
+  }
+  23% {
+    transform: scale(1.04) rotate(-4deg);
+  }
+  31% {
+    transform: scale(0.77) rotate(-16deg);
+  }
+  36% {
+    transform: scale(1.3) rotate(14deg);
+    opacity: 1;
+  }
+  43%,
+  100% {
+    transform: scale(2) rotate(60deg);
+    opacity: 0;
+  }
+}
+@keyframes rr-light-the-sky {
+  0%,
+  33% {
+    opacity: 0;
+  }
+  37% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes rr-signet {
+  0%,
+  42% {
+    opacity: 0;
+    transform: translateY(-5cqh) scale(0.32);
+  }
+  53% {
+    opacity: 1;
+    transform: scale(1.12) rotate(-3deg);
+  }
+  60%,
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes rr-crown {
+  0%,
+  53% {
+    opacity: 0;
+    transform: translateY(-13cqh) scale(0.1) rotate(-14deg);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.07) rotate(2deg);
+  }
+  68% {
+    transform: scale(0.97) rotate(-1deg);
+  }
+  74%,
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes rr-powers-open {
+  0%,
+  63% {
+    opacity: 0;
+    transform: translateY(-6cqh) scale(0.68);
+  }
+  71% {
+    opacity: 1;
+    transform: translateY(0.6cqh) scale(1.035);
+  }
+  77%,
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rr-pageant,
+  .rr-pageant * {
+    animation-play-state: paused;
+    animation-delay: calc(-0.78 * var(--page-time));
+  }
+}

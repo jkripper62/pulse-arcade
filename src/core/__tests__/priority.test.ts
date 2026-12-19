@@ -128,8 +128,8 @@ describe('sortCatalogByMode', () => {
     expect(ids[6]).toBe('cosmic-vault'); // 96.4%
     expect(ids[7]).toBe('golden-trinity'); // 96.3%
     expect(ids.slice(8, 10)).toEqual(['triple-rocket', 'siam-bass']); // 96.0%
-    expect(ids.slice(10, 13)).toEqual(['santa-countdown', 'bangkok-afterdark', 'nova-ascent']); // live non-numeric
-    expect(ids[13]).toBe('phantom-heist'); // coming_soon last despite 96.6% (Target)
+    expect(ids.slice(10, 14)).toEqual(['santa-countdown', 'bangkok-afterdark', 'nova-ascent', 'roar-rush']);
+    expect(ids[14]).toBe('phantom-heist'); // coming_soon last despite 96.6% (Target)
   });
 
   it('preserves input order immutably in default mode', () => {

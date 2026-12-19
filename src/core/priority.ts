@@ -18,6 +18,7 @@ export const DEFAULT_PRIORITY_ORDER: readonly string[] = [
   'neon-drift',
   'bangkok-afterdark',
   'santa-countdown',
+  'roar-rush',
 ];
 
 function getSafeStorage(): Storage | null {

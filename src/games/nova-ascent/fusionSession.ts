@@ -14,8 +14,7 @@ import { growthKey } from './session';
 import { triadKey, type TriadSession } from './triadSession';
 
 export const fusionKey = 'pulse_nova_ascent_fusion_v3';
-const rehearsalKey = fusionKey + '_demo';
-const gameId = 'nova-ascent';
+export const roarKey = 'pulse_roar_rush_fusion_v3';
 export interface FusionRequest {
   buy?: RocketBuyPassTier;
   idempotencyKey?: string;
@@ -38,8 +37,8 @@ interface Save {
   completed: string[];
 }
 
-function read(storage?: Storage): Save {
-  const raw = storage?.getItem(fusionKey);
+function read(key: string, storage?: Storage): Save {
+  const raw = storage?.getItem(key);
   if (!raw) return { revision: 0, byBet: {}, pending: null, phase: 'idle', completed: [] };
   const save: Save = JSON.parse(raw);
   const r = save.pending;
@@ -71,14 +70,24 @@ export class FusionSession {
   private readonly storage = typeof localStorage === 'undefined' ? undefined : localStorage;
   private readonly preview =
     import.meta.env.DEV && typeof sessionStorage !== 'undefined' ? sessionStorage : undefined;
-  private saved = read(this.storage);
+  private readonly old: TriadSession | null;
+  private saved: Save;
+  private readonly key: string;
+  private readonly gameId: string;
+  private readonly rehearsalKey: string;
   private rehearsal: Round | null = null;
   constructor(
     private readonly wallet: WalletProvider,
-    private readonly old: TriadSession,
+    source: TriadSession | 'roar-rush',
     private readonly rng = createRocketMulberry32(createRocketAutoSeed()),
   ) {
-    const raw = this.preview?.getItem(rehearsalKey);
+    // Only To The Moon has legacy saves. ROAR RUSH starts with its own empty vault.
+    this.old = source === 'roar-rush' ? null : source;
+    this.gameId = this.old ? 'nova-ascent' : 'roar-rush';
+    this.key = this.old ? fusionKey : roarKey;
+    this.rehearsalKey = this.key + '_demo';
+    this.saved = read(this.key, this.storage);
+    const raw = this.preview?.getItem(this.rehearsalKey);
     if (raw && !this.saved.pending) this.rehearsal = JSON.parse(raw);
   }
 
@@ -89,6 +98,7 @@ export class FusionSession {
   // V1 could have >12 crystals without ever having earned a V2 claim.
   // Only an actual V2 save can carry an outstanding fixed-threshold reward.
   legacy(bet: number) {
+    if (!this.old) return false;
     return (
       !!this.old.pending ||
       (!this.saved.byBet[bet] && !!this.storage?.getItem(triadKey) && this.old.hasClaim(bet))
@@ -98,6 +108,7 @@ export class FusionSession {
   vault(bet: number): FusionVault {
     const migrated = this.saved.byBet[bet];
     if (migrated) return structuredClone(migrated);
+    if (!this.old) return { counts: [0, 0, 0], purple: [] };
     const raw = this.storage?.getItem(triadKey);
     if (raw) {
       const v = this.old.vault(bet);
@@ -111,18 +122,19 @@ export class FusionSession {
 
   private save(change: Partial<Save>) {
     const next = { ...this.saved, ...change, revision: this.saved.revision + 1 };
-    this.storage?.setItem(fusionKey, JSON.stringify(next));
+    this.storage?.setItem(this.key, JSON.stringify(next));
     this.saved = next;
   }
   private demo(r: Round | null) {
-    if (r) this.preview?.setItem(rehearsalKey, JSON.stringify(r));
-    else this.preview?.removeItem(rehearsalKey);
+    if (r) this.preview?.setItem(this.rehearsalKey, JSON.stringify(r));
+    else this.preview?.removeItem(this.rehearsalKey);
     this.rehearsal = r;
   }
 
   private check() {
-    if (this.storage && read(this.storage).revision !== this.saved.revision)
+    if (this.storage && read(this.key, this.storage).revision !== this.saved.revision)
       throw new Error('NOVA changed in another tab');
+    if (!this.old) return;
     this.old.assertCurrent();
     const v2 = this.storage?.getItem(triadKey);
     if (v2 && JSON.parse(v2).pending) throw new Error('Unfinished V2 round');
@@ -132,7 +144,7 @@ export class FusionSession {
     if (this.saved.phase !== 'debit') return;
     const r = this.saved.pending!;
     try {
-      await this.wallet.debit(r.cost, { gameId, roundId: r.id, reason: 'spin', bet: r.cost });
+      await this.wallet.debit(r.cost, { gameId: this.gameId, roundId: r.id, reason: 'spin', bet: r.cost });
     } catch (error) {
       if (error instanceof InsufficientFundsError) this.save({ phase: 'idle', pending: null });
       throw error;
@@ -145,7 +157,7 @@ export class FusionSession {
       const { buy, fixture, idempotencyKey } = request;
       // The existing wallet persists receipts for the triad- namespace.
       const id =
-        'triad-v3-' +
+        (this.old ? 'triad-v3-' : 'triad-roar-v3-') +
         (idempotencyKey || globalThis.crypto?.randomUUID?.() || Date.now() + '-' + createRocketAutoSeed());
       if (this.pending) {
         if (this.pending.id !== id || this.pending.bet !== bet || this.pending.buy !== buy)
@@ -185,7 +197,7 @@ export class FusionSession {
 
   recover() {
     return locked(async () => {
-      if (this.storage) this.saved = read(this.storage);
+      if (this.storage) this.saved = read(this.key, this.storage);
       if (this.saved.pending && this.rehearsal) this.demo(null);
       this.check();
       await this.debit();
@@ -213,11 +225,11 @@ export class FusionSession {
   private async settle() {
     const r = this.saved.pending!;
     const totalWin = r.totalCents / 100;
-    if (totalWin) await this.wallet.credit(totalWin, { gameId, roundId: r.id, reason: 'fusion', totalWin });
+    if (totalWin) await this.wallet.credit(totalWin, { gameId: this.gameId, roundId: r.id, reason: 'fusion', totalWin });
     const base = Math.round(r.baseCents / r.mult);
     await this.wallet.recordSpin?.({
       id: r.id,
-      gameId,
+      gameId: this.gameId,
       bet: r.cost,
       totalWin,
       timestamp: Date.now(),
